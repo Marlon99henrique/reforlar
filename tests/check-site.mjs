@@ -71,4 +71,11 @@ assert.match(js, /ScrollTrigger/, 'js: falta ScrollTrigger');
 const revealCount = (html.match(/class="[^"]*\breveal\b[^"]*"/g) ?? []).length;
 assert.ok(revealCount >= 6, `html: esperava >= 6 elementos .reveal, achei ${revealCount}`);
 
+// Publicação (Task 5)
+assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/, 'html: falta meta viewport');
+assert.match(html, /<meta name="description"/, 'html: falta meta description');
+assert.ok(!html.includes('5561981964972'), 'html: o número não deve estar escrito no HTML (só em js/main.js)');
+const todos = (html.match(/TODO/g) ?? []).length;
+console.log(`check-site: ${todos} marcadores TODO no HTML (textos provisórios)`);
+
 console.log('check-site: estrutura, estilos e script OK');
