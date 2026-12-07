@@ -65,4 +65,10 @@ assert.ok(js.includes("const WHATSAPP_NUMBER = '5561981964972'"), 'js: número d
 assert.match(js, /function buildWhatsAppUrl\s*\(/, 'js: falta function buildWhatsAppUrl');
 assert.match(js, /encodeURIComponent/, 'js: mensagem do WhatsApp deve ser codificada');
 
+// Movimento (Task 4)
+assert.match(js, /matchMedia\(\s*'\(prefers-reduced-motion: reduce\)'\s*\)/, 'js: falta checagem de prefers-reduced-motion');
+assert.match(js, /ScrollTrigger/, 'js: falta ScrollTrigger');
+const revealCount = (html.match(/class="[^"]*\breveal\b[^"]*"/g) ?? []).length;
+assert.ok(revealCount >= 6, `html: esperava >= 6 elementos .reveal, achei ${revealCount}`);
+
 console.log('check-site: estrutura, estilos e script OK');
