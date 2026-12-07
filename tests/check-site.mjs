@@ -59,4 +59,10 @@ assert.match(css, /@media\s*\(min-width:\s*768px\)/, 'css: falta breakpoint de 7
 assert.match(css, /\.whatsapp-float\s*\{[^}]*position:\s*fixed/s, 'css: .whatsapp-float deve ser position: fixed');
 assert.match(css, /prefers-reduced-motion/, 'css: falta regra prefers-reduced-motion');
 
-console.log('check-site: estrutura e estilos OK');
+// Script (Task 3)
+const js = readFileSync(join(root, 'js/main.js'), 'utf8');
+assert.ok(js.includes("const WHATSAPP_NUMBER = '5561981964972'"), 'js: número do WhatsApp deve ser 5561981964972');
+assert.match(js, /function buildWhatsAppUrl\s*\(/, 'js: falta function buildWhatsAppUrl');
+assert.match(js, /encodeURIComponent/, 'js: mensagem do WhatsApp deve ser codificada');
+
+console.log('check-site: estrutura, estilos e script OK');
