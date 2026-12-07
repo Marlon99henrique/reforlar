@@ -49,4 +49,14 @@ assert.equal(mainScripts.length, 1, 'deve haver exatamente um <script src="js/ma
 assert.match(html, /cdn\.jsdelivr\.net\/npm\/gsap@3\/dist\/gsap\.min\.js/, 'falta o GSAP via CDN');
 assert.match(html, /ScrollTrigger\.min\.js/, 'falta o ScrollTrigger via CDN');
 
-console.log('check-site: estrutura OK');
+// Estilos (Task 2)
+const css = readFileSync(join(root, 'css/styles.css'), 'utf8');
+assert.match(css, /:root\s*\{[^}]*--cor-acento\s*:/s, 'css: --cor-acento deve estar em :root');
+for (const v of ['--cor-fundo', '--cor-texto', '--cor-madeira', '--fonte-titulo', '--fonte-texto']) {
+  assert.match(css, new RegExp(`${v}\\s*:`), `css: falta a variável ${v}`);
+}
+assert.match(css, /@media\s*\(min-width:\s*768px\)/, 'css: falta breakpoint de 768px');
+assert.match(css, /\.whatsapp-float\s*\{[^}]*position:\s*fixed/s, 'css: .whatsapp-float deve ser position: fixed');
+assert.match(css, /prefers-reduced-motion/, 'css: falta regra prefers-reduced-motion');
+
+console.log('check-site: estrutura e estilos OK');
