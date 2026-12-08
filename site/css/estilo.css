@@ -262,6 +262,43 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .perguntas details[open] summary::after { transform: rotate(45deg); }
 .perguntas details p { padding: 0 0 20px; max-width: 70ch; }
 
+/* ---------- Contato: formulário e prévia da mensagem ---------- */
+.contato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: 48px; align-items: start; margin-top: 36px; }
+@media (max-width: 920px) { .contato { grid-template-columns: 1fr; } }
+.form { display: grid; gap: 18px; background: rgba(244,238,230,.03); border: 1px solid var(--cor-linha); border-radius: 20px; padding: 24px; }
+.campo { display: grid; gap: 6px; min-width: 0; border: 0; }
+.form label, .form legend { font-size: 14.5px; font-weight: 600; color: var(--cor-gesso); }
+.form legend { margin-bottom: 8px; }
+.form .opcional { font-weight: 400; color: var(--cor-apoio); }
+.form input[type="text"], .form textarea { width: 100%; font: inherit; font-size: 16px; font-weight: 400; color: var(--cor-gesso); background: #120E0B; border: 1px solid var(--cor-linha-forte); border-radius: 12px; padding: 12px 14px; }
+.form textarea { resize: vertical; }
+.form input[type="text"]::placeholder, .form textarea::placeholder { color: #8A7D70; }
+.form input[aria-invalid="true"] { border-color: var(--cor-argila); }
+.form .btn { justify-self: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--cor-linha-forte); font-weight: 600; font-size: 14.5px; color: var(--cor-gesso); cursor: pointer; }
+.chip input:checked + span { border-color: var(--cor-ambar); background: rgba(255,180,94,.14); }
+.chip input:checked + span::before { content: "✓"; color: var(--cor-ambar); margin-right: 8px; }
+.chip input:focus-visible + span { outline: 2px solid var(--cor-ambar); outline-offset: 2px; }
+.chip input[aria-invalid="true"] + span { border-color: var(--cor-argila); }
+/* Aviso junto do campo que falta (nome, bairro ou serviço) */
+.campo-erro { font-size: 14px; font-weight: 600; color: var(--cor-argila); }
+.contato__rotulo { font-size: 13px; color: var(--cor-apoio); margin-bottom: 10px; }
+.celular { border-radius: 30px; border: 1px solid var(--cor-linha-forte); background: #0B141A; padding: 14px; box-shadow: 0 50px 100px -40px rgba(0,0,0,.85); max-width: 390px; }
+.celular__topo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; border-bottom: 1px solid rgba(255,255,255,.07); color: #E9EDEF; font-size: 15px; }
+.celular__topo small { display: block; color: #8696A0; font-size: 12.5px; }
+.celular__avatar { width: 38px; height: 38px; border-radius: 50%; background: #2A221B; display: grid; place-items: center; font: 600 15px var(--fonte-titulo); color: var(--cor-ambar); }
+.celular__conversa { padding: 18px 6px 8px; min-height: 230px; display: flex; flex-direction: column; justify-content: flex-end; }
+.celular .zap__bolha { align-self: flex-end; }
+/* Campo ainda vazio na prévia: "seu nome", "seu bairro"... */
+.previa__vazio { color: var(--cor-marcador); font-style: italic; }
+.contato-sem-js { display: none; justify-self: start; }
+/* Sem JavaScript: o formulário e a prévia somem e fica o botão do WhatsApp */
+.sem-js .form, .sem-js .previa { display: none; }
+.sem-js .contato-sem-js { display: inline-flex; }
+
 /* ---------- Rodapé ---------- */
 .rodape { padding: 48px 0 96px; background: var(--cor-rodape); border-top: 1px solid var(--cor-linha); font-size: 15px; }
 .rodape .c { display: grid; justify-items: start; gap: 12px; }

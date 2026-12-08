@@ -442,6 +442,58 @@
     </section>
     <!-- ===== FIM: PERGUNTAS ===== -->
 
+    <!-- ===== SEÇÃO: CONTATO ===== -->
+    <section class="secao" id="contato">
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Vamos ver a <em>sua casa?</em></h2>
+        <p class="intro revela">Conte rapidinho o que você quer mudar. O formulário abre o WhatsApp com a mensagem pronta. Depois, se puder, mande fotos do lugar por lá.</p>
+        <div class="contato">
+          <!-- O formulário não envia nada para servidor nenhum: ele só monta a
+               mensagem aqui no aparelho e abre o WhatsApp com ela. -->
+          <form class="form" id="form-contato" novalidate>
+            <div class="campo">
+              <label for="campo-nome">Seu nome</label>
+              <input type="text" id="campo-nome" name="nome" required autocomplete="name" placeholder="Ex.: Ana" aria-describedby="erro-nome">
+              <p class="campo-erro" id="erro-nome" data-erro="nome" aria-live="polite"></p>
+            </div>
+            <div class="campo">
+              <label for="campo-bairro">Bairro ou cidade</label>
+              <input type="text" id="campo-bairro" name="bairro" required placeholder="Ex.: Águas Claras" aria-describedby="erro-bairro">
+              <p class="campo-erro" id="erro-bairro" data-erro="bairro" aria-live="polite"></p>
+            </div>
+            <fieldset class="campo">
+              <legend>O que você quer fazer?</legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="servico" value="pintura" aria-describedby="erro-servicos"><span>Pintura</span></label>
+                <label class="chip"><input type="checkbox" name="servico" value="elétrica" aria-describedby="erro-servicos"><span>Elétrica</span></label>
+                <label class="chip"><input type="checkbox" name="servico" value="gesso" aria-describedby="erro-servicos"><span>Gesso</span></label>
+              </div>
+              <p class="campo-erro" id="erro-servicos" data-erro="servicos" aria-live="polite"></p>
+            </fieldset>
+            <div class="campo">
+              <label for="campo-detalhe">Conte um pouco <span class="opcional">(opcional)</span></label>
+              <textarea id="campo-detalhe" name="detalhe" rows="3" placeholder="Ex.: pintar 3 quartos e a sala"></textarea>
+            </div>
+            <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+          </form>
+
+          <!-- Sem JavaScript, o formulário some e fica este botão -->
+          <a class="btn contato-sem-js" data-wa="contato" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+
+          <!-- Prévia: a mensagem se monta enquanto a pessoa escreve -->
+          <div class="previa" aria-hidden="true">
+            <p class="contato__rotulo">A mensagem vai chegar assim:</p>
+            <div class="celular">
+              <div class="celular__topo"><span class="celular__avatar">R</span><span>Reforlar<small>online</small></span></div>
+              <div class="celular__conversa"><p class="zap__bolha" data-previa></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===== FIM: CONTATO ===== -->
+
   </main>
 
   <!-- ===== SEÇÃO: RODAPE ===== -->

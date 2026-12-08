@@ -628,3 +628,58 @@ class TestTextosVisiveis(unittest.TestCase):
             for proibido in ("★", "☆", "aggregateRating"):
                 self.assertNotIn(proibido, conteudo, f"{proibido} em {arquivo.name}")
             self.assertNotIn("r$", conteudo.lower(), arquivo.name)
+
+
+# ---------------------------------------------------------------- Contato
+class TestContato(unittest.TestCase):
+    def test_textos_e_marco(self):
+        c = trecho("contato")
+        for t in ("Vamos ver a sua casa?", "O formulário abre o WhatsApp com a mensagem pronta."):
+            self.assertIn(t, c.texto_limpo)
+        self.assertEqual([m.get("aria-hidden") for m in c.com_classe("marco")], ["true"])
+
+    def test_formulario(self):
+        f = trecho("form-contato")
+        form = f.todas("form")[0]
+        self.assertNotIn("action", form)
+        self.assertNotEqual(form.get("method", "").lower(), "post")
+        self.assertIn("novalidate", form)
+        campos = {a["id"]: a for a in f.todas("input") + f.todas("textarea") if a.get("id")}
+        self.assertEqual(set(campos), {"campo-nome", "campo-bairro", "campo-detalhe"})
+        rotulos = {a.get("for") for a in f.todas("label")}
+        for id_ in campos:
+            self.assertIn(id_, rotulos, id_)
+        self.assertIn("required", campos["campo-nome"])
+        self.assertIn("required", campos["campo-bairro"])
+        self.assertNotIn("required", campos["campo-detalhe"])
+        servicos = [a for a in f.todas("input") if a.get("name") == "servico"]
+        self.assertEqual([(a.get("type"), a.get("value")) for a in servicos],
+                         [("checkbox", "pintura"), ("checkbox", "elétrica"), ("checkbox", "gesso")])
+        self.assertIn("O que você quer fazer?", f.texto_limpo)
+
+    def test_aviso_junto_de_cada_campo(self):
+        f = trecho("form-contato")
+        erros = {a["data-erro"]: a for _, a in f.tags if "data-erro" in a}
+        self.assertEqual(set(erros), {"nome", "bairro", "servicos"})
+        for e in erros.values():
+            self.assertEqual(e.get("aria-live"), "polite")
+        corpo = corpo_da_funcao(ler("js/main.js"), "iniciarFormulario")
+        for t in ("primeiroCampoFaltando", "focus()", "aria-invalid", "window.location.href", "servicosMarcados"):
+            self.assertIn(t, corpo)
+
+    def test_previa(self):
+        c = trecho("contato")
+        self.assertEqual([p.get("aria-hidden") for p in c.com_classe("previa")], ["true"])
+        self.assertTrue([a for _, a in c.tags if "data-previa" in a])
+        js = ler("js/main.js")
+        self.assertIn("iniciarPrevia", corpo_da_funcao(js, "iniciar"))
+        self.assertIn("partesDaPrevia", corpo_da_funcao(js, "iniciarPrevia"))
+        self.assertIn("var(--cor-marcador)", regra(ler("css/estilo.css"), ".previa__vazio") or "")
+
+    def test_sem_js_vira_botao(self):
+        css = ler("css/estilo.css")
+        for seletor in (".sem-js .form", ".sem-js .previa"):
+            self.assertRegex(css, re.escape(seletor) + r"[^{]*\{[^}]*display:\s*none", seletor)
+        self.assertRegex(css, r"\.sem-js \.contato-sem-js\s*{[^}]*display:\s*inline-flex")
+        self.assertIn("contato", [a.get("data-wa") for a in trecho("contato").todas("a")])
+        self.assertIn("min-height: 44px", regra(css, ".chip span") or "")

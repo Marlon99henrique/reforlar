@@ -19,7 +19,8 @@ function iniciar() {
   // config.js), as outras continuam funcionando.
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
                   iniciarPintura, iniciarEletrica, iniciarGesso,
-                  iniciarObras, iniciarComoFunciona, preencherAno];
+                  iniciarObras, iniciarComoFunciona,
+                  iniciarFormulario, iniciarPrevia, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -329,6 +330,84 @@ function iniciarComoFunciona() {
   const lista = document.querySelector('.lampadas');
   if (!lista) return;
   quandoAparecer(lista, () => lista.classList.add('ligando'), 0.4);
+}
+
+/* ---------- Contato ---------- */
+
+/* Os serviços marcados, na ordem da página: ['pintura', 'gesso'] */
+function servicosMarcados(form) {
+  return Array.from(form.querySelectorAll('input[name="servico"]:checked'), (caixa) => caixa.value);
+}
+
+/* Formulário de contato: confere os campos e abre o WhatsApp com a
+   mensagem pronta. Nada vai para servidor nenhum. Se faltar o nome, o
+   bairro ou o serviço, aparece um aviso junto do campo e o foco vai
+   para ele. */
+function iniciarFormulario() {
+  const form = document.getElementById('form-contato');
+  if (!form) return;
+  const avisos = {
+    nome: 'Escreva o seu nome.',
+    bairro: 'Escreva o seu bairro ou a sua cidade.',
+    servicos: 'Marque pelo menos um serviço.',
+  };
+  const caixas = Array.from(form.querySelectorAll('input[name="servico"]'));
+  const camposDe = (nome) => (nome === 'servicos' ? caixas : [form.elements[nome]]);
+
+  function apagarAviso(nome) {
+    const aviso = form.querySelector(`[data-erro="${nome}"]`);
+    if (aviso) aviso.textContent = '';
+    camposDe(nome).forEach((campo) => campo.removeAttribute('aria-invalid'));
+  }
+
+  form.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const dados = {
+      nome: form.elements.nome.value,
+      bairro: form.elements.bairro.value,
+      servicos: servicosMarcados(form),
+      detalhe: form.elements.detalhe.value,
+    };
+    Object.keys(avisos).forEach(apagarAviso);
+    const faltando = primeiroCampoFaltando(dados);
+    if (faltando) {
+      form.querySelector(`[data-erro="${faltando}"]`).textContent = avisos[faltando];
+      const campos = camposDe(faltando);
+      campos.forEach((campo) => campo.setAttribute('aria-invalid', 'true'));
+      campos[0].focus();
+      return;
+    }
+    window.location.href = montarLinkWhatsApp(CONFIG.geral.whatsapp, montarMensagemFormulario(dados));
+  });
+
+  // Quando a pessoa mexe no campo que estava com aviso, o aviso sai.
+  form.addEventListener('input', (evento) => {
+    const nome = evento.target.name === 'servico' ? 'servicos' : evento.target.name;
+    if (nome in avisos) apagarAviso(nome);
+  });
+}
+
+/* Prévia ao vivo: o celular desenhado mostra a mensagem se montando
+   enquanto a pessoa escreve. É a mesma mensagem que vai ser enviada. */
+function iniciarPrevia() {
+  const form = document.getElementById('form-contato');
+  const alvo = document.querySelector('[data-previa]');
+  if (!form || !alvo) return;
+
+  function atualizar() {
+    const partes = partesDaPrevia({
+      nome: form.elements.nome.value,
+      bairro: form.elements.bairro.value,
+      servicos: servicosMarcados(form),
+      detalhe: form.elements.detalhe.value,
+    });
+    alvo.replaceChildren(...partes.map((parte) =>
+      parte.vazio ? criar('span', 'previa__vazio', parte.texto) : document.createTextNode(parte.texto)));
+  }
+
+  form.addEventListener('input', atualizar);
+  form.addEventListener('change', atualizar);
+  atualizar();
 }
 
 /* Coloca o ano atual no rodapé (© 2027, 2028...). */
