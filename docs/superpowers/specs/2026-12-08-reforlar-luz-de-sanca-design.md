@@ -162,7 +162,7 @@ Os textos abaixo vêm do modelo, com os ajustes desta seção. Os marcados com *
 - **Frase:** "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa." **(confirmar)**
 - **Botões:**
   - "Pedir orçamento no WhatsApp" abre o WhatsApp direto, com a mensagem pronta.
-  - O segundo botão é "Ver como funciona" (#como). Quando a chave das obras estiver ligada, ele vira "Ver obras" (#obras). Sem JavaScript, continua "Ver como funciona", porque sem JavaScript as obras não aparecem.
+  - O segundo botão é "Ver como funciona" (#como-funciona). Quando a chave das obras estiver ligada, ele vira "Ver obras" (#obras). Sem JavaScript, continua "Ver como funciona", porque sem JavaScript as obras não aparecem.
 - **Selos com ✓ âmbar:** "Visita para medir", "Orçamento por escrito" e "Obra limpa". **(confirmar)**
 - **Cena.** É um desenho em SVG: ao lado do texto no computador, embaixo dele no celular. Mostra uma sala escura, e a animação segue esta ordem:
   1. o interruptor é apertado;
@@ -511,7 +511,7 @@ Os testes rodam antes de cada publicação, como na Upgrade Lab: Python 3.12 com
 - As três demonstrações existem com as suas opções: 5 cores, 4 problemas e 3 tetos.
 - As seções que esperam material começam escondidas, e o link delas no menu também.
 - Seção com a chave ligada não pode ter texto nem desenho de exemplo. Por exemplo: com `obras: true`, o comparador precisa usar fotos de `img/obras/`.
-- No HTML, o segundo botão do início vai para "#como".
+- No HTML, o segundo botão do início vai para "#como-funciona".
 - A cena do início tem estado final sem JavaScript e com menos movimento.
 - Nenhum texto de exemplo visível fora das seções escondidas: "[", "Resposta vem", "Opinião real", "Nome · bairro".
 - Nenhuma estrela de avaliação.
