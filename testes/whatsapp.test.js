@@ -130,3 +130,22 @@ test('toda mensagem do config começa com "Olá! Vi o site da Reforlar"', () => 
 test('a reserva da pintura é a mensagem do Verde sálvia', () => {
   assert.equal(CONFIG.mensagens.pintura, mensagemDaCor('Verde sálvia'));
 });
+
+test('toda chave data-wa do index.html existe em CONFIG.mensagens', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const chaves = [...html.matchAll(/data-wa="(\w+)"/g)].map((m) => m[1]);
+  assert.ok(chaves.length > 0);
+  for (const chave of chaves) {
+    assert.ok(chave in CONFIG.mensagens, `mensagem faltando no config.js: ${chave}`);
+  }
+});
+
+test('o href de reserva de cada data-wa é igual ao link que o JS monta', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const tags = [...html.matchAll(/<a\b[^>]*data-wa="(\w+)"[^>]*>/g)];
+  assert.ok(tags.length > 0);
+  for (const [tag, chave] of tags) {
+    const href = tag.match(/href="([^"]*)"/)[1].replace(/&amp;/g, '&');
+    assert.equal(href, montarLinkWhatsApp(CONFIG.geral.whatsapp, CONFIG.mensagens[chave]), chave);
+  }
+});

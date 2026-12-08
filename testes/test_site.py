@@ -214,3 +214,191 @@ class TestCoresEFontes(unittest.TestCase):
         css = ler("css/cores-e-fontes.css")
         bloco = [b for b in re.findall(r"@font-face\s*{([^}]*)}", css) if "manrope.woff2" in b][0]
         self.assertRegex(bloco, r"font-weight:\s*400 700")
+
+
+# ---------------------------------------------------------------- Página base
+class TestIndexBase(unittest.TestCase):
+    URL = "https://marlon99henrique.github.io/reforlar/"
+    @classmethod
+    def setUpClass(cls):
+        cls.html = ler("index.html")
+        cls.p = analisar("index.html")
+
+    def meta(self, **filtro):
+        for a in self.p.todas("meta"):
+            if all(a.get(k) == v for k, v in filtro.items()):
+                return a.get("content", "")
+        return None
+
+    def test_lang_e_sem_js(self):
+        tag = self.p.todas("html")[0]
+        self.assertEqual((tag.get("lang"), tag.get("class")), ("pt-BR", "sem-js"))
+
+    def test_um_h1(self):
+        h1 = re.findall(r"<h1>(.*?)</h1>", self.html, re.S)
+        self.assertEqual(len(h1), 1)
+        self.assertEqual(re.sub(r"<[^>]+>", "", h1[0]), "Casa nova, sem mudar de casa.")
+
+    def test_head_seo(self):
+        titulo = re.search(r"<title>(.*?)</title>", self.html, re.S).group(1)
+        self.assertEqual(titulo, "Reforlar | Pintura, elétrica e gesso em Brasília")
+        self.assertEqual(self.meta(name="description"),
+            "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa. "
+            "Peça seu orçamento pelo WhatsApp.")
+        for prop in ("og:title", "og:description"):
+            self.assertTrue(self.meta(property=prop), prop)
+        self.assertEqual(self.meta(property="og:url"), self.URL)
+        self.assertEqual(self.meta(property="og:image"), self.URL + "img/og-image.png")
+        self.assertEqual(self.meta(name="twitter:card"), "summary_large_image")
+        self.assertEqual(self.meta(name="theme-color"), "#15110E")
+        canon = [a for a in self.p.todas("link") if a.get("rel") == "canonical"]
+        self.assertEqual(canon[0]["href"], self.URL)
+
+    def test_previa_nao_aparece_no_google(self):
+        """Prévia: noindex. No lançamento, troque FASE e apague o meta (LEIAME)."""
+        if FASE == "previa":
+            self.assertEqual(self.meta(name="robots"), "noindex")
+        else:
+            self.assertIsNone(self.meta(name="robots"))
+
+    def test_jsonld(self):
+        dados = json.loads(re.search(
+            r'<script type="application/ld\+json">(.*?)</script>', self.html, re.S).group(1))
+        self.assertEqual(dados["@type"], "HomeAndConstructionBusiness")
+        self.assertEqual(dados["name"], "Reforlar")
+        self.assertEqual(dados["url"], self.URL)
+        self.assertEqual(dados["telephone"], "+5561981964972")
+        self.assertEqual(dados["image"], self.URL + "img/og-image.png")
+        self.assertNotIn("aggregateRating", dados)
+
+    def test_links_whatsapp_tem_reserva(self):
+        links = [a for a in self.p.todas("a") if "data-wa" in a]
+        self.assertTrue(links)
+        for a in links:
+            self.assertTrue(a.get("href", "").startswith("https://wa.me/55"), a)
+            self.assertEqual(a.get("target"), "_blank", a)
+            self.assertIn("noopener", a.get("rel", ""), a)
+        chaves = {a["data-wa"] for a in links}
+        self.assertLessEqual({"hero", "flutuante", "padrao"}, chaves)
+    def test_scripts_classicos(self):
+        scripts = [a for a in self.p.todas("script") if "src" in a]
+        self.assertFalse([a for a in self.p.todas("script") if a.get("type") == "module"])
+        self.assertEqual(
+            [a["src"] for a in scripts], ["js/config.js", "js/whatsapp.js", "js/main.js"]
+        )
+        for a in scripts:
+            self.assertIn("defer", a)
+
+    def test_sem_google_fonts(self):
+        for pagina in SITE.glob("*.html"):
+            self.assertNotIn("fonts.googleapis", pagina.read_text(encoding="utf-8"))
+    def test_marcadores_de_secao(self):
+        for pos, nome in [(m.start(), m.group(1)) for m in
+                          re.finditer(r"<!-- ===== SEÇÃO: ([\w-]+) ===== -->", self.html)]:
+            fim = self.html.find(f"<!-- ===== FIM: {nome} ===== -->", pos)
+            self.assertGreater(fim, pos, f"falta o FIM da seção {nome}")
+        for nome in ("TOPO", "INICIO", "RODAPE"):
+            self.assertIn(f"SEÇÃO: {nome}", self.html)
+
+    def test_fontes_principais_pre_carregadas(self):
+        pre = [a["href"] for a in self.p.todas("link") if a.get("rel") == "preload"]
+        self.assertEqual(pre, ["fonts/fraunces-600.woff2", "fonts/manrope.woff2"])
+
+    def test_pular_para_o_conteudo(self):
+        pular = [a for a in self.p.todas("a") if "pular" in a.get("class", "").split()]
+        self.assertEqual(pular[0]["href"], "#conteudo")
+
+
+class TestInicio(unittest.TestCase):
+    def test_textos_e_botoes(self):
+        s = trecho("inicio")
+        for t in ("Pintura · Elétrica · Gesso",
+                  "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa."):
+            self.assertIn(t, s.texto_limpo)
+        selos = re.search(r'<ul class="selos">(.*?)</ul>', ler("index.html"), re.S).group(1)
+        self.assertEqual(re.findall(r"<li>(.*?)</li>", selos),
+                         ["Visita para medir", "Orçamento por escrito", "Obra limpa"])
+        self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero"])
+        segundo = [a for a in s.todas("a") if "data-botao-obras" in a]
+        self.assertEqual(segundo[0]["href"], "#como-funciona")
+        self.assertIn("Ver como funciona", s.texto_limpo)
+
+    def test_cena_e_desenho_escondido_do_leitor(self):
+        s = trecho("inicio")
+        svgs = s.todas("svg")
+        self.assertEqual([a.get("aria-hidden") for a in svgs], ["true"])
+        for classe in ("h-lavado", "h-sanca", "h-led", "h-led-luz", "h-tecla", "h-rotulos", "hero-brilho"):
+            self.assertEqual(len(s.com_classe(classe)), 1, classe)
+        for rotulo in ("Gesso · sanca no teto", "Elétrica · luz embutida", "Pintura · parede nova"):
+            self.assertIn(rotulo, s.texto_limpo)
+
+    def test_cena_acesa_sem_js_e_com_menos_movimento(self):
+        html, css = ler("index.html"), ler("css/estilo.css")
+        cabeca = html.split("</head>")[0]
+        self.assertRegex(cabeca, r"<script>[^<]*prefers-reduced-motion[^<]*tocar[^<]*</script>")
+        blocos = blocos_media(css, "@media (prefers-reduced-motion: no-preference)")
+        achados = list(re.finditer(r"\.tocar\b", css))
+        self.assertTrue(achados)
+        for m in achados:
+            self.assertTrue(any(a < m.start() < b for a, b in blocos), "regra .tocar fora do no-preference")
+        for seletor in (".h-lavado", ".h-rotulos", ".hero-brilho", ".h-led-luz"):
+            self.assertNotRegex(regra(css, seletor) or "", r"opacity:\s*0\s*;", seletor)
+
+
+class TestRodapeEFlutuante(unittest.TestCase):
+    def test_rodape(self):
+        r = trecho("rodape")
+        self.assertIn("privacidade.html", [a.get("href") for a in r.todas("a")])
+        self.assertIn("padrao", [a.get("data-wa") for a in r.todas("a")])
+        for t in ("Pintura, elétrica e gesso. Brasília e região.", "WhatsApp: (61) 98196-4972",
+                  "Site feito pela Upgrade Lab"):
+            self.assertIn(t, r.texto_limpo)
+        credito = [a for a in r.todas("a") if a.get("href") == "https://marlon99henrique.github.io/upgrade-lab/"]
+        self.assertEqual(len(credito), 1)
+        self.assertEqual(credito[0].get("target"), "_blank")
+        self.assertIn("noopener", credito[0].get("rel", ""))
+        self.assertTrue([a for a in r.todas("span") if "data-ano" in a])
+
+    def test_rodape_tem_fundo_proprio(self):
+        self.assertIn("background: var(--cor-rodape)", regra(ler("css/estilo.css"), ".rodape") or "")
+
+    def test_botao_flutuante(self):
+        f = [a for a in analisar("index.html").todas("a") if "zap-flutuante" in a.get("class", "").split()]
+        self.assertEqual(len(f), 1)
+        self.assertEqual((f[0].get("data-wa"), f[0].get("aria-label")), ("flutuante", "Conversar no WhatsApp"))
+        self.assertRegex(ler("css/estilo.css"), r"\.sem-js \.zap-flutuante\s*{[^}]*transform:\s*none")
+
+
+class TestJavaScriptBase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.css, cls.js = ler("css/estilo.css"), ler("js/main.js")
+        cls.iniciar = corpo_da_funcao(cls.js, "iniciar")
+    def test_sem_js_so_sai_depois_de_tudo_iniciar(self):
+        self.assertGreater(self.iniciar.index("remove('sem-js')"), self.iniciar.index("preencherAno"),
+                           "a classe sem-js deve sair só no fim do iniciar()")
+        self.assertIn("try", self.iniciar, "cada parte deve rodar protegida (try/catch)")
+    def test_o_que_a_pessoa_digita_nunca_vira_html(self):
+        self.assertNotIn("innerHTML", self.js)
+        self.assertNotIn("insertAdjacentHTML", self.js)
+    def test_movimento_sem_fim_so_para_quem_nao_pediu_para_reduzir(self):
+        trechos = blocos_media(self.css, "@media (prefers-reduced-motion: no-preference)")
+        for m in re.finditer(r"infinite", self.css):
+            self.assertTrue(any(a < m.start() < b for a, b in trechos),
+                            "animação sem fim fora do bloco no-preference: "
+                            + self.css[max(0, m.start() - 120):m.start()])
+
+    def test_secoes_acendem_quando_aparecem(self):
+        self.assertIn("iniciarSecoes", self.iniciar)
+        self.assertIn("acesa", corpo_da_funcao(self.js, "iniciarSecoes"))
+        self.assertIn("var(--cor-ambar)", regra(self.css, ".marco") or "", "marco aceso é o padrão")
+        blocos = blocos_media(self.css, "@media (prefers-reduced-motion: no-preference)")
+        for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", self.css):
+            if ".revela" in m.group(1) and re.search(r"opacity:\s*0\s*;", m.group(2)):
+                self.assertTrue(any(a < m.start() < b for a, b in blocos), m.group(1))
+                self.assertIn(":not(.sem-js)", m.group(1))
+
+    def test_foco_visivel_e_fundo_vivo(self):
+        self.assertRegex(self.css, r":focus-visible\s*{[^}]*var\(--cor-ambar\)")
+        fundo = [a for a in analisar("index.html").todas("div") if a.get("class") == "fundo"]
+        self.assertEqual([a.get("aria-hidden") for a in fundo], ["true"])

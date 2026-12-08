@@ -1,0 +1,154 @@
+/* =====================================================================
+   ESTILO.CSS — a página da Reforlar (identidade "Luz de sanca").
+   As cores e as letras vêm de cores-e-fontes.css (variáveis --cor-... e
+   --fonte-...). Para mudar a identidade, troque lá, e não aqui.
+
+   Regra da casa para o movimento:
+   - o estilo normal de cada parte é o ESTADO FINAL (luz acesa, título
+     à vista). É o que vê quem está sem JavaScript ou pediu menos movimento;
+   - o começo das animações só existe dentro dos blocos
+     @media (prefers-reduced-motion: no-preference).
+   ===================================================================== */
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 88px; }
+body { background: var(--cor-noite); color: var(--cor-texto); font: 400 17px/1.65 var(--fonte-texto); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; cursor: pointer; }
+a { color: var(--cor-gesso); }
+.c { width: min(var(--largura-max), 100% - 48px); margin-inline: auto; }
+
+/* Foco do teclado sempre visível, em âmbar */
+:focus-visible { outline: 2px solid var(--cor-ambar); outline-offset: 2px; }
+
+/* "Pular para o conteúdo": só aparece quando recebe o foco do teclado */
+.pular { position: absolute; left: 16px; top: -100px; z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--cor-ambar); color: var(--cor-tinta-botao); font-weight: 700; text-decoration: none; }
+.pular:focus { top: 12px; }
+
+/* ---------- Fundo vivo: luzes quentes que andam devagar + grão de parede ---------- */
+.fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fundo i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; }
+.fundo i:nth-child(1) { top: -30vmax; right: -20vmax; background: radial-gradient(circle, rgba(255,180,94,.17), transparent 62%); }
+.fundo i:nth-child(2) { bottom: -35vmax; left: -25vmax; background: radial-gradient(circle, rgba(200,100,59,.15), transparent 62%); }
+.fundo i:nth-child(3) { top: 20%; left: 25%; width: 50vmax; height: 50vmax; background: radial-gradient(circle, rgba(255,214,160,.08), transparent 62%); }
+.fundo::after { content: ""; position: absolute; inset: 0; opacity: .06; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) {
+  .fundo i:nth-child(1) { animation: luz-1 30s ease-in-out infinite alternate; }
+  .fundo i:nth-child(2) { animation: luz-2 38s ease-in-out infinite alternate; }
+  .fundo i:nth-child(3) { animation: luz-3 44s ease-in-out infinite alternate; }
+  @keyframes luz-1 { to { transform: translate(-22vmax, 26vmax); } }
+  @keyframes luz-2 { to { transform: translate(24vmax, -20vmax); } }
+  @keyframes luz-3 { to { transform: translate(-16vmax, -12vmax); } }
+}
+
+/* ---------- Topo ---------- */
+.topo { position: sticky; top: 0; z-index: 20; background: rgba(21,17,14,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--cor-linha); }
+.topo .c { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
+.logo { display: inline-flex; flex-direction: column; gap: 5px; font: 600 24px/1 var(--fonte-titulo); color: var(--cor-gesso); text-decoration: none; }
+.logo::before { content: ""; width: 32px; height: 3px; border-radius: 2px; background: var(--cor-ambar); box-shadow: 0 0 10px 2px rgba(255,180,94,.7); }
+.menu { display: flex; align-items: center; gap: 26px; }
+.menu a { color: var(--cor-texto); text-decoration: none; font-size: 15px; }
+.menu a:hover { color: var(--cor-gesso); }
+.menu a.btn, .menu a.btn:hover { color: var(--cor-tinta-botao); }
+/* No celular ficam só o logo e o botão: a página é uma só e se percorre rolando */
+@media (max-width: 860px) { .menu a:not(.btn) { display: none; } }
+
+/* ---------- Botões ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 14px 22px; border-radius: 999px; background: var(--cor-ambar); color: var(--cor-tinta-botao); font-weight: 700; font-size: 15.5px; line-height: 1.3; text-align: center; text-decoration: none; border: 0; box-shadow: 0 12px 30px -12px rgba(255,180,94,.75); transition: transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 16px 34px -12px rgba(255,180,94,.95); }
+.btn--pequeno { padding: 10px 16px; font-size: 14px; }
+.btn-2 { display: inline-flex; align-items: center; min-height: 44px; padding: 13px 21px; border-radius: 999px; border: 1px solid var(--cor-linha-forte); color: var(--cor-gesso); font-weight: 600; line-height: 1.3; text-decoration: none; transition: border-color .2s; }
+.btn-2:hover { border-color: rgba(255,180,94,.6); }
+
+/* ---------- Início ---------- */
+.hero { padding: 64px 0 104px; }
+.hero .c { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+@media (max-width: 920px) { .hero .c { grid-template-columns: 1fr; } }
+.olho { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--cor-ambar); }
+h1 { margin-top: 16px; font: 600 clamp(40px, 5vw, 66px)/1.02 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.015em; }
+h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--cor-ambar-claro); }
+.hero__sub { margin-top: 20px; font-size: 18px; max-width: 40ch; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.selos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 14.5px; color: #D9CBB9; }
+.selos li::before { content: "✓"; color: var(--cor-ambar); font-weight: 700; margin-right: 8px; }
+.hero__cena { position: relative; }
+.hero__cena svg { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(244,238,230,.08), 0 50px 100px -40px rgba(0,0,0,.85); }
+.hero-brilho { position: absolute; top: -18%; right: -12%; width: 90%; height: 90%; background: radial-gradient(circle at 60% 30%, rgba(255,180,94,.24), transparent 62%); pointer-events: none; z-index: -1; }
+
+/* A cena, já acesa (estado final): interruptor apertado, fita de LED
+   acesa, parede lavada de luz e os três rótulos à vista. */
+.h-led, .h-led-luz { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.h-led-luz { opacity: .9; }
+.h-lavado, .h-rotulos { opacity: 1; }
+.h-sanca { opacity: .32; }
+.h-tecla { transform-box: fill-box; transform-origin: center; transform: translateY(-4px); }
+
+/* A luz acende uma vez quando a página abre (cerca de 3,5 segundos):
+   1. o interruptor desce; 2. a fita de LED acende da esquerda para a direita;
+   3. a luz lava a parede; 4. aparecem os rótulos. Cada passo começa
+   apagado ("from") e termina no estado final, que fica. A classe que
+   dispara tudo é posta no <html> pelo script curto do <head>. */
+@media (prefers-reduced-motion: no-preference) {
+  .tocar .h-tecla { animation: h-tecla .15s .6s both; }
+  .tocar .h-led { animation: h-led .9s .75s ease-out both; }
+  .tocar .h-led-luz { animation: h-led-luz 1.2s .85s ease-out both; }
+  .tocar .h-lavado, .tocar .hero-brilho { animation: h-acende 1.3s 1.4s ease-out both; }
+  .tocar .h-sanca { animation: h-sanca 1.3s 1.4s ease-out both; }
+  .tocar .h-rotulos { animation: h-acende .7s 2.7s ease-out both; }
+  @keyframes h-tecla { from { transform: translateY(4px); } to { transform: translateY(-4px); } }
+  @keyframes h-led { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes h-led-luz { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: .9; } }
+  @keyframes h-acende { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes h-sanca { from { opacity: .06; } to { opacity: .32; } }
+}
+
+/* ---------- Seções ---------- */
+.secao { padding: 104px 0; }
+/* Marco de seção: o tracinho acima do título. Aceso por padrão. */
+.marco { width: 46px; height: 3px; border-radius: 2px; margin-bottom: 24px; background: var(--cor-ambar); box-shadow: 0 0 14px 2px rgba(255,180,94,.65); }
+h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.01em; }
+.intro { margin-top: 16px; max-width: 58ch; font-size: 18px; }
+/* Com JavaScript e sem pedido de menos movimento: o marco começa apagado
+   e o título escondido; os dois acendem quando a seção aparece (.acesa). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .marco { transition: background .8s, box-shadow .8s; }
+  .revela { transition: opacity .8s ease, transform .8s ease; }
+  html:not(.sem-js) .secao:not(.acesa) .marco { background: #4A3D31; box-shadow: none; }
+  html:not(.sem-js) .secao:not(.acesa) .revela { opacity: 0; transform: translateY(18px); }
+}
+@media (max-width: 600px) {
+  .hero { padding: 40px 0 80px; }
+  .secao { padding: 80px 0; }
+}
+
+/* ---------- Rodapé ---------- */
+.rodape { padding: 48px 0 96px; background: var(--cor-rodape); border-top: 1px solid var(--cor-linha); font-size: 15px; }
+.rodape .c { display: grid; justify-items: start; gap: 12px; }
+.rodape a { color: var(--cor-texto); }
+.rodape .logo { color: var(--cor-gesso); }
+.rodape__links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.rodape__links a { display: inline-flex; align-items: center; min-height: 44px; }
+.credito { margin-top: 8px; font-size: 13.5px; color: var(--cor-apoio); }
+.credito a { color: var(--cor-gesso); }
+
+/* ---------- Botão flutuante do WhatsApp ----------
+   Escondido enquanto o botão do início está na tela; sobe quando a pessoa
+   desce a página (classe .ver, posta pelo main.js). Sem JavaScript, fica
+   sempre à vista. A transição só liga depois que a página abriu (.anima),
+   para o botão não "descer" sozinho enquanto a página carrega. */
+.zap-flutuante { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 58px; height: 58px; border-radius: 50%; background: var(--cor-whatsapp); color: #0B141A; display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(0,0,0,.6); transform: translateY(130px); visibility: hidden; }
+.zap-flutuante.anima { transition: transform .4s, visibility 0s .4s; }
+.zap-flutuante.ver,
+.sem-js .zap-flutuante { transform: none; visibility: visible; }
+.zap-flutuante.ver.anima { transition: transform .4s; }
+.zap-flutuante svg { width: 30px; height: 30px; }
+
+/* ---------- Quem pediu menos movimento: nada anda ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
