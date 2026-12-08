@@ -402,3 +402,92 @@ class TestJavaScriptBase(unittest.TestCase):
         self.assertRegex(self.css, r":focus-visible\s*{[^}]*var\(--cor-ambar\)")
         fundo = [a for a in analisar("index.html").todas("div") if a.get("class") == "fundo"]
         self.assertEqual([a.get("aria-hidden") for a in fundo], ["true"])
+
+
+# ---------------------------------------------------------------- Serviços
+class TestServicos(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html, cls.css, cls.js = ler("index.html"), ler("css/estilo.css"), ler("js/main.js")
+        cls.s, cls.iniciar = trecho("servicos"), corpo_da_funcao(cls.js, "iniciar")
+
+    def test_titulo_e_tres_servicos(self):
+        for t in ("Três serviços, uma casa nova.", "Você contrata só o que precisa. Experimente cada um aqui embaixo."):
+            self.assertIn(t, self.s.texto_limpo)
+        for classe in ("servico", "dor", "checks"):
+            self.assertEqual(len(self.s.com_classe(classe)), 3, classe)
+        for id_ in ("servico-pintura", "servico-eletrica", "servico-gesso"):
+            self.assertIn(f'id="{id_}"', self.html)
+        self.assertIn("<!-- ===== SEÇÃO: SERVICOS ===== -->", self.html)
+
+    def test_cada_demonstracao_tem_grupo_bolha_e_botao(self):
+        for nome in ("pintura", "eletrica", "gesso"):
+            d = trecho(f"demo-{nome}")
+            bolhas = [a for _, a in d.tags if "data-bolha" in a]
+            self.assertEqual([b.get("aria-live") for b in bolhas], ["polite"], nome)
+            self.assertEqual([a.get("data-wa") for a in d.todas("a")], [nome], nome)
+            grupos = [a for _, a in d.tags if a.get("role") == "group"]
+            self.assertEqual(len(grupos), 1, nome)
+            self.assertTrue(grupos[0].get("aria-label"), nome)
+            for svg in d.todas("svg"):
+                self.assertEqual(svg.get("aria-hidden"), "true", nome)
+
+    def test_pintura_cinco_cores_e_resultado_parado(self):
+        d = trecho("demo-pintura")
+        botoes = [a for a in d.todas("button") if "data-cor" in a]
+        self.assertEqual([(b["data-nome"], b["data-cor"]) for b in botoes], [
+            ("Areia", "#C9B394"), ("Verde sálvia", "#8FA68E"), ("Terracota", "#C8693F"),
+            ("Azul petróleo", "#2F5D6E"), ("Branco gelo", "#E9E4DC")])
+        self.assertEqual([b.get("aria-pressed") for b in botoes], ["false", "true", "false", "false", "false"])
+        self.assertEqual(d.com_classe("p-parede")[0].get("fill"), "#8FA68E")
+        self.assertIn("Olá! Vi o site da Reforlar e quero pintar com a cor Verde sálvia.", d.texto_limpo)
+
+    def test_eletrica_quatro_problemas(self):
+        d = trecho("demo-eletrica")
+        self.assertIn("ok", d.tags[0][1].get("class", "").split())
+        textos = re.findall(r"<button[^>]*data-sintoma[^>]*>(.*?)</button>", self.html, re.S)
+        self.assertEqual(textos, ["O disjuntor cai", "A tomada esquenta", "A luz pisca", "Quero luz nova"])
+        botoes = [a for a in d.todas("button") if "data-sintoma" in a]
+        self.assertEqual([b["data-msg"] for b in botoes], [
+            "Olá! Vi o site da Reforlar. O disjuntor da minha casa fica caindo.",
+            "Olá! Vi o site da Reforlar. Tenho uma tomada que esquenta.",
+            "Olá! Vi o site da Reforlar. A luz aqui de casa fica piscando.",
+            "Olá! Vi o site da Reforlar e quero uma iluminação nova."])
+        self.assertEqual([b["data-resposta"] for b in botoes], [
+            "Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa.",
+            "Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar.",
+            "Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual.",
+            "Dá para trocar por LED, colocar spots ou fita de luz na sanca. A escolha é feita junto com você."])
+        respostas = [a for _, a in d.tags if "data-resposta-texto" in a]
+        self.assertEqual([r.get("aria-live") for r in respostas], ["polite"])
+        self.assertIn("Olá! Vi o site da Reforlar e preciso de um eletricista.", d.texto_limpo)
+
+    def test_gesso_tres_tetos_e_resultado_parado(self):
+        d = trecho("demo-gesso")
+        botoes = [a for a in d.todas("button") if "data-escolha-teto" in a]
+        self.assertEqual([b["data-escolha-teto"] for b in botoes], ["liso", "sanca", "spots"])
+        self.assertEqual([b.get("aria-pressed") for b in botoes], ["false", "true", "false"])
+        self.assertEqual([b["data-msg"] for b in botoes], [
+            "Olá! Vi o site da Reforlar e quero um forro de gesso liso.",
+            "Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.",
+            "Olá! Vi o site da Reforlar e quero um rebaixo de gesso com spots."])
+        self.assertEqual([a["data-teto"] for _, a in d.tags if "data-teto" in a], ["sanca"])
+        self.assertIn(botoes[1]["data-msg"], d.texto_limpo)
+
+    def test_sem_js_somem_as_escolhas_e_alvos_de_toque(self):
+        for seletor in (".sem-js .opcoes", ".sem-js .demo__dica", ".sem-js .resposta"):
+            self.assertRegex(self.css, re.escape(seletor) + r"[^{]*\{[^}]*display:\s*none", seletor)
+        self.assertIn("min-height: 44px", regra(self.css, ".opcao") or "")
+
+    def test_js_das_demonstracoes(self):
+        for funcao in ("iniciarPintura", "iniciarEletrica", "iniciarGesso"):
+            self.assertIn(funcao, self.iniciar)
+            self.assertIn("menosMovimento()", corpo_da_funcao(self.js, funcao), funcao)
+        self.assertIn("mensagemDaCor", corpo_da_funcao(self.js, "iniciarPintura"))
+
+    def test_escolha_da_pessoa_vence_a_automatica(self):
+        for funcao in ("iniciarPintura", "iniciarGesso"):
+            corpo = corpo_da_funcao(self.js, funcao)
+            self.assertIn("pessoaEscolheu", corpo, funcao)
+            self.assertIn("quandoAparecer", corpo, funcao)
+        self.assertNotIn("quandoAparecer", corpo_da_funcao(self.js, "iniciarEletrica"), "a elétrica não toca sozinha")

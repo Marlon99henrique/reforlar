@@ -149,3 +149,16 @@ test('o href de reserva de cada data-wa é igual ao link que o JS monta', () => 
     assert.equal(href, montarLinkWhatsApp(CONFIG.geral.whatsapp, CONFIG.mensagens[chave]), chave);
   }
 });
+
+test('toda mensagem das escolhas (data-msg) começa com "Olá! Vi o site da Reforlar"', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const msgs = [...html.matchAll(/data-msg="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(msgs.length, 7);
+  for (const m of msgs) assert.ok(m.startsWith(PREFIXO), m);
+});
+
+test('as reservas das demonstrações batem com o resultado parado', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  assert.equal(html.match(/data-escolha-teto="sanca"[^>]*data-msg="([^"]+)"/)[1], CONFIG.mensagens.gesso);
+  assert.ok(html.includes('>' + CONFIG.mensagens.eletrica + '<'));
+});

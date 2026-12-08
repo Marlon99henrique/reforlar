@@ -128,6 +128,184 @@
     </section>
     <!-- ===== FIM: INICIO ===== -->
 
+    <!-- ===== SEÇÃO: SERVICOS ===== -->
+    <section class="secao" id="servicos">
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Três serviços, <em>uma casa nova.</em></h2>
+        <p class="intro revela">Você contrata só o que precisa. Experimente cada um aqui embaixo.</p>
+
+        <div class="servicos__lista">
+          <!-- Pintura -->
+          <article class="servico" id="servico-pintura">
+            <div class="servico__texto">
+              <h3>Pintura</h3>
+              <p class="dor">Parede manchada, descascando ou com uma cor que você já cansou de ver?</p>
+              <p class="servico__oque">Paredes e tetos, por dentro e por fora. A parede é preparada antes de pintar, para o acabamento durar.</p>
+              <ul class="checks"><li>Móveis e piso protegidos</li><li>Massa e correção de trincas</li><li>Acabamento sem marca de rolo</li><li>Limpeza no fim</li></ul>
+            </div>
+            <div class="demo" id="demo-pintura">
+              <p class="demo__dica">Experimente: escolha a cor</p>
+              <div class="demo__cena">
+                <svg viewBox="0 0 560 360" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="p-luz" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FFD7A8" stop-opacity=".30"/>
+                      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+                      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+                    </linearGradient>
+                    <radialGradient id="p-abajur" cx=".5" cy=".5" r=".5">
+                      <stop offset="0" stop-color="#FFC27A" stop-opacity=".5"/>
+                      <stop offset="1" stop-color="#FFC27A" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <rect class="p-parede" x="0" y="0" width="560" height="290" fill="#8FA68E"/>
+                  <rect class="p-nova" x="0" y="0" width="560" height="0" fill="#8FA68E"/>
+                  <rect x="0" y="0" width="560" height="290" fill="url(#p-luz)"/>
+                  <circle cx="470" cy="160" r="130" fill="url(#p-abajur)"/>
+                  <rect x="0" y="282" width="560" height="8" fill="#EDE3D6" opacity=".85"/>
+                  <rect x="0" y="290" width="560" height="70" fill="#2A2019"/>
+                  <path d="M0 312 H560 M0 336 H560" stroke="#3A2D23" stroke-width="2"/>
+                  <rect x="96" y="66" width="112" height="82" rx="2" fill="#F4EEE6" opacity=".92"/>
+                  <rect x="104" y="74" width="96" height="66" fill="#2F3B35"/>
+                  <path d="M104 130 L134 102 L158 122 L174 110 L200 130 V140 H104 Z" fill="#C8643B" opacity=".9"/>
+                  <rect x="70" y="214" width="290" height="70" rx="16" fill="#3B2F27"/>
+                  <rect x="58" y="196" width="40" height="88" rx="14" fill="#33281F"/>
+                  <rect x="332" y="196" width="40" height="88" rx="14" fill="#33281F"/>
+                  <rect x="96" y="190" width="120" height="44" rx="12" fill="#45372D"/>
+                  <rect x="222" y="190" width="120" height="44" rx="12" fill="#45372D"/>
+                  <path d="M452 116 h36 l12 40 h-60 z" fill="#F4E6D2" opacity=".95"/>
+                  <rect x="468" y="156" width="4" height="126" fill="#1B1511"/>
+                  <rect x="452" y="278" width="36" height="8" rx="3" fill="#1B1511"/>
+                  <rect x="396" y="246" width="34" height="38" rx="5" fill="#1C1612"/>
+                  <path d="M413 246 C402 226 392 222 386 206 M413 246 C416 222 426 212 438 198 M413 246 C408 230 412 216 408 200" stroke="#4A6A52" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  <g class="p-rolo" opacity="0">
+                    <rect class="p-rolo-cor" x="24" y="0" width="512" height="22" rx="11" fill="#8FA68E"/>
+                    <rect x="24" y="0" width="512" height="6" rx="3" fill="#fff" opacity=".18"/>
+                    <path d="M480 22 v28" stroke="#6B6157" stroke-width="3"/>
+                    <rect x="474" y="48" width="12" height="54" rx="6" fill="#120E0B"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="opcoes" role="group" aria-label="Cores da parede">
+                <button class="opcao" type="button" data-cor="#C9B394" data-nome="Areia" aria-pressed="false"><i style="--c:#C9B394"></i>Areia</button>
+                <button class="opcao" type="button" data-cor="#8FA68E" data-nome="Verde sálvia" aria-pressed="true"><i style="--c:#8FA68E"></i>Verde sálvia</button>
+                <button class="opcao" type="button" data-cor="#C8693F" data-nome="Terracota" aria-pressed="false"><i style="--c:#C8693F"></i>Terracota</button>
+                <button class="opcao" type="button" data-cor="#2F5D6E" data-nome="Azul petróleo" aria-pressed="false"><i style="--c:#2F5D6E"></i>Azul petróleo</button>
+                <button class="opcao" type="button" data-cor="#E9E4DC" data-nome="Branco gelo" aria-pressed="false"><i style="--c:#E9E4DC"></i>Branco gelo</button>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha aria-live="polite">Olá! Vi o site da Reforlar e quero pintar com a cor <b>Verde sálvia</b>.</p></div>
+              <a class="btn" data-wa="pintura" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pintar%20com%20a%20cor%20Verde%20s%C3%A1lvia." target="_blank" rel="noopener">Pedir orçamento dessa pintura</a>
+            </div>
+          </article>
+
+          <!-- Elétrica -->
+          <article class="servico" id="servico-eletrica">
+            <div class="servico__texto">
+              <h3>Elétrica</h3>
+              <p class="dor">Disjuntor caindo, tomada esquentando ou luz piscando?</p>
+              <p class="servico__oque">Fiação, tomadas, interruptores, iluminação e quadro de luz, feitos com segurança e com tudo identificado.</p>
+              <ul class="checks"><li>Fiação nova ou revisada</li><li>Tomadas e interruptores</li><li>Iluminação de LED</li><li>Quadro de luz organizado</li></ul>
+            </div>
+            <div class="demo ok" id="demo-eletrica">
+              <p class="demo__dica">Toque no que está acontecendo aí</p>
+              <div class="eletrica">
+                <div class="lampada">
+                  <svg viewBox="0 0 130 210" aria-hidden="true">
+                    <defs><radialGradient id="e-brilho"><stop offset="0" stop-color="#FFC27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient></defs>
+                    <path d="M65 0 V74" stroke="#4D4034" stroke-width="2"/>
+                    <circle class="brilho" cx="65" cy="122" r="62" fill="url(#e-brilho)"/>
+                    <path d="M42 74 H88 L100 106 H30 Z" fill="#2A221B" stroke="#4D4034"/>
+                    <circle class="bulbo" cx="65" cy="118" r="13"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="opcoes" role="group" aria-label="O que está acontecendo">
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa."
+                      data-msg="Olá! Vi o site da Reforlar. O disjuntor da minha casa fica caindo.">O disjuntor cai</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar."
+                      data-msg="Olá! Vi o site da Reforlar. Tenho uma tomada que esquenta.">A tomada esquenta</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual."
+                      data-msg="Olá! Vi o site da Reforlar. A luz aqui de casa fica piscando.">A luz pisca</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Dá para trocar por LED, colocar spots ou fita de luz na sanca. A escolha é feita junto com você."
+                      data-msg="Olá! Vi o site da Reforlar e quero uma iluminação nova.">Quero luz nova</button>
+                  </div>
+                  <p class="resposta" data-resposta-texto aria-live="polite">Escolha uma opção. A lâmpada para de piscar quando o problema tem solução.</p>
+                </div>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha aria-live="polite">Olá! Vi o site da Reforlar e preciso de um eletricista.</p></div>
+              <a class="btn" data-wa="eletrica" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20preciso%20de%20um%20eletricista." target="_blank" rel="noopener">Chamar um eletricista</a>
+            </div>
+          </article>
+
+          <!-- Gesso -->
+          <article class="servico" id="servico-gesso">
+            <div class="servico__texto">
+              <h3>Gesso</h3>
+              <p class="dor">Teto sem graça, com fio aparente ou luz fraca?</p>
+              <p class="servico__oque">Forro, sanca, rebaixo e paredes de drywall, com acabamento liso e a luz pensada junto.</p>
+              <ul class="checks"><li>Forro e rebaixo de teto</li><li>Sanca com luz embutida</li><li>Spots e cortineiro</li><li>Paredes de drywall</li></ul>
+            </div>
+            <div class="demo" id="demo-gesso">
+              <p class="demo__dica">Experimente: escolha o teto</p>
+              <div class="demo__cena gesso" data-teto="sanca">
+                <svg viewBox="0 0 560 340" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g-lavado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC27A" stop-opacity=".72"/><stop offset=".35" stop-color="#FFB45E" stop-opacity=".22"/><stop offset="1" stop-color="#FFB45E" stop-opacity="0"/></linearGradient>
+                    <radialGradient id="g-centro" cx=".5" cy="0" r=".85"><stop offset="0" stop-color="#FFC27A" stop-opacity=".42"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="g-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A6" stop-opacity=".5"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/></linearGradient>
+                    <filter id="g-blur" filterUnits="userSpaceOnUse" x="-20" y="50" width="600" height="60"><feGaussianBlur stdDeviation="5"/></filter>
+                  </defs>
+                  <rect width="560" height="340" fill="#17120E"/>
+                  <rect x="0" y="0" width="560" height="50" fill="#1E1813"/>
+                  <rect x="0" y="50" width="560" height="240" fill="#2A221B"/>
+                  <g class="g-var g-liso">
+                    <rect x="0" y="50" width="560" height="240" fill="url(#g-centro)"/>
+                    <path d="M262 50 h36 l-6 12 h-24 z" fill="#EDE3D6"/>
+                    <ellipse cx="280" cy="63" rx="13" ry="4" fill="#FFE2B8"/>
+                  </g>
+                  <g class="g-var g-sanca">
+                    <rect x="0" y="74" width="560" height="216" fill="url(#g-lavado)"/>
+                    <rect x="0" y="50" width="560" height="24" fill="#3A2F26"/>
+                    <rect x="0" y="50" width="560" height="24" fill="#F4E6D2" opacity=".3"/>
+                    <path d="M6 77 H554" stroke="#FFB45E" stroke-width="12" fill="none" filter="url(#g-blur)"/>
+                    <path d="M6 77 H554" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g class="g-var g-spots">
+                    <rect x="0" y="50" width="560" height="30" fill="#3A2F26"/>
+                    <path d="M100 80 L44 290 H156 Z" fill="url(#g-cone)"/>
+                    <path d="M220 80 L164 290 H276 Z" fill="url(#g-cone)"/>
+                    <path d="M340 80 L284 290 H396 Z" fill="url(#g-cone)"/>
+                    <path d="M460 80 L404 290 H516 Z" fill="url(#g-cone)"/>
+                    <circle cx="100" cy="80" r="5" fill="#FFE7C2"/><circle cx="220" cy="80" r="5" fill="#FFE7C2"/>
+                    <circle cx="340" cy="80" r="5" fill="#FFE7C2"/><circle cx="460" cy="80" r="5" fill="#FFE7C2"/>
+                  </g>
+                  <rect x="0" y="290" width="560" height="50" fill="#17120E"/>
+                  <line x1="0" y1="290" x2="560" y2="290" stroke="#3B3027"/>
+                  <rect x="80" y="150" width="104" height="72" rx="2" fill="#2C241D" stroke="#7D6853" stroke-width="2"/>
+                  <circle cx="118" cy="186" r="18" fill="#C8643B" opacity=".6"/>
+                  <rect x="300" y="232" width="210" height="54" rx="10" fill="#120E0B"/>
+                  <rect x="314" y="286" width="7" height="4" fill="#120E0B"/><rect x="489" y="286" width="7" height="4" fill="#120E0B"/>
+                </svg>
+              </div>
+              <div class="opcoes" role="group" aria-label="Tipo de teto">
+                <button class="opcao opcao--texto" type="button" aria-pressed="false" data-escolha-teto="liso" data-msg="Olá! Vi o site da Reforlar e quero um forro de gesso liso.">Liso</button>
+                <button class="opcao opcao--texto" type="button" aria-pressed="true" data-escolha-teto="sanca" data-msg="Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.">Sanca com luz</button>
+                <button class="opcao opcao--texto" type="button" aria-pressed="false" data-escolha-teto="spots" data-msg="Olá! Vi o site da Reforlar e quero um rebaixo de gesso com spots.">Rebaixo com spots</button>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha aria-live="polite">Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.</p></div>
+              <a class="btn" data-wa="gesso" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20teto%20com%20sanca%20e%20luz%20embutida." target="_blank" rel="noopener">Pedir orçamento desse teto</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- ===== FIM: SERVICOS ===== -->
+
   </main>
 
   <!-- ===== SEÇÃO: RODAPE ===== -->

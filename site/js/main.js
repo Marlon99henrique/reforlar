@@ -17,7 +17,8 @@ document.addEventListener('DOMContentLoaded', iniciar);
 function iniciar() {
   // Cada parte roda protegida: se uma der erro (ex.: algo errado no
   // config.js), as outras continuam funcionando.
-  const partes = [aplicarLinksWhatsApp, iniciarBotaoFlutuante, iniciarSecoes, preencherAno];
+  const partes = [aplicarLinksWhatsApp, iniciarBotaoFlutuante, iniciarSecoes,
+                  iniciarPintura, iniciarEletrica, iniciarGesso, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -121,6 +122,153 @@ function iniciarSecoes() {
     // qualquer tamanho, até as mais altas que a tela no celular).
     quandoAparecer(secao, () => secao.classList.add('acesa'), 0, '0px 0px -20% 0px');
   });
+}
+
+/* ---------- Demonstrações dos serviços ---------- */
+
+/* Escreve a mensagem no balão verde da demonstração e faz o botão dela
+   mandar essa mesma mensagem. O `destaque` (ex.: o nome da cor) aparece
+   em negrito no balão; no WhatsApp vai como texto normal. */
+function mostrarMensagem(demo, mensagem, destaque = '') {
+  const bolha = demo.querySelector('[data-bolha]');
+  const botao = demo.querySelector('a[data-wa]');
+  const onde = destaque ? mensagem.lastIndexOf(destaque) : -1;
+  if (onde < 0) {
+    bolha.textContent = mensagem;
+  } else {
+    bolha.replaceChildren(
+      mensagem.slice(0, onde),
+      criar('b', '', destaque),
+      mensagem.slice(onde + destaque.length));
+  }
+  if (botao) botao.href = montarLinkWhatsApp(CONFIG.geral.whatsapp, mensagem);
+}
+
+/* Pintura: tocar numa cor faz o rolo descer e pintar a parede (1,1 s).
+   Toca sozinha uma vez: meio segundo depois de aparecer, pinta de Verde
+   sálvia, a não ser que a pessoa já tenha escolhido uma cor. */
+function iniciarPintura() {
+  const demo = document.getElementById('demo-pintura');
+  if (!demo) return;
+  const parede = demo.querySelector('.p-parede');
+  const nova = demo.querySelector('.p-nova');
+  const rolo = demo.querySelector('.p-rolo');
+  const roloCor = demo.querySelector('.p-rolo-cor');
+  const botoes = demo.querySelectorAll('[data-cor]');
+  let pintando = false;
+  let pendente = null; // toque que chegou com o rolo descendo: pinta em seguida
+  let pessoaEscolheu = false;
+
+  function pintar(botao) {
+    if (pintando) {
+      pendente = botao;
+      return;
+    }
+    const cor = botao.dataset.cor;
+    const nome = botao.dataset.nome;
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+    mostrarMensagem(demo, mensagemDaCor(nome), nome);
+    if (menosMovimento()) {
+      parede.setAttribute('fill', cor);
+      return;
+    }
+    pintando = true;
+    nova.setAttribute('fill', cor);
+    roloCor.setAttribute('fill', cor);
+    const inicio = performance.now();
+    requestAnimationFrame(function passo(agora) {
+      const k = Math.min(1, (agora - inicio) / 1100);
+      const suave = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const altura = 290 * suave;
+      nova.setAttribute('height', altura.toFixed(1));
+      rolo.setAttribute('transform', 'translate(0 ' + (altura - 11).toFixed(1) + ')');
+      rolo.setAttribute('opacity', k < 1 ? '1' : '0');
+      if (k < 1) {
+        requestAnimationFrame(passo);
+        return;
+      }
+      parede.setAttribute('fill', cor);
+      nova.setAttribute('height', '0');
+      pintando = false;
+      if (pendente) {
+        const proximo = pendente;
+        pendente = null;
+        pintar(proximo);
+      }
+    });
+  }
+
+  botoes.forEach((botao) => botao.addEventListener('click', () => {
+    pessoaEscolheu = true;
+    pintar(botao);
+  }));
+
+  // Com menos movimento, fica o resultado parado que já está no HTML.
+  if (menosMovimento()) return;
+  // Volta ao começo: parede velha, nenhuma cor marcada.
+  parede.setAttribute('fill', '#6F665B');
+  botoes.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  demo.querySelector('[data-bolha]').textContent = 'Escolha uma cor para montar a mensagem.';
+  quandoAparecer(demo, () => setTimeout(() => {
+    if (!pessoaEscolheu) pintar(demo.querySelector('[data-nome="Verde sálvia"]'));
+  }, 500), 0.35);
+}
+
+/* Elétrica: a lâmpada pisca até a pessoa tocar num problema. Aí aparece
+   uma orientação curta, a lâmpada pisca mais 1,5 s e firma acesa.
+   Não toca sozinha: escolheria um defeito que a pessoa não tem. */
+function iniciarEletrica() {
+  const demo = document.getElementById('demo-eletrica');
+  if (!demo) return;
+  const resposta = demo.querySelector('[data-resposta-texto]');
+  const botoes = demo.querySelectorAll('[data-sintoma]');
+  let espera;
+
+  // Começo: lâmpada piscando (ou apagada, com menos movimento).
+  demo.classList.remove('ok');
+  if (!menosMovimento()) demo.classList.add('pisca');
+
+  botoes.forEach((botao) => botao.addEventListener('click', () => {
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+    resposta.textContent = botao.dataset.resposta;
+    mostrarMensagem(demo, botao.dataset.msg);
+    demo.classList.remove('ok');
+    if (!menosMovimento()) demo.classList.add('pisca');
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      demo.classList.remove('pisca');
+      demo.classList.add('ok');
+    }, menosMovimento() ? 0 : 1500);
+  }));
+}
+
+/* Gesso: escolher o teto troca a cena. Começa no Liso e toca sozinha uma
+   vez: 0,9 s depois de aparecer, troca para Sanca com luz, a não ser que
+   a pessoa já tenha escolhido. */
+function iniciarGesso() {
+  const demo = document.getElementById('demo-gesso');
+  if (!demo) return;
+  const cena = demo.querySelector('[data-teto]');
+  const botoes = demo.querySelectorAll('[data-escolha-teto]');
+  let pessoaEscolheu = false;
+
+  function escolher(botao) {
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+    cena.dataset.teto = botao.dataset.escolhaTeto;
+    mostrarMensagem(demo, botao.dataset.msg);
+  }
+
+  botoes.forEach((botao) => botao.addEventListener('click', () => {
+    pessoaEscolheu = true;
+    escolher(botao);
+  }));
+
+  // Com menos movimento, fica o resultado parado que já está no HTML.
+  if (menosMovimento()) return;
+  escolher(demo.querySelector('[data-escolha-teto="liso"]'));
+  quandoAparecer(demo, () => setTimeout(() => {
+    if (!pessoaEscolheu) escolher(demo.querySelector('[data-escolha-teto="sanca"]'));
+  }, 900), 0.35);
 }
 
 /* Coloca o ano atual no rodapé (© 2027, 2028...). */

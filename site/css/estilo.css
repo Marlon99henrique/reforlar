@@ -126,6 +126,67 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
   .secao { padding: 80px 0; }
 }
 
+/* ---------- Serviços ----------
+   Cada serviço é uma faixa: o texto de um lado e a demonstração do outro.
+   No computador os lados alternam; no celular o texto vem primeiro. */
+.servicos__lista { margin-top: 36px; }
+.servico { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0; border-top: 1px solid var(--cor-linha); }
+.servico:nth-child(even) .servico__texto { order: 2; }
+@media (max-width: 920px) { .servico { grid-template-columns: 1fr; gap: 32px; } .servico:nth-child(even) .servico__texto { order: 0; } }
+.servico h3 { font: 600 36px/1.1 var(--fonte-titulo); color: var(--cor-gesso); }
+.dor { margin-top: 12px; font: italic 500 21px/1.38 var(--fonte-titulo); color: var(--cor-argila); }
+.servico__oque { margin-top: 14px; }
+.checks { list-style: none; margin-top: 18px; display: grid; gap: 8px; }
+.checks li { display: flex; gap: 10px; }
+.checks li::before { content: "✓"; color: var(--cor-ambar); font-weight: 700; }
+
+/* Demonstração: dica, cena, botões de escolha, balão do WhatsApp e botão */
+.demo { background: linear-gradient(180deg, #221B16, #19140F); border: 1px solid var(--cor-linha); border-radius: 22px; padding: 20px; box-shadow: 0 40px 90px -40px rgba(0,0,0,.75); }
+.demo__dica { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-ambar); margin-bottom: 14px; }
+.demo__cena { border-radius: 14px; overflow: hidden; background: #120E0B; }
+.demo__cena svg { width: 100%; height: auto; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 14px 7px 7px; border-radius: 999px; border: 1px solid var(--cor-linha-forte); background: rgba(244,238,230,.04); color: var(--cor-gesso); font-size: 14.5px; font-weight: 600; line-height: 1.3; text-align: left; transition: border-color .2s, background .2s; }
+.opcao:hover { border-color: rgba(255,180,94,.6); }
+.opcao[aria-pressed="true"] { border-color: var(--cor-ambar); background: rgba(255,180,94,.12); box-shadow: inset 0 0 0 1px var(--cor-ambar); }
+.opcao i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.opcao--texto { padding: 9px 15px; }
+.zap { margin-top: 16px; }
+.zap__rotulo { font-size: 12.5px; color: var(--cor-apoio); margin-bottom: 6px; }
+.zap__bolha { display: inline-block; max-width: 100%; background: #005C4B; color: #E9EDEF; padding: 9px 12px; border-radius: 10px 10px 2px 10px; font-size: 14.5px; line-height: 1.45; }
+.zap__bolha b { color: #fff; }
+.demo .btn { margin-top: 14px; }
+
+/* Pintura: a parede troca de cor (o rolo é animado pelo main.js) */
+.p-parede { transition: fill .2s; }
+
+/* Elétrica: a lâmpada pisca até a pessoa escolher e firma acesa (.ok) */
+.eletrica { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 560px) { .eletrica { grid-template-columns: 1fr; } }
+.lampada { height: 236px; border-radius: 14px; background: #120E0B; display: grid; place-items: center; }
+.lampada svg { width: 130px; }
+.bulbo { fill: #3A3027; transition: fill .4s; }
+.brilho { opacity: .05; transition: opacity .5s; }
+.ok .bulbo { fill: #FFE7C2; }
+.ok .brilho { opacity: 1; }
+.resposta { min-height: 76px; margin-top: 12px; background: rgba(244,238,230,.04); border: 1px solid var(--cor-linha); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--cor-gesso); }
+.eletrica .opcoes { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pisca .bulbo { animation: pisca 1.7s steps(1) infinite; }
+  .pisca .brilho { animation: pisca-brilho 1.7s steps(1) infinite; }
+  @keyframes pisca { 0%, 18%, 27%, 58%, 63%, 100% { fill: #FFD9A6; } 20%, 25%, 60% { fill: #3A3027; } }
+  @keyframes pisca-brilho { 0%, 18%, 27%, 58%, 63%, 100% { opacity: .75; } 20%, 25%, 60% { opacity: .05; } }
+}
+
+/* Gesso: os três tetos trocam esmaecendo de leve */
+.g-var { opacity: 0; transition: opacity .9s ease; }
+.gesso[data-teto="liso"] .g-liso, .gesso[data-teto="sanca"] .g-sanca, .gesso[data-teto="spots"] .g-spots { opacity: 1; }
+
+/* Sem JavaScript: some o que não funciona sem ele (escolhas, dicas e a
+   orientação da elétrica). Fica o resultado parado, com o botão do WhatsApp. */
+.sem-js .opcoes, .sem-js .demo__dica, .sem-js .resposta { display: none; }
+.sem-js .eletrica { grid-template-columns: 1fr; }
+
 /* ---------- Rodapé ---------- */
 .rodape { padding: 48px 0 96px; background: var(--cor-rodape); border-top: 1px solid var(--cor-linha); font-size: 15px; }
 .rodape .c { display: grid; justify-items: start; gap: 12px; }
