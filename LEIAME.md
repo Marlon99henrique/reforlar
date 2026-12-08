@@ -1,0 +1,290 @@
+# Site da Reforlar: guia do dono
+
+Este guia explica como o site da Reforlar funciona, como trocar cada coisa e como publicar. Ele foi escrito para você conseguir fazer tudo sozinho. Leia com calma.
+
+O site está na **prévia**: no ar, mas fora do Google, até o seu irmão confirmar os textos. O que falta está em "O que ainda falta preencher". O passo a passo para lançar está em "Como publicar e como lançar".
+
+## Como o projeto está organizado
+
+```
+site/                      ← o site. SÓ ESTA PASTA vai para a internet.
+  index.html               ← a página principal (todas as seções)
+  privacidade.html         ← Política de Privacidade (LGPD)
+  css/cores-e-fontes.css   ← cores e letras (a "cara" do site)
+  css/estilo.css           ← o resto do visual
+  js/config.js             ← número do WhatsApp, mensagens e chaves liga/desliga
+  js/whatsapp.js           ← monta os links e a mensagem do formulário
+  js/main.js               ← faz as demonstrações, as luzes, as obras e o formulário funcionarem
+  fonts/                   ← as letras Fraunces e Manrope (vão junto com o site)
+  img/                     ← ícones e a imagem que aparece quando alguém manda o link
+  robots.txt, sitemap.xml  ← ajudam o Google a achar as páginas
+testes/                    ← testes automáticos (conferem as regras do site)
+scripts/                   ← ferramentas: gerar as imagens e mostrar os links do WhatsApp
+docs/                      ← design e plano do site (não vão para o site, mas ficam visíveis no GitHub)
+.github/workflows/         ← automação que testa e publica a pasta site/
+```
+
+Cada seção do `index.html` começa com `<!-- ===== SEÇÃO: NOME ===== -->` e termina com `<!-- ===== FIM: NOME ===== -->`. Para achar uma parte, procure o nome com Ctrl+F.
+
+As seções, de cima para baixo: TOPO, INICIO, SERVICOS, OBRAS, COMO_FUNCIONA, QUEM_FAZ, OPINIOES, PERGUNTAS, CONTATO e RODAPE. Quatro delas (OBRAS, QUEM_FAZ, OPINIOES e PERGUNTAS) já estão prontas, mas escondidas: esperam o material do seu irmão.
+
+## Como ver o site no seu computador
+
+Jeito mais fácil: no VS Code, instale a extensão **Live Server**, abra `site/index.html` e clique em **Go Live** (canto de baixo). O site abre no navegador e atualiza sozinho quando você salva.
+
+Sem extensão: abra o terminal na pasta `site` e rode:
+
+```
+python -m http.server 8000
+```
+
+Depois abra `http://localhost:8000` no navegador.
+
+No Chrome, aperte **F12** para conferir três coisas:
+
+- **No celular:** clique no ícone de celular (ou **Ctrl+Shift+M**).
+- **Com "reduzir movimento":** aperte **Ctrl+Shift+P**, digite `reduced motion` e escolha **Emulate CSS prefers-reduced-motion: reduce**. Tudo aparece parado, com o resultado pronto.
+- **Sem JavaScript:** aperte **Ctrl+Shift+P**, digite `javascript`, escolha **Disable JavaScript** e recarregue a página. Os botões do WhatsApp continuam funcionando.
+
+## Como rodar os testes
+
+Na pasta principal do projeto (não dentro de `site`), rode:
+
+```
+python -m unittest discover -s testes -v
+node --test testes/
+```
+
+Se tudo estiver certo, aparece `OK` e `fail 0`. Se algo falhar, a mensagem diz o quê. Os testes conferem, por exemplo:
+
+- que todo botão do WhatsApp abre a mensagem certa, mesmo sem JavaScript;
+- que não tem preço nem estrela no site;
+- que nenhum texto de exemplo aparece na tela;
+- que toda imagem tem descrição e nenhum arquivo está faltando;
+- que, na prévia, o site está fora do Google.
+
+Alguns testes conferem os textos e as escolhas de hoje: as cinco cores da pintura, os três tetos, os passos do "Como funciona", o número e a região do rodapé. Se você mudar um deles de propósito, o teste falha e diz qual. Aí é só ajustar o teste junto.
+
+**Rode os testes sempre antes de publicar.** No GitHub, a automação roda os testes de novo: se algum falhar, nada é publicado.
+
+## Como mudar o número ou as mensagens do WhatsApp
+
+1. Abra `site/js/config.js`. O número fica em `whatsapp: '61981964972'` (DDD + número, só os dígitos). As mensagens fixas ficam em `mensagens`.
+2. Não tire o começo "Olá! Vi o site da Reforlar". É por ele que o seu irmão sabe que o pedido veio do site.
+3. Cada botão também tem o link escrito no `href`. É a reserva, para quando o JavaScript falha. Rode `node scripts/mostrar_links.js`: ele mostra o link certo de cada mensagem. Copie cada um para o `href` do botão com o mesmo `data-wa`. O número do rodapé (`data-wa="padrao"`) aparece no `index.html` e no `privacidade.html`.
+4. Trocou o número? Mude também:
+   - o texto "WhatsApp: (61) 98196-4972" no rodapé das duas páginas;
+   - o `"telephone": "+5561981964972"` na ficha para o Google, no começo do `index.html`;
+   - o número nos testes (procure `98196` na pasta `testes`).
+5. Rode os testes. Se esqueceu algum botão, o teste avisa qual.
+
+Outras mensagens:
+
+- As mensagens das escolhas da elétrica e do gesso ficam no `index.html`, em cada botão (`data-msg`).
+- A da pintura e a do formulário são montadas em `site/js/whatsapp.js`.
+
+## Chaves liga/desliga (em `site/js/config.js`)
+
+```js
+mostrar: {
+  obras: false,     // fotos de antes e depois
+  quemFaz: false,   // foto e história de quem vai na casa do cliente
+  opinioes: false,  // opiniões reais de clientes, com permissão
+  perguntas: false, // respostas do irmão para as perguntas frequentes
+},
+```
+
+- Cada chave `true` mostra a sua seção.
+- `obras: true` também mostra o link "Obras" no menu e troca o segundo botão do início ("Ver como funciona") por "Ver obras".
+- `perguntas: true` também mostra o link "Perguntas" no menu.
+- Ligue a chave só **depois** de pôr o material real no lugar do exemplo. Se sobrar exemplo, os testes não deixam publicar.
+- No HTML, a seção continua com `hidden`. Não apague: quem mostra a seção é a chave.
+- Sem JavaScript, essas quatro seções não aparecem. O resto do site aparece normalmente.
+
+## Como colocar o material do seu irmão
+
+Em cada seção escondida, o que é exemplo tem a marca `data-exemplo`. Para cada seção:
+
+1. troque o exemplo pelo material real;
+2. apague o `data-exemplo`;
+3. ligue a chave em `config.js`;
+4. rode os testes e veja no navegador.
+
+### Obras
+
+Peça ao seu irmão fotos do mesmo cômodo, do mesmo ângulo, antes e depois. Fotos deitadas (na horizontal). Cabem de 1 a 6 obras.
+
+**1. Prepare as fotos.** Crie a pasta `site/img/obras/`. Converta cada foto com o comando abaixo (precisa do Pillow: `python -m pip install --user pillow`):
+
+```
+python -c "import sys; from PIL import Image, ImageOps; im = ImageOps.exif_transpose(Image.open(sys.argv[1])); im.thumbnail((1600, 1600)); im.convert('RGB').save(sys.argv[2], quality=80); print(im.size)" foto-do-celular.jpg site/img/obras/1-antes.webp
+```
+
+O comando:
+
+- deixa a foto em pé do jeito certo;
+- diminui a foto para no máximo 1600 pixels;
+- salva em WebP, que é leve;
+- apaga a localização do GPS que o celular grava na foto (ou seja, o endereço do cliente).
+
+No fim, ele mostra a largura e a altura. Anote: elas vão no `width` e no `height`. Faça o mesmo com a foto de depois (`1-depois.webp`). As duas fotos de uma obra precisam ter o mesmo tamanho.
+
+**2. Troque os desenhos pelas fotos.** Na seção OBRAS do `index.html`, dentro de `<div class="ad">`:
+
+- troque o primeiro `<svg ...> ... </svg>` (o desenho de antes) por:
+
+  ```html
+  <img src="img/obras/1-antes.webp" width="1600" height="900" alt="Sala antes da reforma, com a parede manchada" loading="lazy">
+  ```
+
+- troque o `<svg ...> ... </svg>` de dentro de `<div class="ad__depois">` por:
+
+  ```html
+  <img src="img/obras/1-depois.webp" width="1600" height="900" alt="A mesma sala depois, pintada e com sanca" loading="lazy">
+  ```
+
+No `alt`, descreva o que aparece na foto. Não mexa no resto: a linha, as etiquetas e o `<input type="range">` continuam iguais.
+
+**3. Troque a legenda** (`<figcaption>`): o serviço, o bairro (só se o cliente deixar) e uma frase. Por exemplo: `Pintura · Sobradinho. Sala e corredor com massa corrida.`
+
+**4. Apague o `data-exemplo`** do `<figure class="obra" ...>` e do botão de cima (o que tem `data-obra="1"`). Troque o texto desse botão ("Serviço · bairro") pelo começo da legenda (ex.: `Pintura · Sobradinho`).
+
+**5. Mais de uma obra:** copie o bloco inteiro, de `<figure class="obra" data-obra-id="1">` até `</figure>`, logo embaixo. Na cópia, troque o `1` por `2` e as fotos por `2-antes.webp` e `2-depois.webp`. Depois, no grupo `<div class="opcoes obras__escolha" ...>`, ponha um botão para cada obra, com o mesmo número em `data-obra`:
+
+```html
+<button class="opcao opcao--texto" type="button" data-obra="2" aria-pressed="false">Gesso · Guará</button>
+```
+
+Só o botão da obra 1 fica com `aria-pressed="true"`. Deixe o `hidden` do grupo: com duas obras ou mais, o JavaScript mostra os botões sozinho.
+
+**6. Ligue a chave:** em `config.js`, `obras: true`. Os testes conferem que não sobrou exemplo, que as fotos estão em `img/obras/`, que cada obra tem o seu botão e que toda foto tem descrição.
+
+### Quem vai na sua casa
+
+Peça a foto dele, o nome, poucas linhas sobre há quanto tempo trabalha com reforma e como cuida de cada obra, e o OK dele para aparecer.
+
+1. Converta a foto com o mesmo comando das obras e salve como `site/img/quem.webp`. O site mostra a foto em pé, no formato 4:5, e corta o que sobrar. Prefira uma foto em pé, com o rosto na parte de cima.
+2. Na seção QUEM_FAZ, troque `<div class="foto-vazia" data-exemplo>Foto do seu irmão</div>` por:
+
+   ```html
+   <img src="img/quem.webp" width="1200" height="1600" alt="NOME, da Reforlar" loading="lazy">
+   ```
+
+   Use a largura e a altura que o comando mostrou, e o nome dele no `alt`.
+3. Troque `[Nome do seu irmão]` no `<h3>` e o parágrafo de exemplo pelo texto dele. Apague os `data-exemplo` que sobrarem.
+4. Se ele trabalha com equipe, use uma foto da equipe junta e um texto que fale de todos.
+5. Em `config.js`, `quemFaz: true`.
+
+### Opiniões
+
+Peça de 1 a 3 opiniões reais, com o OK de cada cliente. Pode ser uma mensagem que o cliente mandou no WhatsApp.
+
+1. Na seção OPINIOES, cada opinião é um bloco assim:
+
+   ```html
+   <figure class="opiniao">
+     <blockquote><p>O texto do cliente, do jeito que ele escreveu.</p></blockquote>
+     <figcaption>Ana · Águas Claras · pintura</figcaption>
+   </figure>
+   ```
+
+2. Troque o texto e a legenda: o nome (ou só o primeiro nome, se o cliente preferir), o bairro e o serviço. Apague o `data-exemplo`. Para mais opiniões, copie o bloco.
+3. Nunca invente nem "melhore" uma opinião. E sem estrelas: uma mensagem de WhatsApp não vem com nota (os testes não deixam pôr ★).
+4. Em `config.js`, `opinioes: true`.
+
+### Perguntas
+
+1. Na seção PERGUNTAS, cada pergunta é uma linha `<details>`. Troque `<p data-exemplo>Resposta a confirmar com o irmão.</p>` por `<p>A resposta do seu irmão.</p>`.
+2. Pergunta que ele não souber responder sai: apague a linha inteira, de `<details>` até `</details>`.
+3. A resposta de "Vocês atendem em quais bairros?" precisa bater com a região do rodapé.
+4. Em `config.js`, `perguntas: true`.
+
+As perguntas que ficam mantêm o texto e a ordem de hoje (o teste `test_textos_das_secoes` confere). Para mudar o texto de uma pergunta ou criar outra, ajuste a lista `seis` desse teste.
+
+## Como mudar as demonstrações
+
+Cada serviço tem uma demonstração que o visitante usa, na seção SERVICOS. A pintura e o gesso tocam sozinhos uma vez, quando aparecem na tela. Se a pessoa tocar antes, a escolha dela vale. Quem pediu "reduzir movimento" vê tudo parado, com o resultado pronto. Sem JavaScript, os botões de escolha somem e fica o resultado parado.
+
+**Pintura** (`id="demo-pintura"`):
+
+- Cada cor é um botão com `data-cor` (o código da cor) e `data-nome` (o nome que vai na mensagem). O quadradinho do botão usa o mesmo código em `style="--c:..."`.
+- A mensagem se monta sozinha: "Olá! Vi o site da Reforlar e quero pintar com a cor *nome*."
+- A cor marcada com `aria-pressed="true"` (hoje o Verde sálvia) é a que a demonstração pinta sozinha. Ela também é o resultado parado, que está escrito no HTML. Para trocar essa cor, mude junto:
+  - o `aria-pressed` dos botões (só um com `"true"`);
+  - o `fill` dos retângulos `p-parede`, `p-nova` e `p-rolo-cor`;
+  - o texto do balão (`data-bolha`);
+  - a mensagem `pintura` do `config.js` e o `href` do botão (`node scripts/mostrar_links.js`).
+
+**Elétrica** (`id="demo-eletrica"`):
+
+- Cada problema é um botão. O texto do botão é o problema, o `data-resposta` é a orientação que aparece e o `data-msg` é a mensagem do WhatsApp.
+- As orientações são conselho de segurança. Só mude com o OK do seu irmão, palavra por palavra.
+- Ela não toca sozinha: escolher um problema sozinha mostraria um defeito que a pessoa não tem.
+
+**Gesso** (`id="demo-gesso"`):
+
+- Cada teto é um botão com `data-escolha-teto` (`liso`, `sanca` ou `spots`) e `data-msg`.
+- Começa no Liso e, perto de 1 segundo depois de aparecer, troca sozinho para o teto marcado com `aria-pressed="true"` (hoje a Sanca com luz).
+- O resultado parado está escrito no HTML: o `data-teto="sanca"` da `<div class="demo__cena gesso">`, o texto do balão e a mensagem `gesso` do `config.js`. Para trocar, mude os três, o `aria-pressed` e o `href` do botão.
+
+**Como funciona** (seção COMO_FUNCIONA): cada passo é um `<li>`, com o título no `<h3>` e o texto no `<p>`. O `--i` (de 0 a 4) é a ordem em que as lâmpadas acendem. Se tirar ou pôr um passo, renumere o `--i` e troque o `5` de `repeat(5,` na regra `.lampadas` do `estilo.css`.
+
+## Como publicar e como lançar
+
+**Como publicar.** O site fica no GitHub Pages, de graça. O repositório é público: qualquer pessoa vê os arquivos do projeto, mas só a pasta `site` vira o site.
+
+- O GitHub Pages já está ligado, com a fonte **GitHub Actions** (no repositório: **Settings → Pages → Source**).
+- Neste computador, o trabalho fica no ramo `site-reforlar`, que vai para o `main` do GitHub. Para publicar, rode:
+
+  ```
+  git push origin site-reforlar:main
+  ```
+
+- A automação em `.github/workflows/publicar.yml` faz o resto:
+  1. roda os testes (**se algum falhar, nada é publicado**, e o site antigo continua no ar);
+  2. publica só a pasta `site`.
+- Acompanhe na aba **Actions** do repositório: bolinha verde é sucesso; vermelha é erro (clique para ver qual teste falhou). Em 1 ou 2 minutos o site fica em https://marlon99henrique.github.io/reforlar/.
+
+**Como lançar.** Hoje o site está na prévia: no ar, mas fora do Google. Para lançar:
+
+1. O seu irmão confirma os itens que travam o lançamento (veja "O que ainda falta preencher").
+2. Ajuste os textos com o que ele disser. O que ele não confirmar sai ou muda.
+3. Apague a linha `<meta name="robots" content="noindex">` e o comentário `<!-- PRÉVIA ... -->` logo embaixo dela, no `index.html` **e** no `privacidade.html`.
+4. Em `testes/test_site.py`, troque `FASE = "previa"` por `FASE = "lancamento"`. A partir daí, os testes exigem que o site esteja liberado para o Google.
+5. Na ficha para o Google (o `<script type="application/ld+json">` no começo do `index.html`), acrescente a região que ele confirmou. Por exemplo: `"areaServed": "Brasília e região",`.
+6. Rode os testes, faça o commit e publique.
+
+Antes de divulgar o link, confira:
+
+- num celular de verdade (Android e, se der, iPhone) e num notebook de tela baixa;
+- com "reduzir movimento" e sem JavaScript (veja "Como ver o site no seu computador");
+- o Lighthouse no celular (F12 → aba **Lighthouse** → **Mobile** → **Analyze page load**): 90 ou mais em Desempenho, Acessibilidade, Boas práticas e SEO. Na prévia, o SEO cai por causa do `noindex`, e tudo bem.
+
+Depois do lançamento, ponha o cartão da Reforlar na seção Projetos do site da Upgrade Lab.
+
+## O que ainda falta preencher
+
+Hoje nada aparece vazio para o visitante: o que ainda não existe está escondido ou com um texto neutro. Peça ao seu irmão:
+
+| O que pedir | Onde trocar | Sem isso |
+|---|---|---|
+| Confirmar as promessas: visita para medir, orçamento por escrito, data para começar e terminar, casa entregue limpa, móveis protegidos e limpeza no fim | `index.html`: INICIO (frase e selos), as listas `checks` de SERVICOS, COMO_FUNCIONA, e a `description` e a `og:description` no começo do arquivo | O site não é lançado (pode ficar na prévia). O que ele não confirmar sai ou muda. |
+| O que ele faz e não faz em cada serviço | As listas `<ul class="checks">` de cada serviço, em SERVICOS | O site não é lançado |
+| As quatro orientações da elétrica, palavra por palavra | Os `data-resposta` dos botões da elétrica (veja "Como mudar as demonstrações") | O site não é lançado (é conselho de segurança) |
+| A região que atende | O `<title>` e o `og:title` do `index.html`, o rodapé das duas páginas ("Brasília e região"), o `areaServed` da ficha do Google e a resposta da pergunta dos bairros | O site não é lançado |
+| As respostas das seis perguntas | PERGUNTAS (veja "Como colocar o material do seu irmão") | A seção fica escondida |
+| As fotos de antes e depois, do mesmo ângulo | OBRAS | A seção fica escondida |
+| A foto dele, o nome, uma história curta e o OK para aparecer | QUEM_FAZ | A seção fica escondida |
+| As opiniões reais, com o OK de cada cliente | OPINIOES | A seção fica escondida |
+| O nome completo ou o CNPJ | `privacidade.html`, em "Quem é o responsável pelos dados" | Fica o texto neutro de hoje |
+| Se ele trabalha sozinho ou com equipe | A voz dos textos (hoje "a gente") e QUEM_FAZ | Fica "a gente" |
+| Quanto tempo ele leva hoje para responder um orçamento e quantos pedidos chegam por mês | Não vai no site: é o "antes" do case da Upgrade Lab | O case fica sem "antes" |
+
+## Avisos importantes
+
+- **Meça o "antes" já.** Antes de divulgar o site, anote quanto tempo o seu irmão leva hoje para responder um orçamento e quantos pedidos chegam por mês. Sem o "antes", não existe "antes e depois" no case. Depois do lançamento, conte os pedidos que começam com "Olá! Vi o site da Reforlar".
+- **Textos legais:** a Política de Privacidade é um modelo em linguagem simples, não aconselhamento jurídico. Quando a Reforlar tiver CNPJ, vale uma revisão com um contador ou advogado.
+- **Contador de visitas:** se um dia puser Google Analytics, pixel de anúncios (Meta, Google Ads) ou qualquer contador de visitas, atualize antes a Política de Privacidade (hoje ela diz que o site não usa nada disso). Mude também a data no topo dela e coloque um aviso de cookies.
+- **Fotos de clientes:** só com o OK do cliente. Cuidado com o que aparece no fundo: número da casa, placa de carro, rosto de alguém.
+- **Nunca invente** opiniões, números ou resultados. Sem preço e sem estrelas no site (os testes conferem).
+- **Imagem do link no WhatsApp:** para mudar a imagem que aparece quando alguém manda o link, troque os textos e as cores no começo de `scripts/gerar_imagens.py` e rode `python scripts/gerar_imagens.py`. Precisa do Pillow e de internet, para baixar as letras.

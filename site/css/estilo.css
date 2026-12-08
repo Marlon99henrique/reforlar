@@ -299,6 +299,15 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .sem-js .form, .sem-js .previa { display: none; }
 .sem-js .contato-sem-js { display: inline-flex; }
 
+/* ---------- Política de Privacidade ---------- */
+.legal { padding: 64px 0 96px; }
+.legal .c { max-width: 46rem; }
+.legal h1 { margin-top: 0; font-size: clamp(36px, 5vw, 52px); line-height: 1.08; }
+.legal h2 { margin-top: 40px; font-size: clamp(24px, 3vw, 28px); }
+.legal p { margin-top: 14px; }
+.legal__data { color: var(--cor-apoio); }
+.legal a { color: var(--cor-gesso); text-decoration-color: var(--cor-ambar); text-underline-offset: 3px; }
+
 /* ---------- Rodapé ---------- */
 .rodape { padding: 48px 0 96px; background: var(--cor-rodape); border-top: 1px solid var(--cor-linha); font-size: 15px; }
 .rodape .c { display: grid; justify-items: start; gap: 12px; }

@@ -168,8 +168,9 @@ function mostrarMensagem(demo, mensagem, destaque = '') {
 }
 
 /* Pintura: tocar numa cor faz o rolo descer e pintar a parede (1,1 s).
-   Toca sozinha uma vez: meio segundo depois de aparecer, pinta de Verde
-   sálvia, a não ser que a pessoa já tenha escolhido uma cor. */
+   Toca sozinha uma vez: meio segundo depois de aparecer, pinta a cor que
+   vem marcada no HTML (aria-pressed="true", hoje o Verde sálvia), a não
+   ser que a pessoa já tenha escolhido uma cor. */
 function iniciarPintura() {
   const demo = document.getElementById('demo-pintura');
   if (!demo) return;
@@ -178,6 +179,7 @@ function iniciarPintura() {
   const rolo = demo.querySelector('.p-rolo');
   const roloCor = demo.querySelector('.p-rolo-cor');
   const botoes = demo.querySelectorAll('[data-cor]');
+  const corFinal = demo.querySelector('[data-cor][aria-pressed="true"]') || botoes[0];
   let pintando = false;
   let pendente = null; // toque que chegou com o rolo descendo: pinta em seguida
   let pessoaEscolheu = false;
@@ -233,7 +235,7 @@ function iniciarPintura() {
   botoes.forEach((b) => b.setAttribute('aria-pressed', 'false'));
   demo.querySelector('[data-bolha]').textContent = 'Escolha uma cor para montar a mensagem.';
   quandoAparecer(demo, () => setTimeout(() => {
-    if (!pessoaEscolheu) pintar(demo.querySelector('[data-nome="Verde sálvia"]'));
+    if (!pessoaEscolheu) pintar(corFinal);
   }, 500), 0.35);
 }
 
@@ -266,13 +268,15 @@ function iniciarEletrica() {
 }
 
 /* Gesso: escolher o teto troca a cena. Começa no Liso e toca sozinha uma
-   vez: 0,9 s depois de aparecer, troca para Sanca com luz, a não ser que
-   a pessoa já tenha escolhido. */
+   vez: 0,9 s depois de aparecer, troca para o teto que vem marcado no HTML
+   (aria-pressed="true", hoje a Sanca com luz), a não ser que a pessoa já
+   tenha escolhido. */
 function iniciarGesso() {
   const demo = document.getElementById('demo-gesso');
   if (!demo) return;
   const cena = demo.querySelector('[data-teto]');
   const botoes = demo.querySelectorAll('[data-escolha-teto]');
+  const tetoFinal = demo.querySelector('[data-escolha-teto][aria-pressed="true"]') || botoes[0];
   let pessoaEscolheu = false;
 
   function escolher(botao) {
@@ -290,7 +294,7 @@ function iniciarGesso() {
   if (menosMovimento()) return;
   escolher(demo.querySelector('[data-escolha-teto="liso"]'));
   quandoAparecer(demo, () => setTimeout(() => {
-    if (!pessoaEscolheu) escolher(demo.querySelector('[data-escolha-teto="sanca"]'));
+    if (!pessoaEscolheu) escolher(tetoFinal);
   }, 900), 0.35);
 }
 

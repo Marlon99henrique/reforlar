@@ -568,7 +568,7 @@ class TestSecoesQueEsperamMaterial(unittest.TestCase):
     def test_exemplo_so_dentro_de_secao_escondida(self):
         total = len(re.findall(r"\bdata-exemplo\b", ler("index.html")))
         dentro = sum(len([a for _, a in trecho(id_).tags if "data-exemplo" in a]) for id_ in self.SECOES)
-        self.assertGreater(total, 0)
+        # Quando todo o material real chegar, não sobra exemplo: 0 == 0 vale.
         self.assertEqual(total, dentro)
 
     def test_chaves_mostram_secao_link_e_botao(self):
@@ -588,10 +588,14 @@ class TestSecoesQueEsperamMaterial(unittest.TestCase):
         self.assertIn("Obras entregues", trecho("obras").texto_limpo)
         self.assertIn("Quem vai na sua casa", trecho("quem-faz").texto_limpo)
         self.assertIn("Quem já reformou", trecho("opinioes").texto_limpo)
-        self.assertEqual(re.findall(r"<summary>(.*?)</summary>", entre_marcadores("PERGUNTAS")), [
-            "Vocês atendem em quais bairros?", "A visita para o orçamento é paga?",
-            "O material está incluído no orçamento?", "Quanto tempo leva para pintar um apartamento?",
-            "Vocês dão garantia do serviço?", "Como é o pagamento?"])
+        seis = ["Vocês atendem em quais bairros?", "A visita para o orçamento é paga?",
+                "O material está incluído no orçamento?", "Quanto tempo leva para pintar um apartamento?",
+                "Vocês dão garantia do serviço?", "Como é o pagamento?"]
+        # Pergunta que o irmão não souber responder sai (design 7.8);
+        # as que ficam seguem a ordem e o texto das seis.
+        perguntas = re.findall(r"<summary>(.*?)</summary>", entre_marcadores("PERGUNTAS"))
+        self.assertGreaterEqual(len(perguntas), 1)
+        self.assertEqual(perguntas, [p for p in seis if p in perguntas])
 
 
 class TestObras(unittest.TestCase):
@@ -610,8 +614,13 @@ class TestObras(unittest.TestCase):
         grupo = [a for _, a in s.tags if "obras__escolha" in a.get("class", "").split()]
         self.assertEqual(len(grupo), 1)
         self.assertIn("hidden", grupo[0])
-        self.assertEqual(len(s.com_classe("obra")), 1)
-        self.assertIn("data-obra-id", ler("index.html"))
+        obras = s.com_classe("obra")
+        self.assertTrue(1 <= len(obras) <= 6, f"cabem de 1 a 6 obras (tem {len(obras)})")
+        ids = [o.get("data-obra-id") for o in obras]
+        self.assertNotIn(None, ids, "toda obra tem data-obra-id")
+        if len(obras) > 1:
+            botoes = [b.get("data-obra") for b in s.todas("button") if "data-obra" in b]
+            self.assertEqual(sorted(botoes), sorted(ids), "um botão para cada obra, com o mesmo número")
 
 
 class TestTextosVisiveis(unittest.TestCase):
@@ -683,3 +692,84 @@ class TestContato(unittest.TestCase):
         self.assertRegex(css, r"\.sem-js \.contato-sem-js\s*{[^}]*display:\s*inline-flex")
         self.assertIn("contato", [a.get("data-wa") for a in trecho("contato").todas("a")])
         self.assertIn("min-height: 44px", regra(css, ".chip span") or "")
+
+
+# ---------------------------------------------------------------- Privacidade, Google, imagens e guia
+class TestPrivacidade(unittest.TestCase):
+    def test_pagina(self):
+        p = analisar("privacidade.html")
+        self.assertEqual(p.todas("html")[0].get("lang"), "pt-BR")
+        self.assertEqual(len(p.todas("h1")), 1)
+        self.assertEqual([a.get("href") for a in p.todas("link") if a.get("rel") == "stylesheet"],
+                         ["css/cores-e-fontes.css", "css/estilo.css"])
+        self.assertIn("index.html", [a.get("href") for a in p.todas("a")])
+        texto = p.texto_limpo
+        for t in ("LGPD", "Quem é o responsável", "Os seus direitos", "só abre o WhatsApp", "GitHub", "Reforlar"):
+            self.assertIn(t, texto)
+        for velho in ("Upgrade Lab, de Brasília", "atendimento automático"):
+            self.assertNotIn(velho, texto)
+
+    def test_previa_tambem_fora_do_google(self):
+        """Na prévia, a Política também fica fora do Google (sai no lançamento)."""
+        robots = [a.get("content") for a in analisar("privacidade.html").todas("meta")
+                  if a.get("name") == "robots"]
+        self.assertEqual(robots, ["noindex"] if FASE == "previa" else [])
+
+
+class TestArquivos(unittest.TestCase):
+    URL = "https://marlon99henrique.github.io/reforlar/"
+    def test_referencias_locais_existem(self):
+        externos = ("http:", "https:", "#", "mailto:", "tel:")
+        for pagina in SITE.glob("*.html"):
+            for _, a in analisar(pagina.name).tags:
+                for attr in ("href", "src"):
+                    valor = a.get(attr)
+                    if not valor or valor.startswith(externos):
+                        continue
+                    alvo = SITE / valor.split("#")[0].split("?")[0]
+                    self.assertTrue(alvo.is_file(), f"{pagina.name}: {valor} não existe")
+        for css in (SITE / "css").glob("*.css"):
+            # Tira as imagens escritas dentro do próprio CSS (data:), que
+            # podem ter url(...) dentro delas e não são arquivos.
+            texto = re.sub(r"""url\(\s*(["'])data:.*?\1\s*\)""", "", css.read_text(encoding="utf-8"))
+            for url in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", texto):
+                if url.startswith(("data:", "http")):
+                    continue
+                self.assertTrue((css.parent / url).resolve().is_file(), f"{css.name}: {url}")
+
+    def test_imagens_com_alt(self):
+        for pagina in SITE.glob("*.html"):
+            for img in analisar(pagina.name).todas("img"):
+                self.assertIn("alt", img, f"{pagina.name}: {img}")
+
+    def test_imagens_de_compartilhamento(self):
+        self.assertEqual(tamanho_png(SITE / "img" / "og-image.png"), (1200, 630))
+        self.assertEqual(tamanho_png(SITE / "img" / "apple-touch-icon.png"), (180, 180))
+        self.assertLess((SITE / "img" / "og-image.png").stat().st_size, 300_000)
+
+    def test_favicon(self):
+        self.assertTrue(ET.parse(SITE / "img" / "favicon.svg").getroot().tag.endswith("svg"))
+        self.assertNotIn("<text", ler("img/favicon.svg"), "favicon só com path, sem depender de fonte")
+
+    def test_robots_sitemap(self):
+        robots = ler("robots.txt")
+        self.assertIn("Allow: /", robots)
+        self.assertIn(f"Sitemap: {self.URL}sitemap.xml", robots)
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = {u.text for u in ET.parse(SITE / "sitemap.xml").getroot().findall("s:url/s:loc", ns)}
+        self.assertEqual(urls, {self.URL, self.URL + "privacidade.html"})
+
+
+class TestLeiame(unittest.TestCase):
+    def test_leiame(self):
+        texto = (RAIZ / "LEIAME.md").read_text(encoding="utf-8")
+        for secao in ("## Como o projeto está organizado", "## Como ver o site no seu computador",
+                      "## Como rodar os testes", "## Como mudar o número ou as mensagens do WhatsApp",
+                      "## Chaves liga/desliga", "## Como colocar o material do seu irmão",
+                      "## Como mudar as demonstrações", "## Como publicar e como lançar",
+                      "## O que ainda falta preencher", "## Avisos importantes"):
+            self.assertIn(secao, texto)
+        falta = texto.split("## O que ainda falta preencher", 1)[1].split("\n## ", 1)[0]
+        for item in ("promessas", "orientações da elétrica", "região", "perguntas", "fotos", "opiniões", "CNPJ"):
+            self.assertIn(item, falta)
+        self.assertIn('FASE = "lancamento"', texto)
