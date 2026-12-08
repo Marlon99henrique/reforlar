@@ -65,7 +65,9 @@ a { color: var(--cor-gesso); }
 .btn-2:hover { border-color: rgba(255,180,94,.6); }
 
 /* ---------- Início ---------- */
-.hero { padding: 64px 0 104px; }
+/* O brilho da cena passa da borda: a seção corta o que sobra dos lados,
+   para a página não arrastar para o lado no celular. */
+.hero { padding: 64px 0 104px; overflow-x: clip; }
 .hero .c { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
 @media (max-width: 920px) { .hero .c { grid-template-columns: 1fr; } }
 .olho { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--cor-ambar); }

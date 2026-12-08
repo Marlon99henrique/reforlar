@@ -344,6 +344,12 @@ class TestInicio(unittest.TestCase):
         for seletor in (".h-lavado", ".h-rotulos", ".hero-brilho", ".h-led-luz"):
             self.assertNotRegex(regra(css, seletor) or "", r"opacity:\s*0\s*;", seletor)
 
+    def test_brilho_da_cena_nao_alarga_a_pagina(self):
+        """O brilho passa da borda da cena. A seção corta o que sobra dos
+        lados: só o overflow-x do body não impede o iPhone de arrastar a
+        página para o lado."""
+        self.assertIn("overflow-x: clip", regra(ler("css/estilo.css"), ".hero") or "")
+
 
 class TestRodapeEFlutuante(unittest.TestCase):
     def test_rodape(self):
