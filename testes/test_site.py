@@ -172,6 +172,19 @@ class TestPublicacao(unittest.TestCase):
                         "node --test testes/", "needs: testes"):
             self.assertIn(trecho_, wf)
 
+    def test_publicar_espera_o_pacote_num_job_separado(self):
+        """O deploy-pages às vezes procura o pacote cedo demais e não acha (o
+        primeiro envio da prévia falhou assim, 0,3 s depois do upload). Num
+        job separado, que só começa quando o upload terminou, ele já existe."""
+        wf = (RAIZ / ".github" / "workflows" / "publicar.yml").read_text(encoding="utf-8")
+        jobs = re.split(r"\n  (?=[a-z_-]+:\n)", wf.split("\njobs:\n", 1)[1])
+        upload = [j for j in jobs if "upload-pages-artifact" in j]
+        deploy = [j for j in jobs if "deploy-pages" in j]
+        self.assertEqual((len(upload), len(deploy)), (1, 1))
+        self.assertIsNot(upload[0], deploy[0], "upload e deploy no mesmo job")
+        nome_upload = upload[0].split(":", 1)[0].strip()
+        self.assertRegex(deploy[0], rf"needs: {nome_upload}\b")
+
     def test_rascunho_da_manha_saiu(self):
         for velho in ("index.html", "css", "js", "tests"):
             self.assertFalse((RAIZ / velho).exists(), f"{velho} do rascunho ainda está na raiz")
@@ -779,3 +792,11 @@ class TestLeiame(unittest.TestCase):
         for item in ("promessas", "orientações da elétrica", "região", "perguntas", "fotos", "opiniões", "CNPJ"):
             self.assertIn(item, falta)
         self.assertIn('FASE = "lancamento"', texto)
+
+    def test_leiame_explica_como_publicar_de_novo(self):
+        """Se a publicação falhar no GitHub (e não num teste), o dono precisa
+        saber rodar de novo do jeito certo: "Re-run failed jobs" falha outra vez."""
+        texto = (RAIZ / "LEIAME.md").read_text(encoding="utf-8")
+        publicar = texto.split("## Como publicar e como lançar", 1)[1].split("\n## ", 1)[0]
+        for t in ("Run workflow", "Re-run failed jobs"):
+            self.assertIn(t, publicar)

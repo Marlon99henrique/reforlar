@@ -30,17 +30,25 @@ jobs:
       - run: python -m unittest discover -s testes -v
       - run: node --test testes/
 
-  publicar:
+  construir:
     needs: testes
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site # SÓ a pasta site vai para a internet
+
+  # Publicar fica num job separado: ele só começa quando o pacote do site
+  # já terminou de subir. No mesmo job, o GitHub às vezes ainda não acha
+  # o pacote e a publicação falha ("No artifacts named github-pages").
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4

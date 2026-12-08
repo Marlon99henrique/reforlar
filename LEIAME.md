@@ -244,6 +244,7 @@ Cada serviço tem uma demonstração que o visitante usa, na seção SERVICOS. A
   1. roda os testes (**se algum falhar, nada é publicado**, e o site antigo continua no ar);
   2. publica só a pasta `site`.
 - Acompanhe na aba **Actions** do repositório: bolinha verde é sucesso; vermelha é erro (clique para ver qual teste falhou). Em 1 ou 2 minutos o site fica em https://marlon99henrique.github.io/reforlar/.
+- Se o erro não for num teste, e sim no passo de publicar (`deploy-pages`), é falha passageira do GitHub. Publique de novo assim: aba **Actions** → **Publicar site** → botão **Run workflow** → **Run workflow**. Não use **Re-run failed jobs**: ele falha outra vez, com o aviso de que há dois pacotes do site.
 
 **Como lançar.** Hoje o site está na prévia: no ar, mas fora do Google. Para lançar:
 
