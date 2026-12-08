@@ -176,3 +176,41 @@ class TestPublicacao(unittest.TestCase):
         for velho in ("index.html", "css", "js", "tests"):
             self.assertFalse((RAIZ / velho).exists(), f"{velho} do rascunho ainda está na raiz")
 
+
+
+# ---------------------------------------------------------------- Cores e letras
+class TestCoresEFontes(unittest.TestCase):
+    CORES = {
+        "--cor-noite": "#15110e", "--cor-cartao": "#1f1914", "--cor-gesso": "#f4eee6",
+        "--cor-texto": "#cbbfb2", "--cor-apoio": "#9c8f82", "--cor-ambar": "#ffb45e",
+        "--cor-ambar-claro": "#ffc27a", "--cor-argila": "#e39a72", "--cor-tinta-botao": "#1a120b",
+        "--cor-whatsapp": "#25d366", "--cor-marcador": "#c2d0d6", "--cor-rodape": "#0f0c0a",
+    }
+    FONTES = {"fraunces-600.woff2", "fraunces-500-italico.woff2", "manrope.woff2"}
+
+    def test_cores_exatas(self):
+        css = ler("css/cores-e-fontes.css").lower()
+        for nome, valor in self.CORES.items():
+            achado = re.search(re.escape(nome) + r"\s*:\s*(#[0-9a-f]{6})", css)
+            self.assertIsNotNone(achado, f"variável {nome} não encontrada")
+            self.assertEqual(achado.group(1), valor, nome)
+
+    def test_fontes_locais_existem(self):
+        css = ler("css/cores-e-fontes.css")
+        blocos = re.findall(r"@font-face\s*{([^}]*)}", css)
+        self.assertEqual(len(blocos), 3)
+        usadas = set()
+        for bloco in blocos:
+            self.assertRegex(bloco, r"font-display\s*:\s*swap")
+            for url in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", bloco):
+                arquivo = (SITE / "css" / url).resolve()
+                self.assertTrue(arquivo.is_file(), f"fonte não existe: {url}")
+                self.assertEqual(arquivo.parent, (SITE / "fonts").resolve())
+                self.assertEqual(arquivo.read_bytes()[:4], b"wOF2", f"{url} não é woff2")
+                usadas.add(arquivo.name)
+        self.assertEqual(usadas, self.FONTES)
+
+    def test_manrope_variavel_cobre_400_a_700(self):
+        css = ler("css/cores-e-fontes.css")
+        bloco = [b for b in re.findall(r"@font-face\s*{([^}]*)}", css) if "manrope.woff2" in b][0]
+        self.assertRegex(bloco, r"font-weight:\s*400 700")

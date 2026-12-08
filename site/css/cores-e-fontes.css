@@ -1,0 +1,59 @@
+/* =====================================================================
+   CORES E LETRAS — a "identidade" do site (Luz de sanca).
+   Trocar os valores DAQUI muda a cara do site inteiro: o estilo.css
+   só usa estas variáveis.
+   ===================================================================== */
+
+/* ---------- Letras (os arquivos ficam em site/fonts/) ----------
+   font-display: swap = mostra o texto na hora com uma letra do sistema
+   e troca quando a letra carregar. Assim ninguém fica olhando tela vazia.
+   As duas letras têm licença livre (OFL) e só os caracteres latinos. */
+@font-face {
+  font-family: "Fraunces";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/fraunces-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  src: url("../fonts/fraunces-500-italico.woff2") format("woff2");
+}
+/* A Manrope vem num arquivo só, que cobre do peso 400 ao 700. */
+@font-face {
+  font-family: "Manrope";
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/manrope.woff2") format("woff2");
+}
+
+:root {
+  /* ---------- Cores ----------
+     As cores têm função: escuro é o "antes", âmbar é a luz acesa
+     (o "feito" e a ação) e argila é o problema do cliente. */
+  --cor-noite: #15110E;        /* fundo da página */
+  --cor-cartao: #1F1914;       /* fundo de blocos e demonstrações */
+  --cor-gesso: #F4EEE6;        /* títulos e texto forte */
+  --cor-texto: #CBBFB2;        /* texto corrido */
+  --cor-apoio: #9C8F82;        /* texto secundário (legendas, avisos pequenos) */
+  --cor-ambar: #FFB45E;        /* luz acesa, botões, vistos (✓) e marcos */
+  --cor-ambar-claro: #FFC27A;  /* palavra em itálico nos títulos */
+  --cor-argila: #E39A72;       /* a dor do cliente */
+  --cor-tinta-botao: #1A120B;  /* texto em cima do botão âmbar: SEMPRE escuro */
+  --cor-whatsapp: #25D366;     /* botão flutuante do WhatsApp */
+  --cor-marcador: #C2D0D6;     /* campo vazio na prévia da mensagem (balão verde) */
+  --cor-rodape: #0F0C0A;       /* fundo do rodapé, mais escuro que a página */
+  --cor-linha: rgba(244, 238, 230, 0.10);       /* bordas e divisões */
+  --cor-linha-forte: rgba(244, 238, 230, 0.20); /* bordas que precisam aparecer mais */
+
+  /* ---------- Letras ---------- */
+  --fonte-titulo: "Fraunces", Georgia, serif;
+  --fonte-texto: "Manrope", system-ui, sans-serif;
+
+  /* ---------- Medidas ---------- */
+  --largura-max: 1180px;
+}
