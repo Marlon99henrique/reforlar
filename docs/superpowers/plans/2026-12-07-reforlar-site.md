@@ -1,5 +1,7 @@
 # Site da Reforlar: plano de implementação
 
+> **Substituído em 2026-12-08.** Este plano era do rascunho da manhã. O site agora segue o design [2026-12-08-reforlar-luz-de-sanca-design.md](../specs/2026-12-08-reforlar-luz-de-sanca-design.md) e o plano novo dele.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Construir um site de uma página para a Reforlar (reformas residenciais: elétrica, gesso e pintura), com botão de WhatsApp como ação principal e movimento suave.

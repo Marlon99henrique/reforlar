@@ -1,6 +1,6 @@
 # Site da Reforlar: design
 
-Status: aprovado em 2026-12-07.
+Status: aprovado em 2026-12-07. **Substituído em 2026-12-08** pelo design [2026-12-08-reforlar-luz-de-sanca-design.md](2026-12-08-reforlar-luz-de-sanca-design.md), com a identidade "Luz de sanca".
 
 ## Intenção e porquê
 

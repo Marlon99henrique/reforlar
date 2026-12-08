@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reforlar · a página inteira (modelo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Manrope:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --noite: #15110E; --cartao: #1F1914;
+    --gesso: #F4EEE6; --texto: #CBBFB2; --apoio: #9C8F82;
+    --ambar: #FFB45E; --ambar-claro: #FFC27A; --argila: #E39A72;
+    --linha: rgba(244,238,230,.10); --linha-forte: rgba(244,238,230,.20);
+    --nota: #9EC5FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--noite); color: var(--texto); font: 400 17px/1.65 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  svg { display: block; max-width: 100%; }
+  button { font: inherit; cursor: pointer; }
+  .c { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+  /* ---------- Fundo vivo: luzes quentes que andam devagar + grão de parede ---------- */
+  .fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .fundo i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; }
+  .fundo i:nth-child(1) { top: -30vmax; right: -20vmax; background: radial-gradient(circle, rgba(255,180,94,.17), transparent 62%); animation: luz-1 30s ease-in-out infinite alternate; }
+  .fundo i:nth-child(2) { bottom: -35vmax; left: -25vmax; background: radial-gradient(circle, rgba(200,100,59,.15), transparent 62%); animation: luz-2 38s ease-in-out infinite alternate; }
+  .fundo i:nth-child(3) { top: 20%; left: 25%; width: 50vmax; height: 50vmax; background: radial-gradient(circle, rgba(255,214,160,.08), transparent 62%); animation: luz-3 44s ease-in-out infinite alternate; }
+  @keyframes luz-1 { to { transform: translate(-22vmax, 26vmax); } }
+  @keyframes luz-2 { to { transform: translate(24vmax, -20vmax); } }
+  @keyframes luz-3 { to { transform: translate(-16vmax, -12vmax); } }
+  .fundo::after { content: ""; position: absolute; inset: 0; opacity: .06; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+
+  /* ---------- Notas do modelo (não vão para o site) ---------- */
+  .aviso { background: rgba(80,140,255,.10); border-bottom: 1px dashed rgba(158,197,255,.35); color: var(--nota); font-size: 13.5px; line-height: 1.5; padding: 10px 0; }
+  .nota { display: inline-block; max-width: 72ch; font-size: 13px; line-height: 1.5; color: var(--nota); background: rgba(80,140,255,.08); border: 1px dashed rgba(158,197,255,.42); border-radius: 8px; padding: 6px 10px; margin-bottom: 20px; }
+  .nota button { margin-left: 6px; background: none; border: 0; color: var(--nota); text-decoration: underline; font-size: 13px; }
+  .espera { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ambar); border: 1px dashed rgba(255,180,94,.55); border-radius: 999px; padding: 4px 11px; margin: 0 0 20px 8px; vertical-align: top; }
+
+  /* ---------- Topo ---------- */
+  .topo { position: sticky; top: 0; z-index: 20; background: rgba(21,17,14,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--linha); }
+  .topo .c { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
+  .logo { display: inline-flex; flex-direction: column; gap: 5px; font: 600 24px/1 Fraunces, Georgia, serif; color: var(--gesso); text-decoration: none; }
+  .logo::before { content: ""; width: 32px; height: 3px; border-radius: 2px; background: var(--ambar); box-shadow: 0 0 10px 2px rgba(255,180,94,.7); }
+  .menu { display: flex; align-items: center; gap: 26px; }
+  .menu a { color: var(--texto); text-decoration: none; font-size: 15px; }
+  .menu a:hover { color: var(--gesso); }
+  .menu a.btn, .menu a.btn:hover { color: #1A120B; }
+  @media (max-width: 860px) { .menu a:not(.btn) { display: none; } }
+
+  /* ---------- Botões ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 999px; background: var(--ambar); color: #1A120B; font-weight: 700; font-size: 15.5px; text-decoration: none; border: 0; box-shadow: 0 12px 30px -12px rgba(255,180,94,.75); transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 16px 34px -12px rgba(255,180,94,.95); }
+  .btn--pequeno { padding: 10px 16px; font-size: 14px; }
+  .btn-2 { display: inline-flex; padding: 13px 21px; border-radius: 999px; border: 1px solid var(--linha-forte); color: var(--gesso); font-weight: 600; text-decoration: none; }
+
+  /* ---------- Início ---------- */
+  .hero { padding: 64px 0 104px; }
+  .hero .c { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+  @media (max-width: 920px) { .hero .c { grid-template-columns: 1fr; } }
+  .olho { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ambar); }
+  h1 { margin-top: 16px; font: 600 clamp(40px, 5vw, 66px)/1.02 Fraunces, Georgia, serif; color: var(--gesso); letter-spacing: -.015em; }
+  h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--ambar-claro); }
+  .hero__sub { margin-top: 20px; font-size: 18px; max-width: 40ch; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .selos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 14.5px; color: #D9CBB9; }
+  .selos li::before { content: "✓"; color: var(--ambar); font-weight: 700; margin-right: 8px; }
+  .hero__cena { position: relative; }
+  .hero__cena svg { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(244,238,230,.08), 0 50px 100px -40px rgba(0,0,0,.85); }
+  .hero-brilho { position: absolute; top: -18%; right: -12%; width: 90%; height: 90%; background: radial-gradient(circle at 60% 30%, rgba(255,180,94,.24), transparent 62%); pointer-events: none; opacity: 0; z-index: -1; }
+  .h-led, .h-led-luz { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .h-led-luz, .h-lavado, .h-rotulos { opacity: 0; }
+  .h-sanca { opacity: .06; }
+  .h-tecla { transform-box: fill-box; transform-origin: center; transform: translateY(4px); }
+  .tocar .h-tecla { animation: h-tecla .15s .6s forwards; }
+  .tocar .h-led { animation: h-led .9s .75s ease-out forwards; }
+  .tocar .h-led-luz { animation: h-led-luz 1.2s .85s ease-out forwards; }
+  .tocar .h-lavado, .tocar .hero-brilho { animation: h-acende 1.3s 1.4s ease-out forwards; }
+  .tocar .h-sanca { animation: h-sanca 1.3s 1.4s ease-out forwards; }
+  .tocar .h-rotulos { animation: h-acende .7s 2.7s ease-out forwards; }
+  @keyframes h-tecla { to { transform: translateY(-4px); } }
+  @keyframes h-led { to { stroke-dashoffset: 0; } }
+  @keyframes h-led-luz { to { stroke-dashoffset: 0; opacity: .9; } }
+  @keyframes h-acende { to { opacity: 1; } }
+  @keyframes h-sanca { to { opacity: .32; } }
+
+  /* ---------- Seções ---------- */
+  .secao { padding: 104px 0; }
+  .marco { width: 46px; height: 3px; border-radius: 2px; background: #4A3D31; margin-bottom: 24px; transition: background .8s, box-shadow .8s; }
+  .acesa .marco { background: var(--ambar); box-shadow: 0 0 14px 2px rgba(255,180,94,.65); }
+  h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 Fraunces, Georgia, serif; color: var(--gesso); letter-spacing: -.01em; }
+  .intro { margin-top: 16px; max-width: 58ch; font-size: 18px; }
+  .revela { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+  .acesa .revela { opacity: 1; transform: none; }
+
+  /* ---------- Serviços ---------- */
+  .servicos__lista { margin-top: 36px; }
+  .servico { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0; border-top: 1px solid var(--linha); }
+  .servico:nth-child(even) .servico__texto { order: 2; }
+  @media (max-width: 920px) { .servico { grid-template-columns: 1fr; } .servico:nth-child(even) .servico__texto { order: 0; } }
+  .servico h3 { font: 600 36px/1.1 Fraunces, Georgia, serif; color: var(--gesso); }
+  .dor { margin-top: 12px; font: italic 500 21px/1.38 Fraunces, Georgia, serif; color: var(--argila); }
+  .servico__oque { margin-top: 14px; }
+  .checks { list-style: none; margin-top: 18px; display: grid; gap: 8px; }
+  .checks li { display: flex; gap: 10px; }
+  .checks li::before { content: "✓"; color: var(--ambar); font-weight: 700; }
+  .demo { background: linear-gradient(180deg, #221B16, #19140F); border: 1px solid var(--linha); border-radius: 22px; padding: 20px; box-shadow: 0 40px 90px -40px rgba(0,0,0,.75); }
+  .demo__dica { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ambar); margin-bottom: 14px; }
+  .demo__cena { border-radius: 14px; overflow: hidden; background: #120E0B; }
+  .demo__cena svg { width: 100%; height: auto; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .opcao { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; border: 1px solid var(--linha-forte); background: rgba(244,238,230,.04); color: var(--gesso); font-size: 14.5px; font-weight: 600; transition: border-color .2s, background .2s; }
+  .opcao:hover { border-color: rgba(255,180,94,.6); }
+  .opcao[aria-pressed="true"] { border-color: var(--ambar); background: rgba(255,180,94,.12); box-shadow: inset 0 0 0 1px var(--ambar); }
+  .opcao i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  .opcao--texto { padding: 9px 15px; }
+  .zap { margin-top: 16px; }
+  .zap__rotulo { font-size: 12.5px; color: var(--apoio); margin-bottom: 6px; }
+  .zap__bolha { display: inline-block; max-width: 100%; background: #005C4B; color: #E9EDEF; padding: 9px 12px; border-radius: 10px 10px 2px 10px; font-size: 14.5px; line-height: 1.45; }
+  .zap__bolha b { color: #fff; }
+  .demo .btn { margin-top: 14px; }
+  /* Elétrica */
+  .eletrica { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .eletrica { grid-template-columns: 1fr; } }
+  .lampada { height: 236px; border-radius: 14px; background: #120E0B; display: grid; place-items: center; }
+  .lampada svg { width: 130px; }
+  .bulbo { fill: #3A3027; transition: fill .4s; }
+  .brilho { opacity: .05; transition: opacity .5s; }
+  .pisca .bulbo { animation: pisca 1.7s steps(1) infinite; }
+  .pisca .brilho { animation: pisca-brilho 1.7s steps(1) infinite; }
+  @keyframes pisca { 0%, 18%, 27%, 58%, 63%, 100% { fill: #FFD9A6; } 20%, 25%, 60% { fill: #3A3027; } }
+  @keyframes pisca-brilho { 0%, 18%, 27%, 58%, 63%, 100% { opacity: .75; } 20%, 25%, 60% { opacity: .05; } }
+  .ok .bulbo { fill: #FFE7C2; }
+  .ok .brilho { opacity: 1; }
+  .resposta { min-height: 76px; margin-top: 12px; background: rgba(244,238,230,.04); border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--gesso); }
+  .eletrica .opcoes { margin-top: 0; }
+  /* Gesso */
+  .g-var { opacity: 0; transition: opacity .9s ease; }
+  .gesso[data-teto="liso"] .g-liso, .gesso[data-teto="sanca"] .g-sanca, .gesso[data-teto="spots"] .g-spots { opacity: 1; }
+
+  /* ---------- Antes e depois ---------- */
+  .ad { position: relative; margin-top: 8px; border-radius: 20px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0,0,0,.8); --corte: 50%; }
+  .ad svg { width: 100%; height: auto; }
+  .ad__depois { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--corte)); }
+  .ad__linha { position: absolute; top: 0; bottom: 0; left: var(--corte); width: 2px; margin-left: -1px; background: var(--gesso); box-shadow: 0 0 14px rgba(255,180,94,.9); pointer-events: none; }
+  .ad__linha::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: var(--gesso); color: #1A120B; display: grid; place-items: center; font-weight: 700; letter-spacing: 2px; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .ad input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+  .ad__rotulo { position: absolute; top: 16px; padding: 5px 12px; border-radius: 999px; background: rgba(21,17,14,.78); color: var(--gesso); font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+  .ad__rotulo--antes { left: 16px; }
+  .ad__rotulo--depois { right: 16px; }
+
+  /* ---------- Como funciona: luzes que acendem em sequência ---------- */
+  .lampadas { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 48px; position: relative; }
+  .lampadas::before, .lampadas::after { content: ""; position: absolute; left: 15px; top: 14px; height: 2px; }
+  .lampadas::before { right: 15px; background: #3B3027; }
+  .lampadas::after { width: 0; background: var(--ambar); box-shadow: 0 0 8px rgba(255,180,94,.7); transition: width 2.7s linear .3s; }
+  .ligando::after { width: calc(100% - 30px); }
+  .lampadas li { position: relative; }
+  .lamp { position: relative; z-index: 1; display: block; width: 30px; height: 30px; border-radius: 50%; background: #241D17; border: 2px solid #4A3D31; transition: background .5s, border-color .5s, box-shadow .5s; transition-delay: calc(var(--i) * .62s); }
+  .ligando .lamp { background: var(--ambar); border-color: var(--ambar-claro); box-shadow: 0 0 18px 5px rgba(255,180,94,.5); }
+  .lampadas h3 { margin-top: 18px; font: 600 20px/1.22 Fraunces, Georgia, serif; color: var(--gesso); }
+  .lampadas p { margin-top: 8px; font-size: 15.5px; }
+  .sem-transicao, .sem-transicao * , .sem-transicao::after { transition: none !important; }
+  @media (max-width: 920px) {
+    .lampadas { grid-template-columns: 1fr; }
+    .lampadas::before, .lampadas::after { top: 15px; left: 14px; width: 2px; height: auto; }
+    .lampadas::before { bottom: 15px; right: auto; }
+    .lampadas::after { height: 0; transition: height 2.7s linear .3s; }
+    .ligando::after { width: 2px; height: calc(100% - 30px); }
+    .lampadas li { padding-left: 52px; }
+    .lamp { position: absolute; left: 0; top: 0; }
+    .lampadas h3 { margin-top: 0; }
+  }
+
+  /* ---------- Quem faz e opiniões (esperam material) ---------- */
+  .quem { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: center; }
+  @media (max-width: 760px) { .quem { grid-template-columns: 1fr; } }
+  .foto-vazia { aspect-ratio: 4 / 5; border-radius: 18px; border: 1px dashed rgba(255,180,94,.5); background: radial-gradient(circle at 50% 38%, #3A3027 0 17%, transparent 17.5%), radial-gradient(ellipse 46% 30% at 50% 96%, #3A3027 0 99%, transparent 100%), #1C1612; display: grid; place-items: end center; padding: 14px; color: var(--apoio); font-size: 13px; }
+  .quem h3 { font: 600 30px/1.15 Fraunces, Georgia, serif; color: var(--gesso); }
+  .quem p { margin-top: 12px; max-width: 54ch; }
+  .opinioes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 860px) { .opinioes { grid-template-columns: 1fr; } }
+  .opiniao-vazia { border: 1px dashed rgba(255,180,94,.45); border-radius: 18px; padding: 22px; min-height: 170px; color: var(--apoio); font-size: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background: rgba(244,238,230,.02); }
+  .estrelas { color: rgba(255,180,94,.55); letter-spacing: 3px; }
+
+  /* ---------- Perguntas ---------- */
+  .perguntas { margin-top: 32px; max-width: 840px; }
+  .perguntas details { border-bottom: 1px solid var(--linha); }
+  .perguntas summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 600 20px/1.3 Fraunces, Georgia, serif; color: var(--gesso); cursor: pointer; }
+  .perguntas summary::-webkit-details-marker { display: none; }
+  .perguntas summary::after { content: "+"; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,180,94,.14); color: var(--ambar); font: 700 20px/1 Manrope, sans-serif; transition: transform .3s; }
+  .perguntas details[open] summary::after { transform: rotate(45deg); }
+  .perguntas details p { padding: 0 0 20px; color: var(--apoio); font-style: italic; }
+
+  /* ---------- Contato ---------- */
+  .contato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: 48px; align-items: start; margin-top: 36px; }
+  @media (max-width: 920px) { .contato { grid-template-columns: 1fr; } }
+  .form { display: grid; gap: 16px; background: rgba(244,238,230,.03); border: 1px solid var(--linha); border-radius: 20px; padding: 24px; }
+  .form label { display: grid; gap: 6px; font-size: 14.5px; font-weight: 600; color: var(--gesso); }
+  .form label span { font-weight: 400; color: var(--apoio); }
+  .form input[type="text"], .form textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--gesso); background: #120E0B; border: 1px solid var(--linha-forte); border-radius: 12px; padding: 12px 14px; }
+  .form input[type="text"]:focus, .form textarea:focus { outline: 2px solid var(--ambar); outline-offset: 1px; }
+  .form fieldset { border: 0; }
+  .form legend { font-size: 14.5px; font-weight: 600; color: var(--gesso); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span { display: inline-block; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--linha-forte); font-weight: 600; font-size: 14.5px; color: var(--gesso); cursor: pointer; }
+  .chip input:checked + span { border-color: var(--ambar); background: rgba(255,180,94,.14); }
+  .chip input:focus-visible + span { outline: 2px solid var(--ambar); outline-offset: 2px; }
+  .celular { border-radius: 30px; border: 1px solid var(--linha-forte); background: #0B141A; padding: 14px; box-shadow: 0 50px 100px -40px rgba(0,0,0,.85); max-width: 390px; }
+  .celular__topo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; border-bottom: 1px solid rgba(255,255,255,.07); color: #E9EDEF; font-size: 15px; }
+  .celular__topo small { display: block; color: #8696A0; font-size: 12.5px; }
+  .celular__avatar { width: 38px; height: 38px; border-radius: 50%; background: #2A221B; display: grid; place-items: center; font: 600 15px Fraunces, serif; color: var(--ambar); }
+  .celular__conversa { padding: 18px 6px 8px; min-height: 230px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .celular .zap__bolha { align-self: flex-end; }
+  .vazio { color: #9FB3BC; font-style: italic; }
+  .contato__rotulo { font-size: 13px; color: var(--apoio); margin-bottom: 10px; }
+
+  /* ---------- Rodapé e botão flutuante ---------- */
+  .rodape { padding: 48px 0 72px; background: rgba(0,0,0,.28); border-top: 1px solid var(--linha); font-size: 15px; }
+  .rodape .c { display: grid; gap: 12px; }
+  .rodape a { color: var(--texto); }
+  .rodape__links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .credito { margin-top: 8px; font-size: 13.5px; color: var(--apoio); }
+  .credito a { color: var(--gesso); }
+  .zap-flutuante { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: #0B141A; display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(0,0,0,.6); transform: translateY(130px); transition: transform .4s; }
+  .zap-flutuante.ver { transform: none; }
+  .zap-flutuante svg { width: 30px; height: 30px; }
+
+  /* ---------- Quem pediu menos movimento vê tudo pronto, parado ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .h-led, .h-led-luz { stroke-dashoffset: 0; }
+    .h-led-luz { opacity: .9; }
+    .h-lavado, .h-rotulos, .hero-brilho { opacity: 1; }
+    .h-sanca { opacity: .32; }
+    .h-tecla { transform: translateY(-4px); }
+    .revela { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="aviso"><div class="c"><b>Modelo da página inteira</b>, no estilo Luz de sanca. Os textos são de exemplo. As notas azuis são minhas e não vão para o site. As partes com etiqueta tracejada laranja só aparecem quando o seu irmão mandar o material.</div></div>
+
+  <!-- ===== TOPO ===== -->
+  <header class="topo">
+    <div class="c">
+      <a class="logo" href="#inicio">Reforlar</a>
+      <nav class="menu">
+        <a href="#servicos">Serviços</a>
+        <a href="#obras">Obras</a>
+        <a href="#como">Como funciona</a>
+        <a href="#perguntas">Perguntas</a>
+        <a class="btn btn--pequeno" href="#contato">Pedir orçamento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== INÍCIO ===== -->
+    <section class="hero" id="inicio">
+      <div class="c">
+        <div>
+          <p class="olho">Pintura · Elétrica · Gesso</p>
+          <h1>Casa nova, <em>sem mudar de casa.</em></h1>
+          <p class="hero__sub">Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa.</p>
+          <div class="acoes"><a class="btn" href="#contato">Pedir orçamento no WhatsApp</a><a class="btn-2" href="#obras">Ver obras</a></div>
+          <ul class="selos"><li>Visita para medir</li><li>Orçamento por escrito</li><li>Obra limpa</li></ul>
+        </div>
+        <div class="hero__cena">
+          <span class="hero-brilho" aria-hidden="true"></span>
+          <svg viewBox="0 0 520 340" aria-hidden="true">
+            <defs>
+              <linearGradient id="h-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFC27A" stop-opacity=".8"/>
+                <stop offset=".3" stop-color="#FFB45E" stop-opacity=".32"/>
+                <stop offset=".75" stop-color="#FFB45E" stop-opacity=".06"/>
+                <stop offset="1" stop-color="#FFB45E" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="h-blur" filterUnits="userSpaceOnUse" x="-20" y="30" width="560" height="70"><feGaussianBlur stdDeviation="5"/></filter>
+            </defs>
+            <rect width="520" height="340" fill="#1B1511"/>
+            <rect x="0" y="40" width="520" height="262" fill="#261E18"/>
+            <rect class="h-lavado" x="0" y="62" width="520" height="240" fill="url(#h-grad)"/>
+            <rect x="0" y="0" width="520" height="40" fill="#1E1813"/>
+            <rect x="0" y="40" width="520" height="22" fill="#30271F"/>
+            <rect class="h-sanca" x="0" y="40" width="520" height="22" fill="#F4E6D2"/>
+            <line x1="0" y1="62" x2="520" y2="62" stroke="#4D4034" stroke-width="1.5"/>
+            <path class="h-led-luz" d="M6 65 H514" pathLength="100" stroke="#FFB45E" stroke-width="12" stroke-linecap="round" fill="none" filter="url(#h-blur)"/>
+            <path class="h-led" d="M6 65 H514" pathLength="100" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <rect x="300" y="116" width="132" height="90" rx="3" fill="#2C241D" stroke="#7D6853" stroke-width="2.5"/>
+            <circle cx="350" cy="160" r="24" fill="#C8643B" opacity=".6"/>
+            <rect x="368" y="146" width="44" height="40" fill="#F4EEE6" opacity=".14"/>
+            <rect x="460" y="172" width="26" height="40" rx="5" fill="#3B3027"/>
+            <rect class="h-tecla" x="468" y="182" width="10" height="20" rx="2" fill="#EDE3D6"/>
+            <rect x="54" y="246" width="250" height="44" rx="8" fill="#130F0C"/>
+            <rect x="68" y="290" width="8" height="14" fill="#130F0C"/>
+            <rect x="282" y="290" width="8" height="14" fill="#130F0C"/>
+            <rect x="96" y="212" width="32" height="34" rx="5" fill="#1C1612"/>
+            <path d="M112 212 C100 192 90 186 84 168 M112 212 C114 188 124 178 136 162 M112 212 C107 196 110 182 106 166" stroke="#4A6A52" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <rect x="0" y="302" width="520" height="38" fill="#17120E"/>
+            <line x1="0" y1="302" x2="520" y2="302" stroke="#3B3027"/>
+            <g class="h-rotulos" font-family="Manrope, sans-serif" font-size="12.5" font-weight="600" paint-order="stroke" stroke="#15110E" stroke-width="4" stroke-linejoin="round">
+              <text x="14" y="26" fill="#E9DCCB">Gesso · sanca no teto</text>
+              <text x="180" y="92" fill="#2A1A0C" stroke="none">Elétrica · luz embutida</text>
+              <text x="300" y="232" fill="#E9DCCB">Pintura · parede nova</text>
+            </g>
+          </svg>
+          <p class="nota" style="margin-top:14px">Nota: a luz acende uma vez quando a página abre, com os três serviços na mesma cena. <button type="button" data-de-novo>Acender de novo</button></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SERVIÇOS ===== -->
+    <section class="secao" id="servicos">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: cada serviço mostra o problema do cliente (em cor de argila) e uma demonstração que a pessoa usa. O que ela escolhe já vai escrito na mensagem do WhatsApp.</p>
+        <h2 class="revela">Três serviços, <em>uma casa nova.</em></h2>
+        <p class="intro revela">Você contrata só o que precisa. Experimente cada um aqui embaixo.</p>
+
+        <div class="servicos__lista">
+          <!-- Pintura -->
+          <article class="servico">
+            <div class="servico__texto">
+              <h3>Pintura</h3>
+              <p class="dor">Parede manchada, descascando ou com uma cor que você já cansou de ver?</p>
+              <p class="servico__oque">Paredes e tetos, por dentro e por fora. A parede é preparada antes de pintar, para o acabamento durar.</p>
+              <ul class="checks"><li>Móveis e piso protegidos</li><li>Massa e correção de trincas</li><li>Acabamento sem marca de rolo</li><li>Limpeza no fim</li></ul>
+            </div>
+            <div class="demo" data-demo-pintura>
+              <p class="demo__dica">Experimente: escolha a cor</p>
+              <div class="demo__cena">
+                <svg viewBox="0 0 560 360" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="p-luz" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FFD7A8" stop-opacity=".30"/>
+                      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+                      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+                    </linearGradient>
+                    <radialGradient id="p-abajur" cx=".5" cy=".5" r=".5">
+                      <stop offset="0" stop-color="#FFC27A" stop-opacity=".5"/>
+                      <stop offset="1" stop-color="#FFC27A" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <rect class="p-parede" x="0" y="0" width="560" height="290" fill="#6F665B" style="transition: fill .2s"/>
+                  <rect class="p-nova" x="0" y="0" width="560" height="0" fill="#8FA68E"/>
+                  <rect x="0" y="0" width="560" height="290" fill="url(#p-luz)"/>
+                  <circle cx="470" cy="160" r="130" fill="url(#p-abajur)"/>
+                  <rect x="0" y="282" width="560" height="8" fill="#EDE3D6" opacity=".85"/>
+                  <rect x="0" y="290" width="560" height="70" fill="#2A2019"/>
+                  <path d="M0 312 H560 M0 336 H560" stroke="#3A2D23" stroke-width="2"/>
+                  <rect x="96" y="66" width="112" height="82" rx="2" fill="#F4EEE6" opacity=".92"/>
+                  <rect x="104" y="74" width="96" height="66" fill="#2F3B35"/>
+                  <path d="M104 130 L134 102 L158 122 L174 110 L200 130 V140 H104 Z" fill="#C8643B" opacity=".9"/>
+                  <rect x="70" y="214" width="290" height="70" rx="16" fill="#3B2F27"/>
+                  <rect x="58" y="196" width="40" height="88" rx="14" fill="#33281F"/>
+                  <rect x="332" y="196" width="40" height="88" rx="14" fill="#33281F"/>
+                  <rect x="96" y="190" width="120" height="44" rx="12" fill="#45372D"/>
+                  <rect x="222" y="190" width="120" height="44" rx="12" fill="#45372D"/>
+                  <path d="M452 116 h36 l12 40 h-60 z" fill="#F4E6D2" opacity=".95"/>
+                  <rect x="468" y="156" width="4" height="126" fill="#1B1511"/>
+                  <rect x="452" y="278" width="36" height="8" rx="3" fill="#1B1511"/>
+                  <rect x="396" y="246" width="34" height="38" rx="5" fill="#1C1612"/>
+                  <path d="M413 246 C402 226 392 222 386 206 M413 246 C416 222 426 212 438 198 M413 246 C408 230 412 216 408 200" stroke="#4A6A52" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  <g class="p-rolo" opacity="0">
+                    <rect class="p-rolo-cor" x="24" y="0" width="512" height="22" rx="11" fill="#8FA68E"/>
+                    <rect x="24" y="0" width="512" height="6" rx="3" fill="#fff" opacity=".18"/>
+                    <path d="M480 22 v28" stroke="#6B6157" stroke-width="3"/>
+                    <rect x="474" y="48" width="12" height="54" rx="6" fill="#120E0B"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="opcoes" role="group" aria-label="Cores">
+                <button class="opcao" type="button" data-cor="#C9B394" data-nome="Areia" aria-pressed="false"><i style="--c:#C9B394"></i>Areia</button>
+                <button class="opcao" type="button" data-cor="#8FA68E" data-nome="Verde sálvia" aria-pressed="false"><i style="--c:#8FA68E"></i>Verde sálvia</button>
+                <button class="opcao" type="button" data-cor="#C8693F" data-nome="Terracota" aria-pressed="false"><i style="--c:#C8693F"></i>Terracota</button>
+                <button class="opcao" type="button" data-cor="#2F5D6E" data-nome="Azul petróleo" aria-pressed="false"><i style="--c:#2F5D6E"></i>Azul petróleo</button>
+                <button class="opcao" type="button" data-cor="#E9E4DC" data-nome="Branco gelo" aria-pressed="false"><i style="--c:#E9E4DC"></i>Branco gelo</button>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha>Escolha uma cor para montar a mensagem.</p></div>
+              <span class="btn">Pedir orçamento dessa pintura</span>
+            </div>
+          </article>
+
+          <!-- Elétrica -->
+          <article class="servico">
+            <div class="servico__texto">
+              <h3>Elétrica</h3>
+              <p class="dor">Disjuntor caindo, tomada esquentando ou luz piscando?</p>
+              <p class="servico__oque">Fiação, tomadas, interruptores, iluminação e quadro de luz, feitos com segurança e com tudo identificado.</p>
+              <ul class="checks"><li>Fiação nova ou revisada</li><li>Tomadas e interruptores</li><li>Iluminação de LED</li><li>Quadro de luz organizado</li></ul>
+            </div>
+            <div class="demo pisca" data-demo-eletrica>
+              <p class="demo__dica">Toque no que está acontecendo aí</p>
+              <div class="eletrica">
+                <div class="lampada">
+                  <svg viewBox="0 0 130 210" aria-hidden="true">
+                    <defs><radialGradient id="e-brilho"><stop offset="0" stop-color="#FFC27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient></defs>
+                    <path d="M65 0 V74" stroke="#4D4034" stroke-width="2"/>
+                    <circle class="brilho" cx="65" cy="122" r="62" fill="url(#e-brilho)"/>
+                    <path d="M42 74 H88 L100 106 H30 Z" fill="#2A221B" stroke="#4D4034"/>
+                    <circle class="bulbo" cx="65" cy="118" r="13"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="opcoes" role="group" aria-label="O que está acontecendo">
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa."
+                      data-msg="Olá! Vi o site da Reforlar. O disjuntor da minha casa fica caindo.">O disjuntor cai</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar."
+                      data-msg="Olá! Vi o site da Reforlar. Tenho uma tomada que esquenta.">A tomada esquenta</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual."
+                      data-msg="Olá! Vi o site da Reforlar. A luz aqui de casa fica piscando.">A luz pisca</button>
+                    <button class="opcao opcao--texto" type="button" aria-pressed="false" data-sintoma
+                      data-resposta="Dá para trocar por LED, colocar spots ou fita de luz na sanca. A escolha é feita junto com você."
+                      data-msg="Olá! Vi o site da Reforlar e quero uma iluminação nova.">Quero luz nova</button>
+                  </div>
+                  <p class="resposta" data-resposta-texto>Escolha uma opção. A lâmpada para de piscar quando o problema tem solução.</p>
+                </div>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha>Escolha uma opção para montar a mensagem.</p></div>
+              <span class="btn">Chamar um eletricista</span>
+            </div>
+          </article>
+
+          <!-- Gesso -->
+          <article class="servico">
+            <div class="servico__texto">
+              <h3>Gesso</h3>
+              <p class="dor">Teto sem graça, com fio aparente ou luz fraca?</p>
+              <p class="servico__oque">Forro, sanca, rebaixo e paredes de drywall, com acabamento liso e a luz pensada junto.</p>
+              <ul class="checks"><li>Forro e rebaixo de teto</li><li>Sanca com luz embutida</li><li>Spots e cortineiro</li><li>Paredes de drywall</li></ul>
+            </div>
+            <div class="demo" data-demo-gesso>
+              <p class="demo__dica">Experimente: escolha o teto</p>
+              <div class="demo__cena gesso" data-teto="liso">
+                <svg viewBox="0 0 560 340" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g-lavado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC27A" stop-opacity=".72"/><stop offset=".35" stop-color="#FFB45E" stop-opacity=".22"/><stop offset="1" stop-color="#FFB45E" stop-opacity="0"/></linearGradient>
+                    <radialGradient id="g-centro" cx=".5" cy="0" r=".85"><stop offset="0" stop-color="#FFC27A" stop-opacity=".42"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="g-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A6" stop-opacity=".5"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/></linearGradient>
+                    <filter id="g-blur" filterUnits="userSpaceOnUse" x="-20" y="50" width="600" height="60"><feGaussianBlur stdDeviation="5"/></filter>
+                  </defs>
+                  <rect width="560" height="340" fill="#17120E"/>
+                  <rect x="0" y="0" width="560" height="50" fill="#1E1813"/>
+                  <rect x="0" y="50" width="560" height="240" fill="#2A221B"/>
+                  <g class="g-var g-liso">
+                    <rect x="0" y="50" width="560" height="240" fill="url(#g-centro)"/>
+                    <path d="M262 50 h36 l-6 12 h-24 z" fill="#EDE3D6"/>
+                    <ellipse cx="280" cy="63" rx="13" ry="4" fill="#FFE2B8"/>
+                  </g>
+                  <g class="g-var g-sanca">
+                    <rect x="0" y="74" width="560" height="216" fill="url(#g-lavado)"/>
+                    <rect x="0" y="50" width="560" height="24" fill="#3A2F26"/>
+                    <rect x="0" y="50" width="560" height="24" fill="#F4E6D2" opacity=".3"/>
+                    <path d="M6 77 H554" stroke="#FFB45E" stroke-width="12" fill="none" filter="url(#g-blur)"/>
+                    <path d="M6 77 H554" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g class="g-var g-spots">
+                    <rect x="0" y="50" width="560" height="30" fill="#3A2F26"/>
+                    <path d="M100 80 L44 290 H156 Z" fill="url(#g-cone)"/>
+                    <path d="M220 80 L164 290 H276 Z" fill="url(#g-cone)"/>
+                    <path d="M340 80 L284 290 H396 Z" fill="url(#g-cone)"/>
+                    <path d="M460 80 L404 290 H516 Z" fill="url(#g-cone)"/>
+                    <circle cx="100" cy="80" r="5" fill="#FFE7C2"/><circle cx="220" cy="80" r="5" fill="#FFE7C2"/>
+                    <circle cx="340" cy="80" r="5" fill="#FFE7C2"/><circle cx="460" cy="80" r="5" fill="#FFE7C2"/>
+                  </g>
+                  <rect x="0" y="290" width="560" height="50" fill="#17120E"/>
+                  <line x1="0" y1="290" x2="560" y2="290" stroke="#3B3027"/>
+                  <rect x="80" y="150" width="104" height="72" rx="2" fill="#2C241D" stroke="#7D6853" stroke-width="2"/>
+                  <circle cx="118" cy="186" r="18" fill="#C8643B" opacity=".6"/>
+                  <rect x="300" y="232" width="210" height="54" rx="10" fill="#120E0B"/>
+                  <rect x="314" y="286" width="7" height="4" fill="#120E0B"/><rect x="489" y="286" width="7" height="4" fill="#120E0B"/>
+                </svg>
+              </div>
+              <div class="opcoes" role="group" aria-label="Tipo de teto">
+                <button class="opcao opcao--texto" type="button" aria-pressed="true" data-escolha-teto="liso" data-msg="Olá! Vi o site da Reforlar e quero um forro de gesso liso.">Liso</button>
+                <button class="opcao opcao--texto" type="button" aria-pressed="false" data-escolha-teto="sanca" data-msg="Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.">Sanca com luz</button>
+                <button class="opcao opcao--texto" type="button" aria-pressed="false" data-escolha-teto="spots" data-msg="Olá! Vi o site da Reforlar e quero um rebaixo de gesso com spots.">Rebaixo com spots</button>
+              </div>
+              <div class="zap"><p class="zap__rotulo">Mensagem que chega no WhatsApp:</p><p class="zap__bolha" data-bolha>Olá! Vi o site da Reforlar e quero um forro de gesso liso.</p></div>
+              <span class="btn">Pedir orçamento desse teto</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== OBRAS: ANTES E DEPOIS ===== -->
+    <section class="secao" id="obras">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: é o que mais passa confiança numa reforma. Aqui é um desenho de exemplo; no site entram fotos reais de antes e depois.</p><span class="espera">Espera material: fotos das obras</span>
+        <h2 class="revela">Obras <em>entregues</em></h2>
+        <p class="intro revela">Arraste a linha para ver o antes e o depois.</p>
+        <div class="ad revela" style="margin-top:36px">
+          <svg viewBox="0 0 600 340" aria-hidden="true">
+            <rect width="600" height="340" fill="#1A1511"/>
+            <rect x="0" y="0" width="600" height="36" fill="#221B16"/>
+            <rect x="0" y="36" width="600" height="250" fill="#4A4239"/>
+            <ellipse cx="150" cy="120" rx="92" ry="50" fill="#3B342C" opacity=".85"/>
+            <ellipse cx="430" cy="214" rx="112" ry="46" fill="#3B342C" opacity=".75"/>
+            <path d="M300 56 q20 40 -6 70 q-18 22 8 60" stroke="#2A241F" stroke-width="2.2" fill="none"/>
+            <path d="M462 84 l44 6 l-6 32 l-42 -5 z" fill="#6B6156" opacity=".75"/>
+            <path d="M220 36 C223 70 213 92 220 110" stroke="#0E0B09" stroke-width="2.5" fill="none"/>
+            <circle cx="220" cy="120" r="10" fill="#C9B48A" opacity=".55"/>
+            <rect x="520" y="200" width="22" height="30" rx="3" fill="#7A7064" transform="rotate(14 531 215)"/>
+            <path d="M531 230 q-10 22 6 36" stroke="#0E0B09" stroke-width="2" fill="none"/>
+            <rect x="0" y="286" width="600" height="54" fill="#231D18"/>
+            <rect x="92" y="250" width="40" height="40" rx="4" fill="#5A5048"/>
+            <ellipse cx="112" cy="250" rx="20" ry="5" fill="#6E645A"/>
+          </svg>
+          <div class="ad__depois">
+            <svg viewBox="0 0 600 340" aria-hidden="true">
+              <defs>
+                <linearGradient id="ad-lavado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC27A" stop-opacity=".55"/><stop offset=".4" stop-color="#FFB45E" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+                <filter id="ad-blur" filterUnits="userSpaceOnUse" x="-20" y="40" width="640" height="60"><feGaussianBlur stdDeviation="5"/></filter>
+              </defs>
+              <rect width="600" height="340" fill="#1A1511"/>
+              <rect x="0" y="0" width="600" height="36" fill="#1E1813"/>
+              <rect x="0" y="36" width="600" height="250" fill="#7E9886"/>
+              <rect x="0" y="58" width="600" height="228" fill="url(#ad-lavado)"/>
+              <rect x="0" y="36" width="600" height="22" fill="#E9DFD1"/>
+              <path d="M6 61 H594" stroke="#FFB45E" stroke-width="12" fill="none" filter="url(#ad-blur)"/>
+              <path d="M6 61 H594" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <rect x="330" y="104" width="140" height="94" rx="2" fill="#F4EEE6"/>
+              <rect x="338" y="112" width="124" height="78" fill="#2F3B35"/>
+              <circle cx="380" cy="150" r="22" fill="#C8643B"/>
+              <rect x="408" y="138" width="40" height="36" fill="#F4EEE6" opacity=".2"/>
+              <rect x="520" y="204" width="22" height="30" rx="4" fill="#F4EEE6"/>
+              <rect x="70" y="236" width="250" height="46" rx="8" fill="#2A2019"/>
+              <rect x="112" y="200" width="34" height="36" rx="5" fill="#3A2F26"/>
+              <path d="M129 200 C117 180 107 174 101 156 M129 200 C131 176 141 166 153 150 M129 200 C124 184 127 170 123 154" stroke="#3E5A45" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <rect x="0" y="286" width="600" height="54" fill="#2A2019"/>
+              <path d="M0 306 H600 M0 326 H600" stroke="#3A2D23" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="ad__linha" aria-hidden="true"></span>
+          <span class="ad__rotulo ad__rotulo--antes">Antes</span>
+          <span class="ad__rotulo ad__rotulo--depois">Depois</span>
+          <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar o antes e o depois">
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== COMO FUNCIONA ===== -->
+    <section class="secao" id="como">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: como a escada da Upgrade Lab, cada luz só acende depois da anterior. Os passos precisam ser confirmados pelo seu irmão. <button type="button" data-religar>Acender de novo</button></p>
+        <h2 class="revela">Do primeiro oi <em>à casa pronta</em></h2>
+        <p class="intro revela">Você sabe o que vai acontecer em cada etapa antes de começar.</p>
+        <ol class="lampadas">
+          <li style="--i:0"><span class="lamp"></span><h3>Você chama no WhatsApp</h3><p>Conta o que precisa e, se puder, manda fotos do lugar.</p></li>
+          <li style="--i:1"><span class="lamp"></span><h3>Visita para medir</h3><p>Ele vai até a sua casa, mede tudo e tira as dúvidas.</p></li>
+          <li style="--i:2"><span class="lamp"></span><h3>Orçamento por escrito</h3><p>O que vai ser feito, o material e o valor. Sem surpresa no fim.</p></li>
+          <li style="--i:3"><span class="lamp"></span><h3>Obra com data</h3><p>Dia para começar e dia para terminar, combinados antes.</p></li>
+          <li style="--i:4"><span class="lamp"></span><h3>Entrega limpa</h3><p>Você confere tudo e recebe a casa limpa, pronta para usar.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== QUEM FAZ ===== -->
+    <section class="secao" id="quem">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: em serviço dentro de casa, ver quem vai entrar passa muita confiança.</p><span class="espera">Espera material: foto e história do seu irmão</span>
+        <div class="quem revela">
+          <div class="foto-vazia">Foto do seu irmão</div>
+          <div>
+            <h2>Quem vai <em>na sua casa</em></h2>
+            <h3 style="margin-top:22px">[Nome do seu irmão]</h3>
+            <p>Aqui ele conta, em poucas linhas, há quanto tempo trabalha com reforma e como cuida de cada obra. Com foto, para o cliente saber quem vai receber em casa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== OPINIÕES ===== -->
+    <section class="secao" id="opinioes">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: só com opiniões reais, com nome e bairro. Dá para pedir aos últimos clientes pelo WhatsApp.</p><span class="espera">Espera material: opiniões reais</span>
+        <h2 class="revela" style="margin-bottom:32px">Quem já <em>reformou</em></h2>
+        <div class="opinioes revela">
+          <div class="opiniao-vazia"><span class="estrelas">★★★★★</span><span>Opinião real de um cliente.</span><span>Nome · bairro</span></div>
+          <div class="opiniao-vazia"><span class="estrelas">★★★★★</span><span>Opinião real de um cliente.</span><span>Nome · bairro</span></div>
+          <div class="opiniao-vazia"><span class="estrelas">★★★★★</span><span>Opinião real de um cliente.</span><span>Nome · bairro</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PERGUNTAS ===== -->
+    <section class="secao" id="perguntas">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: as respostas saem de uma conversa com o seu irmão (região, garantia, material, prazo e pagamento).</p>
+        <h2 class="revela">Perguntas <em>frequentes</em></h2>
+        <div class="perguntas revela">
+          <details><summary>Vocês atendem em quais bairros?</summary><p>Resposta vem do seu irmão.</p></details>
+          <details><summary>A visita para o orçamento é paga?</summary><p>Resposta vem do seu irmão.</p></details>
+          <details><summary>O material está incluído no orçamento?</summary><p>Resposta vem do seu irmão.</p></details>
+          <details><summary>Quanto tempo leva para pintar um apartamento?</summary><p>Resposta vem do seu irmão.</p></details>
+          <details><summary>Vocês dão garantia do serviço?</summary><p>Resposta vem do seu irmão.</p></details>
+          <details><summary>Como é o pagamento?</summary><p>Resposta vem do seu irmão.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTATO ===== -->
+    <section class="secao" id="contato">
+      <div class="c">
+        <div class="marco"></div>
+        <p class="nota">Nota: como na Upgrade Lab, a mensagem se monta enquanto a pessoa escreve. Seu irmão recebe o pedido já organizado.</p>
+        <h2 class="revela">Vamos ver a <em>sua casa?</em></h2>
+        <p class="intro revela">Conte rapidinho o que você quer mudar. O formulário abre o WhatsApp com a mensagem pronta. Depois, se puder, mande fotos do lugar por lá.</p>
+        <div class="contato">
+          <form class="form" autocomplete="off">
+            <label>Seu nome <input type="text" name="nome" placeholder="Ex.: Ana"></label>
+            <label>Bairro ou cidade <input type="text" name="bairro" placeholder="Ex.: Águas Claras"></label>
+            <fieldset>
+              <legend>O que você quer fazer?</legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="servico" value="pintura"><span>Pintura</span></label>
+                <label class="chip"><input type="checkbox" name="servico" value="elétrica"><span>Elétrica</span></label>
+                <label class="chip"><input type="checkbox" name="servico" value="gesso"><span>Gesso</span></label>
+              </div>
+            </fieldset>
+            <label>Conte um pouco <span>(opcional)</span><textarea name="detalhe" rows="3" placeholder="Ex.: pintar 3 quartos e a sala"></textarea></label>
+            <span class="btn" style="justify-self:start">Enviar pelo WhatsApp</span>
+          </form>
+          <div>
+            <p class="contato__rotulo">A mensagem vai chegar assim:</p>
+            <div class="celular">
+              <div class="celular__topo"><span class="celular__avatar">R</span><span>Reforlar<small>online</small></span></div>
+              <div class="celular__conversa"><p class="zap__bolha" data-previa></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer class="rodape">
+    <div class="c">
+      <a class="logo" href="#inicio">Reforlar</a>
+      <p>Pintura, elétrica e gesso. Brasília e região.</p>
+      <div class="rodape__links"><a href="#contato">WhatsApp: (61) 98196-4972</a><a href="#">Política de Privacidade</a></div>
+      <p class="credito">© 2026 Reforlar · Site feito pela <a href="https://marlon99henrique.github.io/upgrade-lab/" target="_blank" rel="noopener">Upgrade Lab</a></p>
+      <p class="nota" style="margin:8px 0 0">Nota: o crédito leva quem gostou do site até a Upgrade Lab.</p>
+    </div>
+  </footer>
+
+  <a class="zap-flutuante" href="#contato" aria-label="Conversar no WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4Z"/></svg>
+  </a>
+
+<script>
+(function () {
+  var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Mensagem com um trecho em destaque, sem nunca virar HTML */
+  function escrever(el, antes, destaque, depois) {
+    el.textContent = '';
+    el.append(antes);
+    var b = document.createElement('b');
+    b.textContent = destaque;
+    el.append(b, depois || '');
+  }
+
+  /* Roda uma vez quando o elemento aparece na tela */
+  function quandoAparecer(el, acao, limiar) {
+    var io = new IntersectionObserver(function (itens) {
+      if (itens[0].isIntersecting) { io.disconnect(); acao(); }
+    }, { threshold: limiar || 0.35 });
+    io.observe(el);
+  }
+
+  /* Início: a luz acende uma vez; o botão da nota repete */
+  var hero = document.querySelector('.hero');
+  function tocarHero() { hero.classList.remove('tocar'); void hero.offsetWidth; hero.classList.add('tocar'); }
+  tocarHero();
+  document.querySelector('[data-de-novo]').addEventListener('click', tocarHero);
+
+  /* Cada seção "acende" quando aparece */
+  document.querySelectorAll('.secao').forEach(function (s) {
+    quandoAparecer(s, function () { s.classList.add('acesa'); }, 0.12);
+  });
+
+  /* Pintura: a cor escolhida desce pela parede com o rolo */
+  var pintura = document.querySelector('[data-demo-pintura]');
+  var parede = pintura.querySelector('.p-parede'), nova = pintura.querySelector('.p-nova');
+  var rolo = pintura.querySelector('.p-rolo'), roloCor = pintura.querySelector('.p-rolo-cor');
+  var msgPintura = pintura.querySelector('[data-bolha]');
+  var pintando = false;
+  function pintar(botao) {
+    if (pintando) return;
+    pintura.querySelectorAll('[data-cor]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === botao)); });
+    var cor = botao.dataset.cor;
+    escrever(msgPintura, 'Olá! Vi o site da Reforlar e quero pintar com a cor ', botao.dataset.nome, '.');
+    if (reduzir) { parede.setAttribute('fill', cor); return; }
+    pintando = true;
+    nova.setAttribute('fill', cor);
+    roloCor.setAttribute('fill', cor);
+    var inicio = performance.now(), duracao = 1100;
+    requestAnimationFrame(function passo(agora) {
+      var k = Math.min(1, (agora - inicio) / duracao);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var h = 290 * e;
+      nova.setAttribute('height', h.toFixed(1));
+      rolo.setAttribute('transform', 'translate(0 ' + (h - 11).toFixed(1) + ')');
+      rolo.setAttribute('opacity', k < 1 ? '1' : '0');
+      if (k < 1) { requestAnimationFrame(passo); }
+      else { parede.setAttribute('fill', cor); nova.setAttribute('height', '0'); pintando = false; }
+    });
+  }
+  pintura.querySelectorAll('[data-cor]').forEach(function (b) { b.addEventListener('click', function () { pintar(b); }); });
+  quandoAparecer(pintura, function () { setTimeout(function () { pintar(pintura.querySelector('[data-nome="Verde sálvia"]')); }, 500); });
+
+  /* Elétrica: a pessoa toca no problema; a lâmpada pisca e depois firma */
+  var eletrica = document.querySelector('[data-demo-eletrica]');
+  var resposta = eletrica.querySelector('[data-resposta-texto]'), msgEletrica = eletrica.querySelector('[data-bolha]');
+  var espera;
+  eletrica.querySelectorAll('[data-sintoma]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      eletrica.querySelectorAll('[data-sintoma]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      resposta.textContent = b.dataset.resposta;
+      msgEletrica.textContent = b.dataset.msg;
+      eletrica.classList.remove('ok');
+      eletrica.classList.add('pisca');
+      clearTimeout(espera);
+      espera = setTimeout(function () { eletrica.classList.remove('pisca'); eletrica.classList.add('ok'); }, reduzir ? 0 : 1500);
+    });
+  });
+
+  /* Gesso: escolher o teto troca a cena */
+  var gesso = document.querySelector('[data-demo-gesso]');
+  var cenaGesso = gesso.querySelector('.gesso'), msgGesso = gesso.querySelector('[data-bolha]');
+  function teto(botao) {
+    gesso.querySelectorAll('[data-escolha-teto]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === botao)); });
+    cenaGesso.dataset.teto = botao.dataset.escolhaTeto;
+    msgGesso.textContent = botao.dataset.msg;
+  }
+  gesso.querySelectorAll('[data-escolha-teto]').forEach(function (b) { b.addEventListener('click', function () { teto(b); }); });
+  quandoAparecer(gesso, function () { setTimeout(function () { teto(gesso.querySelector('[data-escolha-teto="sanca"]')); }, 900); });
+
+  /* Antes e depois: a linha segue o dedo ou o mouse */
+  var ad = document.querySelector('.ad'), faixa = ad.querySelector('input');
+  faixa.addEventListener('input', function () { ad.style.setProperty('--corte', faixa.value + '%'); });
+
+  /* Como funciona: as luzes acendem em sequência */
+  var lampadas = document.querySelector('.lampadas');
+  quandoAparecer(lampadas, function () { lampadas.classList.add('ligando'); }, 0.4);
+  document.querySelector('[data-religar]').addEventListener('click', function () {
+    lampadas.classList.add('sem-transicao');
+    lampadas.classList.remove('ligando');
+    void lampadas.offsetWidth;
+    lampadas.classList.remove('sem-transicao');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { lampadas.classList.add('ligando'); }); });
+  });
+
+  /* Contato: a prévia se monta enquanto a pessoa escreve */
+  var form = document.querySelector('.form'), previa = document.querySelector('[data-previa]');
+  function pedaco(texto, vazio) {
+    var s = document.createElement('span');
+    s.textContent = texto;
+    if (vazio) s.className = 'vazio';
+    return s;
+  }
+  function juntar(lista) {
+    return lista.length < 2 ? lista[0] : lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1];
+  }
+  function atualizar() {
+    var nome = form.nome.value.trim(), bairro = form.bairro.value.trim(), detalhe = form.detalhe.value.trim();
+    var servicos = Array.prototype.map.call(form.querySelectorAll('input[name="servico"]:checked'), function (i) { return i.value; });
+    previa.textContent = '';
+    previa.append('Olá! Sou ', pedaco(nome || 'seu nome', !nome), ', de ', pedaco(bairro || 'seu bairro', !bairro),
+      '. Quero um orçamento de ', pedaco(servicos.length ? juntar(servicos) : 'pintura, elétrica ou gesso', !servicos.length), '.');
+    if (detalhe) previa.append(' ' + detalhe);
+  }
+  form.addEventListener('input', atualizar);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  atualizar();
+
+  /* Botão flutuante: aparece quando o botão grande do início sai da tela */
+  var flutuante = document.querySelector('.zap-flutuante');
+  new IntersectionObserver(function (itens) {
+    flutuante.classList.toggle('ver', !itens[0].isIntersecting);
+  }).observe(document.querySelector('.hero .acoes'));
+})();
+</script>
+</body>
+</html>
