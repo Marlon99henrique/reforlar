@@ -187,6 +187,81 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .sem-js .opcoes, .sem-js .demo__dica, .sem-js .resposta { display: none; }
 .sem-js .eletrica { grid-template-columns: 1fr; }
 
+/* ---------- Obras: antes e depois ----------
+   A foto de depois fica por cima da de antes, cortada na linha (--corte).
+   Quem move a linha é um controle deslizante de verdade, invisível por
+   cima de tudo: funciona com o dedo, o mouse e as setas do teclado. */
+.obras__escolha { margin-top: 28px; }
+.obra { margin-top: 36px; }
+.obras__escolha + .obra { margin-top: 20px; }
+.obra figcaption { margin-top: 12px; font-size: 14.5px; color: var(--cor-apoio); }
+.ad { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0,0,0,.8); --corte: 50%; }
+.ad svg, .ad > img { width: 100%; height: auto; }
+.ad__depois { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--corte)); }
+.ad__depois img { width: 100%; height: 100%; object-fit: cover; }
+.ad__linha { position: absolute; top: 0; bottom: 0; left: var(--corte); width: 2px; margin-left: -1px; background: var(--cor-gesso); box-shadow: 0 0 14px rgba(255,180,94,.9); pointer-events: none; }
+.ad__linha::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: var(--cor-gesso); color: var(--cor-tinta-botao); display: grid; place-items: center; font-weight: 700; letter-spacing: 2px; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.ad:focus-within .ad__linha::after { outline: 3px solid var(--cor-ambar); outline-offset: 3px; }
+.ad input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ad__rotulo { position: absolute; top: 16px; padding: 5px 12px; border-radius: 999px; background: rgba(21,17,14,.78); color: var(--cor-gesso); font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+.ad__rotulo--antes { left: 16px; }
+.ad__rotulo--depois { right: 16px; }
+
+/* ---------- Como funciona: uma lâmpada por passo ----------
+   Acesas por padrão. Com JavaScript e movimento, começam apagadas e uma
+   linha âmbar corre por elas quando a lista aparece (.ligando). */
+.lampadas { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 48px; position: relative; }
+.lampadas::before, .lampadas::after { content: ""; position: absolute; left: 15px; top: 14px; height: 2px; }
+.lampadas::before { right: 15px; background: #3B3027; }
+.lampadas::after { width: calc(100% - 30px); background: var(--cor-ambar); box-shadow: 0 0 8px rgba(255,180,94,.7); }
+.lampadas li { position: relative; }
+.lamp { position: relative; z-index: 1; display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--cor-ambar); border: 2px solid var(--cor-ambar-claro); box-shadow: 0 0 18px 5px rgba(255,180,94,.5); }
+.lampadas h3 { margin-top: 18px; font: 600 20px/1.22 var(--fonte-titulo); color: var(--cor-gesso); }
+.lampadas p { margin-top: 8px; font-size: 15.5px; }
+/* No celular a linha fica em pé */
+@media (max-width: 920px) {
+  .lampadas { grid-template-columns: 1fr; }
+  .lampadas::before, .lampadas::after { top: 15px; left: 14px; width: 2px; height: auto; }
+  .lampadas::before { bottom: 15px; right: auto; }
+  .lampadas::after { height: calc(100% - 30px); }
+  .lampadas li { padding-left: 52px; }
+  .lamp { position: absolute; left: 0; top: 0; }
+  .lampadas h3 { margin-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lampadas::after { transition: width 2.7s linear .3s; }
+  .lamp { transition: background .5s, border-color .5s, box-shadow .5s; transition-delay: calc(var(--i) * .62s); }
+  html:not(.sem-js) .lampadas:not(.ligando)::after { width: 0; }
+  html:not(.sem-js) .lampadas:not(.ligando) .lamp { background: #241D17; border-color: #4A3D31; box-shadow: none; }
+  @media (max-width: 920px) {
+    .lampadas::after { transition: height 2.7s linear .3s; }
+    html:not(.sem-js) .lampadas:not(.ligando)::after { width: 2px; height: 0; }
+  }
+}
+
+/* ---------- Quem vai na sua casa ---------- */
+.quem { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: center; }
+@media (max-width: 760px) { .quem { grid-template-columns: 1fr; } }
+.quem img, .foto-vazia { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
+.foto-vazia { border: 1px dashed rgba(255,180,94,.5); background: radial-gradient(circle at 50% 38%, #3A3027 0 17%, transparent 17.5%), radial-gradient(ellipse 46% 30% at 50% 96%, #3A3027 0 99%, transparent 100%), #1C1612; display: grid; place-items: end center; padding: 14px; color: var(--cor-apoio); font-size: 13px; }
+.quem h3 { margin-top: 22px; font: 600 30px/1.15 var(--fonte-titulo); color: var(--cor-gesso); }
+.quem p { margin-top: 12px; max-width: 54ch; }
+
+/* ---------- Opiniões (sem estrelas: mensagem de WhatsApp não vem com nota) ---------- */
+.opinioes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 18px; margin-top: 32px; }
+.opiniao { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px; border: 1px solid var(--cor-linha); border-radius: 18px; background: rgba(244,238,230,.03); }
+.opiniao blockquote { color: var(--cor-gesso); font-size: 16.5px; }
+.opiniao figcaption { color: var(--cor-apoio); font-size: 14.5px; }
+
+/* ---------- Perguntas ---------- */
+.perguntas { margin-top: 32px; max-width: 840px; }
+.perguntas details { border-bottom: 1px solid var(--cor-linha); }
+.perguntas summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 600 20px/1.3 var(--fonte-titulo); color: var(--cor-gesso); cursor: pointer; }
+.perguntas summary::-webkit-details-marker { display: none; }
+.perguntas summary::after { content: "+"; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,180,94,.14); color: var(--cor-ambar); font: 700 20px/1 var(--fonte-texto); transition: transform .3s; }
+.perguntas details[open] summary::after { transform: rotate(45deg); }
+.perguntas details p { padding: 0 0 20px; max-width: 70ch; }
+
 /* ---------- Rodapé ---------- */
 .rodape { padding: 48px 0 96px; background: var(--cor-rodape); border-top: 1px solid var(--cor-linha); font-size: 15px; }
 .rodape .c { display: grid; justify-items: start; gap: 12px; }

@@ -162,3 +162,21 @@ test('as reservas das demonstrações batem com o resultado parado', () => {
   assert.equal(html.match(/data-escolha-teto="sanca"[^>]*data-msg="([^"]+)"/)[1], CONFIG.mensagens.gesso);
   assert.ok(html.includes('>' + CONFIG.mensagens.eletrica + '<'));
 });
+
+test('seção com a chave ligada não pode ter conteúdo de exemplo', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const marcadores = { obras: 'OBRAS', quemFaz: 'QUEM_FAZ', opinioes: 'OPINIOES', perguntas: 'PERGUNTAS' };
+  for (const [chave, nome] of Object.entries(marcadores)) {
+    const ini = html.indexOf(`<!-- ===== SEÇÃO: ${nome} ===== -->`);
+    const fim = html.indexOf(`<!-- ===== FIM: ${nome} ===== -->`);
+    assert.ok(ini >= 0 && fim > ini, nome);
+    if (CONFIG.mostrar[chave]) {
+      assert.ok(!html.slice(ini, fim).includes('data-exemplo'),
+        `${chave}: troque o exemplo pelo material real antes de ligar a chave`);
+      if (chave === 'obras') {
+        assert.ok(html.slice(ini, fim).includes('img/obras/'),
+          'obras: o comparador precisa usar as fotos de img/obras/');
+      }
+    }
+  }
+});

@@ -491,3 +491,140 @@ class TestServicos(unittest.TestCase):
             self.assertIn("pessoaEscolheu", corpo, funcao)
             self.assertIn("quandoAparecer", corpo, funcao)
         self.assertNotIn("quandoAparecer", corpo_da_funcao(self.js, "iniciarEletrica"), "a elétrica não toca sozinha")
+
+
+# ---------------------------------------------------------------- Obras, Como funciona e seções que esperam material
+def entre_marcadores(nome):
+    """O HTML do index.html entre <!-- ===== SEÇÃO: NOME ===== --> e o FIM dela."""
+    html = ler("index.html")
+    inicio = html.index(f"<!-- ===== SEÇÃO: {nome} ===== -->")
+    return html[inicio:html.index(f"<!-- ===== FIM: {nome} ===== -->", inicio)]
+
+
+class TextoVisivel(HTMLParser):
+    """Junta o texto que aparece na tela: fica de fora o que está em
+    script, style ou dentro de um elemento com o atributo hidden."""
+
+    VAZIAS = Trecho.VAZIAS
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.escondido = 0   # quantos níveis dentro de um elemento escondido
+        self.texto = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VAZIAS:
+            return
+        if self.escondido:
+            self.escondido += 1
+        elif "hidden" in dict(attrs) or tag in ("script", "style"):
+            self.escondido = 1
+
+    def handle_endtag(self, tag):
+        if tag not in self.VAZIAS and self.escondido:
+            self.escondido -= 1
+
+    def handle_data(self, data):
+        if not self.escondido:
+            self.texto += data
+
+
+def texto_visivel(pagina="index.html"):
+    leitor = TextoVisivel()
+    leitor.feed(ler(pagina))
+    return " ".join(leitor.texto.split())
+
+
+class TestComoFunciona(unittest.TestCase):
+    def test_cinco_passos_com_a_voz_a_gente(self):
+        s = trecho("como-funciona")
+        self.assertIn("Do primeiro oi à casa pronta", s.texto_limpo)
+        self.assertEqual((len(s.todas("li")), len(s.com_classe("lamp"))), (5, 5))
+        self.assertEqual(re.findall(r"<h3>(.*?)</h3>", entre_marcadores("COMO_FUNCIONA")),
+            ["Você chama no WhatsApp", "Visita para medir", "Orçamento por escrito", "Obra com data", "Entrega limpa"])
+        self.assertIn("A gente vai até a sua casa, mede tudo e tira as dúvidas.", s.texto_limpo)
+        self.assertNotIn("Ele vai até", ler("index.html"))
+
+    def test_luzes_acendem_uma_vez_e_aparecem_acesas_sem_js(self):
+        js, css = ler("js/main.js"), ler("css/estilo.css")
+        self.assertIn("iniciarComoFunciona", corpo_da_funcao(js, "iniciar"))
+        self.assertIn("ligando", corpo_da_funcao(js, "iniciarComoFunciona"))
+        self.assertIn("var(--cor-ambar)", regra(css, ".lamp") or "", "lâmpada acesa é o padrão")
+
+
+class TestSecoesQueEsperamMaterial(unittest.TestCase):
+    SECOES = ("obras", "quem-faz", "opinioes", "perguntas")
+
+    def test_comecam_escondidas_com_o_link_do_menu(self):
+        html = ler("index.html")
+        for id_ in self.SECOES:
+            self.assertIn("hidden", trecho(id_).tags[0][1], id_)
+            self.assertIn(f"<!-- ===== SEÇÃO: {id_.upper().replace('-', '_')} ===== -->", html)
+        links = {a.get("data-link"): a for a in analisar("index.html").todas("a") if "data-link" in a}
+        self.assertEqual(set(links), {"obras", "perguntas"})
+        for a in links.values():
+            self.assertIn("hidden", a)
+
+    def test_exemplo_so_dentro_de_secao_escondida(self):
+        total = len(re.findall(r"\bdata-exemplo\b", ler("index.html")))
+        dentro = sum(len([a for _, a in trecho(id_).tags if "data-exemplo" in a]) for id_ in self.SECOES)
+        self.assertGreater(total, 0)
+        self.assertEqual(total, dentro)
+
+    def test_chaves_mostram_secao_link_e_botao(self):
+        js = ler("js/main.js")
+        corpo = corpo_da_funcao(js, "aplicarChaves")
+        for t in ("'quem-faz'", "data-link", "data-botao-obras", "Ver obras", "#obras"):
+            self.assertIn(t, corpo)
+        iniciar = corpo_da_funcao(js, "iniciar")
+        self.assertLess(iniciar.index("aplicarChaves"), iniciar.index("iniciarSecoes"))
+
+    def test_cada_secao_comeca_com_o_marco(self):
+        for id_ in ("servicos", "obras", "como-funciona", "quem-faz", "opinioes", "perguntas"):
+            marcos = trecho(id_).com_classe("marco")
+            self.assertEqual([m.get("aria-hidden") for m in marcos], ["true"], id_)
+
+    def test_textos_das_secoes(self):
+        self.assertIn("Obras entregues", trecho("obras").texto_limpo)
+        self.assertIn("Quem vai na sua casa", trecho("quem-faz").texto_limpo)
+        self.assertIn("Quem já reformou", trecho("opinioes").texto_limpo)
+        self.assertEqual(re.findall(r"<summary>(.*?)</summary>", entre_marcadores("PERGUNTAS")), [
+            "Vocês atendem em quais bairros?", "A visita para o orçamento é paga?",
+            "O material está incluído no orçamento?", "Quanto tempo leva para pintar um apartamento?",
+            "Vocês dão garantia do serviço?", "Como é o pagamento?"])
+
+
+class TestObras(unittest.TestCase):
+    def test_comparador_acessivel(self):
+        s = trecho("obras")
+        faixas = [a for a in s.todas("input") if a.get("type") == "range"]
+        self.assertGreaterEqual(len(faixas), 1)
+        for f in faixas:
+            self.assertEqual(f.get("aria-label"), "Arraste para comparar o antes e o depois")
+            self.assertEqual((f.get("min"), f.get("max"), f.get("value")), ("0", "100", "50"))
+        self.assertRegex(ler("css/estilo.css"), r"\.ad:focus-within[^{]*\{", "a alça mostra o foco do teclado")
+        self.assertIn("iniciarObras", corpo_da_funcao(ler("js/main.js"), "iniciar"))
+
+    def test_escolha_de_obra_so_com_mais_de_uma(self):
+        s = trecho("obras")
+        grupo = [a for _, a in s.tags if "obras__escolha" in a.get("class", "").split()]
+        self.assertEqual(len(grupo), 1)
+        self.assertIn("hidden", grupo[0])
+        self.assertEqual(len(s.com_classe("obra")), 1)
+        self.assertIn("data-obra-id", ler("index.html"))
+
+
+class TestTextosVisiveis(unittest.TestCase):
+    def test_nada_de_texto_de_exemplo_visivel(self):
+        for pagina in SITE.glob("*.html"):
+            texto = texto_visivel(pagina.name)
+            for marcador in ("[", "Resposta vem", "Resposta a confirmar", "Opinião real",
+                             "Nome · bairro", "TODO", "Lorem", "Foto do seu irmão"):
+                self.assertNotIn(marcador, texto, f"{marcador!r} visível em {pagina.name}")
+
+    def test_sem_estrelas_e_sem_preco(self):
+        for arquivo in arquivos_do_site():
+            conteudo = arquivo.read_text(encoding="utf-8")
+            for proibido in ("★", "☆", "aggregateRating"):
+                self.assertNotIn(proibido, conteudo, f"{proibido} em {arquivo.name}")
+            self.assertNotIn("r$", conteudo.lower(), arquivo.name)

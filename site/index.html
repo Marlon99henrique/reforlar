@@ -306,6 +306,142 @@
     </section>
     <!-- ===== FIM: SERVICOS ===== -->
 
+    <!-- ===== SEÇÃO: OBRAS ===== -->
+    <!-- Escondida até chegarem as fotos. Como trocar o desenho pelas fotos
+         e ligar a seção: LEIAME, "Como colocar o material do seu irmão". -->
+    <section class="secao" id="obras" hidden>
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Obras <em>entregues</em></h2>
+        <p class="intro revela">Arraste a linha para ver o antes e o depois.</p>
+        <div class="opcoes obras__escolha" role="group" aria-label="Escolha a obra" hidden>
+          <button class="opcao opcao--texto" type="button" data-obra="1" aria-pressed="true" data-exemplo>Serviço · bairro</button>
+        </div>
+        <figure class="obra" data-obra-id="1" data-exemplo>
+          <div class="ad">
+            <svg viewBox="0 0 600 340" aria-hidden="true">
+              <rect width="600" height="340" fill="#1A1511"/>
+              <rect x="0" y="0" width="600" height="36" fill="#221B16"/>
+              <rect x="0" y="36" width="600" height="250" fill="#4A4239"/>
+              <ellipse cx="150" cy="120" rx="92" ry="50" fill="#3B342C" opacity=".85"/>
+              <ellipse cx="430" cy="214" rx="112" ry="46" fill="#3B342C" opacity=".75"/>
+              <path d="M300 56 q20 40 -6 70 q-18 22 8 60" stroke="#2A241F" stroke-width="2.2" fill="none"/>
+              <path d="M462 84 l44 6 l-6 32 l-42 -5 z" fill="#6B6156" opacity=".75"/>
+              <path d="M220 36 C223 70 213 92 220 110" stroke="#0E0B09" stroke-width="2.5" fill="none"/>
+              <circle cx="220" cy="120" r="10" fill="#C9B48A" opacity=".55"/>
+              <rect x="520" y="200" width="22" height="30" rx="3" fill="#7A7064" transform="rotate(14 531 215)"/>
+              <path d="M531 230 q-10 22 6 36" stroke="#0E0B09" stroke-width="2" fill="none"/>
+              <rect x="0" y="286" width="600" height="54" fill="#231D18"/>
+              <rect x="92" y="250" width="40" height="40" rx="4" fill="#5A5048"/>
+              <ellipse cx="112" cy="250" rx="20" ry="5" fill="#6E645A"/>
+            </svg>
+            <div class="ad__depois">
+              <svg viewBox="0 0 600 340" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ad-lavado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC27A" stop-opacity=".55"/><stop offset=".4" stop-color="#FFB45E" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+                  <filter id="ad-blur" filterUnits="userSpaceOnUse" x="-20" y="40" width="640" height="60"><feGaussianBlur stdDeviation="5"/></filter>
+                </defs>
+                <rect width="600" height="340" fill="#1A1511"/>
+                <rect x="0" y="0" width="600" height="36" fill="#1E1813"/>
+                <rect x="0" y="36" width="600" height="250" fill="#7E9886"/>
+                <rect x="0" y="58" width="600" height="228" fill="url(#ad-lavado)"/>
+                <rect x="0" y="36" width="600" height="22" fill="#E9DFD1"/>
+                <path d="M6 61 H594" stroke="#FFB45E" stroke-width="12" fill="none" filter="url(#ad-blur)"/>
+                <path d="M6 61 H594" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <rect x="330" y="104" width="140" height="94" rx="2" fill="#F4EEE6"/>
+                <rect x="338" y="112" width="124" height="78" fill="#2F3B35"/>
+                <circle cx="380" cy="150" r="22" fill="#C8643B"/>
+                <rect x="408" y="138" width="40" height="36" fill="#F4EEE6" opacity=".2"/>
+                <rect x="520" y="204" width="22" height="30" rx="4" fill="#F4EEE6"/>
+                <rect x="70" y="236" width="250" height="46" rx="8" fill="#2A2019"/>
+                <rect x="112" y="200" width="34" height="36" rx="5" fill="#3A2F26"/>
+                <path d="M129 200 C117 180 107 174 101 156 M129 200 C131 176 141 166 153 150 M129 200 C124 184 127 170 123 154" stroke="#3E5A45" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <rect x="0" y="286" width="600" height="54" fill="#2A2019"/>
+                <path d="M0 306 H600 M0 326 H600" stroke="#3A2D23" stroke-width="2"/>
+              </svg>
+            </div>
+            <span class="ad__linha" aria-hidden="true"></span>
+            <span class="ad__rotulo ad__rotulo--antes" aria-hidden="true">Antes</span>
+            <span class="ad__rotulo ad__rotulo--depois" aria-hidden="true">Depois</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar o antes e o depois">
+          </div>
+          <figcaption>Serviço · bairro. Uma frase sobre a obra.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <!-- ===== FIM: OBRAS ===== -->
+
+    <!-- ===== SEÇÃO: COMO_FUNCIONA ===== -->
+    <section class="secao" id="como-funciona">
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Do primeiro oi <em>à casa pronta</em></h2>
+        <p class="intro revela">Você sabe o que vai acontecer em cada etapa antes de começar.</p>
+        <ol class="lampadas">
+          <li style="--i:0"><span class="lamp" aria-hidden="true"></span><h3>Você chama no WhatsApp</h3><p>Conta o que precisa e, se puder, manda fotos do lugar.</p></li>
+          <li style="--i:1"><span class="lamp" aria-hidden="true"></span><h3>Visita para medir</h3><p>A gente vai até a sua casa, mede tudo e tira as dúvidas.</p></li>
+          <li style="--i:2"><span class="lamp" aria-hidden="true"></span><h3>Orçamento por escrito</h3><p>O que vai ser feito, o material e o valor. Sem surpresa no fim.</p></li>
+          <li style="--i:3"><span class="lamp" aria-hidden="true"></span><h3>Obra com data</h3><p>Dia para começar e dia para terminar, combinados antes.</p></li>
+          <li style="--i:4"><span class="lamp" aria-hidden="true"></span><h3>Entrega limpa</h3><p>Você confere tudo e recebe a casa limpa, pronta para usar.</p></li>
+        </ol>
+      </div>
+    </section>
+    <!-- ===== FIM: COMO_FUNCIONA ===== -->
+
+    <!-- ===== SEÇÃO: QUEM_FAZ ===== -->
+    <!-- Escondida até chegarem a foto, o nome e a história, e o OK dele
+         para aparecer. Como trocar: LEIAME. -->
+    <section class="secao" id="quem-faz" hidden>
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <div class="quem revela">
+          <div class="foto-vazia" data-exemplo>Foto do seu irmão</div>
+          <div>
+            <h2>Quem vai <em>na sua casa</em></h2>
+            <h3 data-exemplo>[Nome do seu irmão]</h3>
+            <p data-exemplo>Aqui ele conta, em poucas linhas, há quanto tempo trabalha com reforma e como cuida de cada obra. Com foto, para o cliente saber quem vai receber em casa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===== FIM: QUEM_FAZ ===== -->
+
+    <!-- ===== SEÇÃO: OPINIOES ===== -->
+    <!-- Escondida até ter pelo menos uma opinião real, com o OK do cliente.
+         Sem estrelas. Como trocar: LEIAME. -->
+    <section class="secao" id="opinioes" hidden>
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Quem já <em>reformou</em></h2>
+        <div class="opinioes revela">
+          <figure class="opiniao" data-exemplo>
+            <blockquote><p>Opinião real de um cliente, com a permissão dele.</p></blockquote>
+            <figcaption>Nome · bairro · serviço</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <!-- ===== FIM: OPINIOES ===== -->
+
+    <!-- ===== SEÇÃO: PERGUNTAS ===== -->
+    <!-- Escondida até chegarem as respostas do irmão. Pergunta sem resposta
+         sai da lista. Como trocar: LEIAME. -->
+    <section class="secao" id="perguntas" hidden>
+      <div class="c">
+        <div class="marco" aria-hidden="true"></div>
+        <h2 class="revela">Perguntas <em>frequentes</em></h2>
+        <div class="perguntas revela">
+          <details><summary>Vocês atendem em quais bairros?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+          <details><summary>A visita para o orçamento é paga?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+          <details><summary>O material está incluído no orçamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+          <details><summary>Quanto tempo leva para pintar um apartamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+          <details><summary>Vocês dão garantia do serviço?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+          <details><summary>Como é o pagamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+        </div>
+      </div>
+    </section>
+    <!-- ===== FIM: PERGUNTAS ===== -->
+
   </main>
 
   <!-- ===== SEÇÃO: RODAPE ===== -->

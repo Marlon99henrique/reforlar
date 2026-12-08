@@ -17,8 +17,9 @@ document.addEventListener('DOMContentLoaded', iniciar);
 function iniciar() {
   // Cada parte roda protegida: se uma der erro (ex.: algo errado no
   // config.js), as outras continuam funcionando.
-  const partes = [aplicarLinksWhatsApp, iniciarBotaoFlutuante, iniciarSecoes,
-                  iniciarPintura, iniciarEletrica, iniciarGesso, preencherAno];
+  const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
+                  iniciarPintura, iniciarEletrica, iniciarGesso,
+                  iniciarObras, iniciarComoFunciona, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -84,6 +85,27 @@ function aplicarLinksWhatsApp() {
     link.target = '_blank';
     link.rel = 'noopener';
   });
+}
+
+/* Chaves liga/desliga (CONFIG.mostrar): cada chave true mostra a sua
+   seção e o link dela no menu. Com as obras ligadas, o segundo botão do
+   início vira "Ver obras". Sem JavaScript, essas seções não aparecem. */
+function aplicarChaves() {
+  const mostrar = chaves();
+  const secoes = { obras: 'obras', quemFaz: 'quem-faz', opinioes: 'opinioes', perguntas: 'perguntas' };
+  for (const [chave, id] of Object.entries(secoes)) {
+    if (mostrar[chave] !== true) continue;
+    const secao = document.getElementById(id);
+    if (secao) secao.hidden = false;
+    document.querySelectorAll(`[data-link="${id}"]`).forEach((link) => {
+      link.hidden = false;
+    });
+  }
+  const botao = document.querySelector('[data-botao-obras]');
+  if (botao && mostrar.obras === true) {
+    botao.textContent = 'Ver obras';
+    botao.href = '#obras';
+  }
 }
 
 /* Botão flutuante do WhatsApp: fica escondido enquanto o botão grande do
@@ -269,6 +291,44 @@ function iniciarGesso() {
   quandoAparecer(demo, () => setTimeout(() => {
     if (!pessoaEscolheu) escolher(demo.querySelector('[data-escolha-teto="sanca"]'));
   }, 900), 0.35);
+}
+
+/* ---------- Obras e Como funciona ---------- */
+
+/* Obras: a linha do comparador segue o dedo, o mouse ou as setas do
+   teclado. Com mais de uma obra, os botões de cima trocam a obra. */
+function iniciarObras() {
+  const secao = document.getElementById('obras');
+  if (!secao) return;
+  secao.querySelectorAll('.ad').forEach((ad) => {
+    const faixa = ad.querySelector('input[type="range"]');
+    if (!faixa) return;
+    const mover = () => ad.style.setProperty('--corte', faixa.value + '%');
+    faixa.addEventListener('input', mover);
+    mover();
+  });
+
+  const obras = secao.querySelectorAll('figure.obra');
+  const escolha = secao.querySelector('.obras__escolha');
+  if (!escolha || obras.length < 2) return;
+  const botoes = escolha.querySelectorAll('button[data-obra]');
+  function mostrarObra(id) {
+    obras.forEach((obra) => {
+      obra.hidden = obra.dataset.obraId !== id;
+    });
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obra === id)));
+  }
+  botoes.forEach((b) => b.addEventListener('click', () => mostrarObra(b.dataset.obra)));
+  escolha.hidden = false;
+  mostrarObra(obras[0].dataset.obraId);
+}
+
+/* Como funciona: quando a lista aparece, a linha âmbar corre pelas
+   lâmpadas e cada uma acende depois da anterior. Acontece uma vez só. */
+function iniciarComoFunciona() {
+  const lista = document.querySelector('.lampadas');
+  if (!lista) return;
+  quandoAparecer(lista, () => lista.classList.add('ligando'), 0.4);
 }
 
 /* Coloca o ano atual no rodapé (© 2027, 2028...). */
