@@ -326,24 +326,32 @@ class TestInicio(unittest.TestCase):
     def test_textos_e_botoes(self):
         s = trecho("inicio")
         for t in ("Pintura · Elétrica · Gesso",
-                  "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa."):
+                  "Casa nova, sem mudar de casa.",
+                  "Role a página e veja a Reforlar reformar esta sala: tinta nova, teto de gesso e luz no lugar certo."):
             self.assertIn(t, s.texto_limpo)
         selos = re.search(r'<ul class="selos">(.*?)</ul>', ler("index.html"), re.S).group(1)
         self.assertEqual(re.findall(r"<li>(.*?)</li>", selos),
                          ["Visita para medir", "Orçamento por escrito", "Obra limpa"])
-        self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero"])
-        segundo = [a for a in s.todas("a") if "data-botao-obras" in a]
-        self.assertEqual(segundo[0]["href"], "#como-funciona")
-        self.assertIn("Ver como funciona", s.texto_limpo)
+        # O botão do começo e o do fim da cena: os dois com a mensagem "hero".
+        # (O botão flutuante só aparece depois que o primeiro sai da tela.)
+        self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero", "hero"])
+        ver = [a for a in s.todas("a") if "btn-2" in a.get("class", "").split()]
+        self.assertEqual(ver[0]["href"], "#pintura")
+        self.assertIn("Ver a obra", s.texto_limpo)
 
     def test_cena_e_desenho_escondido_do_leitor(self):
-        s = trecho("inicio")
-        svgs = s.todas("svg")
-        self.assertEqual([a.get("aria-hidden") for a in svgs], ["true"])
-        for classe in ("h-lavado", "h-sanca", "h-led", "h-led-luz", "h-tecla", "h-rotulos", "hero-brilho"):
-            self.assertEqual(len(s.com_classe(classe)), 1, classe)
-        for rotulo in ("Gesso · sanca no teto", "Elétrica · luz embutida", "Pintura · parede nova"):
-            self.assertIn(rotulo, s.texto_limpo)
+        """A sala 3D é só desenho: fica toda dentro de .vista, escondida do
+        leitor de tela. Os textos de cada capítulo ficam fora dela."""
+        html = ler("index.html")
+        self.assertIn('<div class="vista" aria-hidden="true">', html)
+        vista = trecho("cena-3d")
+        # tudo entre o começo da .vista e o começo dos textos
+        pedaco = html[html.index('<div class="vista" aria-hidden="true">'):html.index('<div class="textos">')]
+        self.assertEqual(pedaco.count("<svg"), len(vista.todas("svg")))
+        for id_ in ("pintura", "gesso", "eletrica", "pronto"):
+            self.assertTrue(trecho(id_).tags, id_)
+        for rotulo in ("1 · Pintura", "2 · Gesso", "3 · Elétrica", "Essa pode ser a sua sala."):
+            self.assertIn(rotulo, vista.texto_limpo)
 
     def test_cena_acesa_sem_js_e_com_menos_movimento(self):
         html, css = ler("index.html"), ler("css/estilo.css")
