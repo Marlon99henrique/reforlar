@@ -20,7 +20,7 @@ function iniciar() {
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
                   iniciarPintura, iniciarEletrica, iniciarGesso,
                   iniciarObras, iniciarComoFunciona,
-                  iniciarFormulario, iniciarPrevia, preencherAno];
+                  iniciarFormulario, iniciarPrevia, iniciarCenaViva, iniciarRolo, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -419,4 +419,412 @@ function preencherAno() {
   document.querySelectorAll('[data-ano]').forEach((el) => {
     el.textContent = new Date().getFullYear();
   });
+}
+
+/* =====================================================================
+   O ROLO DE TINTA
+   Ao abrir a página, a tela começa coberta de reboco cru. Um rolo 3D
+   entra e pinta em faixas; onde ele passa, o reboco some e o site
+   aparece. Cada seção, ao chegar na tela, ganha a sua demão.
+   - Sem JavaScript ou com "reduzir movimento": nada disso acontece.
+   - Se o 3D não carregar (internet fraca, aparelho antigo), a tinta
+     some do mesmo jeito, só que sem o rolo.
+   - Rolar, tocar ou apertar uma tecla durante a abertura pula a pintura.
+   O Three.js (biblioteca gratuita, licença MIT) fica em js/three/.
+   ===================================================================== */
+
+const PINTA = { espera: 0.12, entra: 0.2, pinta: 0.78, sai: 0.88 };
+const TINTA = '#3a2d23';
+
+function suave(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function mistura(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+function limita(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+/* As contas da tinta numa área de W x H pixels, pintada em faixas
+   verticais (descendo uma, subindo a outra). */
+function tinta(W, H) {
+  const cols = W < 700 ? 2 : W < 1100 ? 3 : 4;
+  const colW = W / cols;
+
+  function geo(p) {
+    const total = p * cols;
+    const k = Math.min(Math.floor(total), cols - 1);
+    return { k, h: (total - k) * H, desce: k % 2 === 0, f: total - k };
+  }
+  // Ondinhas para a borda da tinta não ficar reta como régua
+  function torto(s, t, amp) {
+    return amp * (Math.sin(t * 0.031 + s * 12.9) * 0.5 + Math.sin(t * 0.087 + s * 4.1) * 0.3 + Math.sin(t * 0.19 + s * 7.7) * 0.2);
+  }
+  function borda(j, y, i) {
+    if (j <= 0) return -10;
+    if (j >= cols) return W + 30;
+    return j * colW + torto(j + i * 10, y, 5);
+  }
+  function frente(x, y, i) { return y + torto(99 + i, x, 3.5); }
+
+  function roloNaTinta(p) {
+    const { k, h, desce, f } = geo(p);
+    const faixa = 0.06;
+    let x = (k + 0.5) * colW;
+    if (f > 1 - faixa && k < cols - 1) x += suave((f - 1 + faixa) / faixa) * 0.5 * colW;
+    if (f < faixa && k > 0) x -= suave(1 - f / faixa) * 0.5 * colW;
+    return { x, y: desce ? h : H - h };
+  }
+
+  return {
+    cols,
+    colW,
+    // u vai de 0 a 1: onde está a tinta (p) e onde está o rolo
+    quadro(u) {
+      if (u < PINTA.espera) return { p: 0, rolo: null };
+      if (u < PINTA.entra) {
+        return { p: 0, rolo: mistura({ x: -colW * 0.6, y: -H * 0.25 }, roloNaTinta(0),
+          suave((u - PINTA.espera) / (PINTA.entra - PINTA.espera))) };
+      }
+      if (u < PINTA.pinta) {
+        const p = (u - PINTA.entra) / (PINTA.pinta - PINTA.entra);
+        return { p, rolo: roloNaTinta(p) };
+      }
+      if (u < PINTA.sai) {
+        const a = roloNaTinta(1);
+        return { p: 1, rolo: mistura(a, { x: W + colW * 0.8, y: a.y - H * 0.15 },
+          suave((u - PINTA.pinta) / (PINTA.sai - PINTA.pinta))) };
+      }
+      return { p: 1, rolo: null };
+    },
+    // O recorte do reboco que ainda falta pintar (clip-path)
+    falta(p, i) {
+      if (p <= 0) return 'none';
+      if (p >= 1) return 'polygon(0 0, 0 0, 0 0)';
+      const { k, h, desce } = geo(p);
+      const xk = k * colW;
+      const xr = k + 1 >= cols ? W + 30 : (k + 1) * colW;
+      const passo = 28;
+      const pts = [[W + 30, -10]];
+      if (desce) {
+        for (let y = -10; y < h; y += passo) pts.push([borda(k + 1, y, i), y]);
+        for (let x = xr; x > xk; x -= passo) pts.push([x, frente(x, h, i)]);
+        for (let y = h; y < H + 10; y += passo) pts.push([borda(k, y, i), y]);
+        pts.push([borda(k, H + 10, i), H + 10]);
+      } else {
+        const topo = H - h;
+        for (let y = -10; y < topo; y += passo) pts.push([borda(k, y, i), y]);
+        for (let x = xk; x < xr; x += passo) pts.push([x, frente(x, topo, i)]);
+        for (let y = topo; y < H + 10; y += passo) pts.push([borda(k + 1, y, i), y]);
+        pts.push([borda(k + 1, H + 10, i), H + 10]);
+      }
+      pts.push([W + 30, H + 10]);
+      return 'polygon(' + pts.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
+    },
+  };
+}
+
+function iniciarRolo() {
+  if (menosMovimento() || !window.requestAnimationFrame) return;
+  if (!window.CSS || !CSS.supports('clip-path', 'polygon(0 0, 1px 0, 0 1px)')) return;
+
+  const pinturas = [];   // as que estão pintando agora
+  const todas = [];      // todas que ainda não terminaram
+  let rolo = null;
+  let angulo = 0;
+  let ultimo = null;
+  let laco = 0;
+
+  function pararTudo() {
+    todas.slice().forEach((p) => p.reboco.remove());
+    todas.length = 0;
+    pinturas.length = 0;
+    document.documentElement.classList.remove('abrindo');
+    if (rolo) rolo.esconder();
+  }
+
+  function nova(reboco, largura, altura, duracao, topo, esquerda, fim, i) {
+    const p = { reboco, largura, altura, duracao, topo, esquerda, fim, i,
+      desenho: tinta(largura(), altura()), inicio: 0, acabou: false, clip: '' };
+    todas.push(p);
+    return p;
+  }
+
+  function comecar(p) {
+    if (p.acabou || p.inicio) return;
+    p.inicio = performance.now();
+    pinturas.push(p);
+    setTimeout(() => terminar(p), p.duracao + 2000);   // garantia
+    acordar();
+  }
+
+  function terminar(p) {
+    if (p.acabou) return;
+    p.acabou = true;
+    [pinturas, todas].forEach((lista) => {
+      const n = lista.indexOf(p);
+      if (n >= 0) lista.splice(n, 1);
+    });
+    p.reboco.remove();
+    if (p.fim) p.fim();
+    if (!pinturas.length) {
+      if (rolo) rolo.esconder();
+      ultimo = null;
+    }
+  }
+
+  function acordar() {
+    if (!laco) laco = requestAnimationFrame(quadro);
+  }
+
+  function quadro(agora) {
+    laco = 0;
+    try {
+      let ondeRolo = null;
+      pinturas.slice().forEach((p) => {
+        const t = limita((agora - p.inicio) / p.duracao, 0, 1);
+        const q = p.desenho.quadro(PINTA.espera + (PINTA.sai - PINTA.espera) * t);
+        const clip = p.desenho.falta(q.p, p.i);
+        if (clip !== p.clip) {
+          p.reboco.style.clipPath = clip;
+          p.clip = clip;
+        }
+        if (q.rolo) ondeRolo = { x: q.rolo.x + p.esquerda(), y: q.rolo.y + p.topo() };
+        if (t >= 1) terminar(p);
+      });
+      if (rolo) {
+        if (ondeRolo) {
+          if (ultimo) angulo += (ondeRolo.y - ultimo.y) / 30 + (ondeRolo.x - ultimo.x) / 90;
+          ultimo = ondeRolo;
+          rolo.mostrar(ondeRolo.x, ondeRolo.y, angulo, TINTA);
+        } else {
+          rolo.esconder();
+          ultimo = null;
+        }
+      }
+      if (pinturas.length) acordar();
+    } catch (erro) {
+      console.error('Erro no rolo:', erro);
+      pararTudo();
+    }
+  }
+
+  // 1) A abertura: a tela inteira, só se a página abriu no topo
+  let abertura = null;
+  if (document.querySelector('.hero') && window.scrollY <= 10) {
+    const reboco = criar('div', 'reboco reboco-tela');
+    reboco.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(reboco);
+    document.documentElement.classList.add('abrindo');
+    abertura = nova(reboco,
+      () => document.documentElement.clientWidth, () => window.innerHeight,
+      2400, () => 0, () => 0,
+      () => document.documentElement.classList.remove('abrindo'), 0);
+
+    const pular = () => terminar(abertura);
+    ['scroll', 'wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((evento) =>
+      window.addEventListener(evento, pular, { passive: true, once: true }));
+    setTimeout(() => comecar(abertura), 900);           // não espera o 3D para sempre
+    setTimeout(pular, 7000);                            // garantia
+  }
+
+  // (As seções não são pintadas: o rolo aparece só na entrada do site.)
+  if (!todas.length) return;
+
+  // Mudou o tamanho da tela: refaz as contas
+  window.addEventListener('resize', () => {
+    todas.forEach((p) => {
+      p.desenho = tinta(p.largura(), p.altura());
+      p.clip = '';
+    });
+    if (rolo) {
+      const W = document.documentElement.clientWidth;
+      rolo.tamanho(W, window.innerHeight, tinta(W, window.innerHeight).colW);
+    }
+  });
+
+  // 3) O rolo 3D. Não carrega no modo "economia de dados".
+  if (navigator.connection && navigator.connection.saveData) return;
+  const script = document.querySelector('script[src*="main.js"]');
+  const endereco = new URL('three/three.module.min.js', script ? script.src : location.href).href;
+  import(endereco).then((THREE) => {
+    try {
+      rolo = criarRolo(THREE);
+    } catch (erro) {
+      rolo = null;
+      return;
+    }
+    const W = document.documentElement.clientWidth;
+    rolo.tamanho(W, window.innerHeight, tinta(W, window.innerHeight).colW);
+    if (abertura) comecar(abertura);
+    acordar();
+  }).catch(() => {});
+}
+
+/* O rolo 3D (Three.js). A câmera é montada para que 1 unidade = 1 pixel
+   na parede, então o rolo vai exatamente onde a tinta está chegando. */
+function criarRolo(THREE) {
+  const L = 300, R = 30;                       // tamanho de referência (depois escala)
+  const celular = innerWidth < 700;
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !celular });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.5 : 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.className = 'rolo';
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  renderer.domElement.style.visibility = 'hidden';
+  document.body.appendChild(renderer.domElement);
+
+  const cena = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 20000);
+  cena.add(new THREE.HemisphereLight(0xfff3e4, 0x3a2a20, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.4);
+  sol.position.set(-.6, .9, 1.2);
+  cena.add(sol);
+
+  // Textura da lã: fiapos claros e escuros (a cor vem da tinta)
+  const tela = document.createElement('canvas'); tela.width = 256; tela.height = 128;
+  const c = tela.getContext('2d');
+  c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, 256, 128);
+  for (let n = 0; n < 2600; n++) {
+    const v = 150 + Math.random() * 105 | 0;
+    c.fillStyle = `rgb(${v},${v},${v})`;
+    c.fillRect(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 3);
+  }
+  const la = new THREE.CanvasTexture(tela);
+  la.colorSpace = THREE.SRGBColorSpace; la.wrapS = la.wrapT = THREE.RepeatWrapping; la.repeat.set(3, 2);
+
+  const grupo = new THREE.Group();
+  const eixo = new THREE.Group();             // a parte que gira
+  grupo.add(eixo);
+
+  const matLa = new THREE.MeshStandardMaterial({ map: la, bumpMap: la, bumpScale: 2.5, roughness: .75, color: 0xffffff });
+  const capa = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, celular ? 28 : 48, 1, true), matLa);
+  capa.rotation.z = Math.PI / 2; eixo.add(capa);
+  const matPonta = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: .5 });
+  [-1, 1].forEach(s => {
+    const ponta = new THREE.Mesh(new THREE.CylinderGeometry(R * .9, R * .9, 4, 32), matPonta);
+    ponta.rotation.z = Math.PI / 2; ponta.position.x = s * (L / 2 + 1); eixo.add(ponta);
+  });
+
+  // Armação de metal e cabo âmbar (a cor da Reforlar)
+  const metal = new THREE.MeshStandardMaterial({ color: 0xb8b2aa, metalness: .85, roughness: .3 });
+  const caminho = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(L / 2 - 4, 0, 0), new THREE.Vector3(L / 2 + 16, 0, 0),
+    new THREE.Vector3(L / 2 + 20, -R * 1.3, R * .9), new THREE.Vector3(L / 2 + 6, -R * 2.2, R * 1.7),
+    new THREE.Vector3(L * .14, -R * 3, R * 2.4), new THREE.Vector3(0, -R * 3.3, R * 2.7),
+  ]);
+  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(caminho, 64, 2.6, 10), metal));
+  const dir = new THREE.Vector3(0, -1, .75).normalize();
+  const inicioCabo = new THREE.Vector3(0, -R * 3.3, R * 2.7);
+  const virar = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const anel = new THREE.Mesh(new THREE.CylinderGeometry(R * .26, R * .3, R * .8, 20), metal);
+  anel.quaternion.copy(virar); anel.position.copy(inicioCabo).addScaledVector(dir, R * .4); grupo.add(anel);
+  const cabo = new THREE.Mesh(new THREE.CapsuleGeometry(R * .34, R * 4.2, 6, 18),
+    new THREE.MeshStandardMaterial({ color: 0xffb45e, roughness: .45 }));
+  cabo.quaternion.copy(virar); cabo.position.copy(inicioCabo).addScaledVector(dir, R * 3.2); grupo.add(cabo);
+
+  // Sombra macia do rolo na parede
+  const ts = document.createElement('canvas'); ts.width = ts.height = 128;
+  const cs = ts.getContext('2d');
+  const g = cs.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cs.fillStyle = g; cs.fillRect(0, 0, 128, 128);
+  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.25, R * 3.4),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ts), transparent: true, depthWrite: false }));
+  sombra.position.set(10, -R * .9, -R + .5); grupo.add(sombra);
+
+  grupo.rotation.y = -.12;                     // de leve na diagonal, para mostrar o volume
+  cena.add(grupo);
+
+  const cor = new THREE.Color();
+  const branco = new THREE.Color(0xffffff);
+  let escala = 1;
+  return {
+    tamanho(W, H, colW) {
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      const dist = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15));
+      camera.position.set(W / 2, -H / 2, dist);
+      camera.lookAt(W / 2, -H / 2, 0);
+      camera.updateProjectionMatrix();
+      escala = (colW * .98) / L;
+      grupo.scale.setScalar(escala);
+    },
+    mostrar(x, y, ang, corTinta) {
+      grupo.position.set(x, -y, R * escala);
+      eixo.rotation.x = ang;
+      cor.set(corTinta); matLa.color.copy(cor).lerp(branco, .08);
+      renderer.domElement.style.visibility = 'visible';
+      renderer.render(cena, camera);
+    },
+    esconder() { renderer.domElement.style.visibility = 'hidden'; },
+  };
+}
+
+/* =====================================================================
+   O quadro da sala cresce ao rolar e vira o fundo do site.
+   - O início fica parado atrás de tudo (position: fixed).
+   - Ao rolar, o texto do lado some e o quadro da sala cresce até
+     encher a tela. Quando enche, a sala escurece um pouco e as
+     próximas seções (Serviços em diante) passam por cima dela.
+   - Sem JavaScript ou com "reduzir movimento", nada disso acontece:
+     a página fica normal, uma seção depois da outra.
+   ===================================================================== */
+function iniciarCenaViva() {
+  const hero = document.querySelector('.hero');
+  if (!hero || menosMovimento() || !window.requestAnimationFrame) return;
+  const palco = hero.querySelector('.hero__palco');
+  const cena = hero.querySelector('.hero__cena');
+  if (!palco || !cena) return;
+  const texto = hero.querySelector('.c > div:first-child');
+  const rotulos = hero.querySelector('.h-rotulos');
+  const janela = hero.querySelector('.cena-janela');
+  const raiz = document.documentElement;
+  raiz.classList.add('cena-viva');
+
+  let alvo = null;          // o tamanho e o lugar do quadro na tela cheia
+  let pedido = 0;
+  let andou = false;
+
+  function medir() {
+    cena.style.transform = '';
+    const P = palco.getBoundingClientRect();
+    const r = cena.getBoundingClientRect();
+    // O quadro cresce até cobrir a tela toda, centrado.
+    const S = Math.max(1, P.width / r.width, P.height / r.height);
+    alvo = {
+      s: S,
+      x: P.width / 2 - r.width * S / 2 - (r.left - P.left),
+      y: P.height / 2 - r.height * S / 2 - (r.top - P.top),
+    };
+  }
+
+  function desenhar() {
+    pedido = 0;
+    const P = palco.getBoundingClientRect();
+    const H = hero.getBoundingClientRect();
+    const topo = P.top;
+    const p = limita((topo - H.top) / Math.max(1, H.height - P.height), 0, 1);
+
+    if (p > 0 && !andou) {
+      andou = true;
+      raiz.classList.add('cena-andando');   // para a animação de entrada
+    }
+    if (!andou) return;
+    if (!alvo) medir();
+
+    const e = suave(p);
+    const s = 1 + (alvo.s - 1) * e;
+    cena.style.transform = 'translate(' + (alvo.x * e).toFixed(1) + 'px,' + (alvo.y * e).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    if (janela) janela.style.borderRadius = (18 * (1 - e) / s).toFixed(2) + 'px';
+    // Os nomes desenhados na sala ficariam enormes: saem enquanto cresce.
+    if (rotulos) rotulos.style.opacity = (1 - limita(e * 3, 0, 1)).toFixed(3);
+    if (texto) {
+      texto.style.opacity = (1 - limita(e * 2.2, 0, 1)).toFixed(3);
+      texto.style.visibility = e > .5 ? 'hidden' : '';
+    }
+    // Na tela cheia a sala escurece um pouco, para o texto das seções ler bem.
+    palco.style.setProperty('--escuro', (limita((e - .55) / .45, 0, 1) * .72).toFixed(3));
+    raiz.classList.toggle('cena-cheia', e > .995);
+  }
+
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(desenhar); };
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', () => { alvo = null; pedir(); }, { passive: true });
+  pedir();
 }

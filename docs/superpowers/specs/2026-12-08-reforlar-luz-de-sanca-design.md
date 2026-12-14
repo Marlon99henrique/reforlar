@@ -586,3 +586,10 @@ Os testes rodam antes de cada publicação, como na Upgrade Lab: Python 3.12 com
   - as pastas `site/`, `testes/` e `scripts/`;
   - o arquivo `.github/workflows/publicar.yml`.
 - Site da Upgrade Lab no ar: https://marlon99henrique.github.io/upgrade-lab/.
+
+## 21. Mudanças depois do lançamento
+
+- **2026-12-14, rolo de tinta 3D:** o Marlon aprovou o protótipo `prototipos/rolo-3d/`, que passou para o site principal. Na abertura, um rolo em 3D (Three.js local, em `site/js/three/`) pinta a tela, e cada seção é pintada quando chega ao meio da tela. Fica desligado com "reduzir movimento", sem JavaScript e na impressão. Detalhes no LEIAME, em "O rolo de tinta (3D)".
+- **2026-12-14, rolo só na entrada:** a pedido do Marlon, a pintura das seções saiu. O rolo pinta só a tela de abertura, quando a pessoa entra no site.
+- **2026-12-14, cena que cresce:** a pedido do Marlon, ao rolar, o início fica parado e o quadro da sala cresce até cobrir a tela. Dentro dele, os 3 serviços passam em ordem, cada um com uma legenda: Pintura (a parede ganha tinta nova), Elétrica (a sala escurece e a luz acende de novo) e Gesso (a sanca acende). Depois o quadro volta e o site segue. Fica desligado com "reduzir movimento" e sem JavaScript (aí o início fica como antes).
+- **2026-12-14, cena que cresce (refeita):** o Marlon recusou a câmera dentro do quadro. Agora o início abre normal e, ao rolar, o quadro da sala dá zoom até a tela cheia. A sala fica de fundo, escurecida (0,72), e as próximas seções passam por cima dela. As legendas dos passos saíram. Próximo passo: mostrar pintura, gesso e elétrica dentro dessa sala.

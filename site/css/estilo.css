@@ -78,7 +78,8 @@ h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--cor-ambar-clar
 .selos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 14.5px; color: #D9CBB9; }
 .selos li::before { content: "✓"; color: var(--cor-ambar); font-weight: 700; margin-right: 8px; }
 .hero__cena { position: relative; }
-.hero__cena svg { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(244,238,230,.08), 0 50px 100px -40px rgba(0,0,0,.85); }
+.cena-janela { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px rgba(244,238,230,.08), 0 50px 100px -40px rgba(0,0,0,.85); }
+.hero__cena svg { display: block; width: 100%; height: auto; }
 .hero-brilho { position: absolute; top: -18%; right: -12%; width: 90%; height: 90%; background: radial-gradient(circle at 60% 30%, rgba(255,180,94,.24), transparent 62%); pointer-events: none; z-index: -1; }
 
 /* A cena, já acesa (estado final): interruptor apertado, fita de LED
@@ -106,6 +107,30 @@ h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--cor-ambar-clar
   @keyframes h-led-luz { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: .9; } }
   @keyframes h-acende { from { opacity: 0; } to { opacity: 1; } }
   @keyframes h-sanca { from { opacity: .06; } to { opacity: .32; } }
+  /* Quando a cena começa a andar com a rolagem, quem manda é o script:
+     a animação de abertura para de segurar os valores. */
+  html.cena-andando .hero * { animation: none !important; }
+}
+
+/* A tinta nova da parede: fica guardada para a próxima versão da cena. */
+.h-tinta { opacity: 0; transform-box: fill-box; transform-origin: left center; }
+
+/* ----- O quadro que vira o fundo (só com JS e movimento ligado) -----
+   O início fica parado atrás de tudo. Ao rolar, o texto some e o quadro
+   da sala cresce até encher a tela; depois as seções passam por cima
+   dela. A altura do .hero é só o caminho da rolagem do zoom. O script
+   põe a classe cena-viva no <html> e mexe no tamanho do quadro. */
+html.cena-viva .hero { height: calc(200vh - 144px); height: calc(200svh - 144px); padding: 0; }
+html.cena-viva .hero__palco { position: fixed; top: 72px; left: 0; right: 0; z-index: 0; height: calc(100vh - 72px); height: calc(100svh - 72px); display: flex; align-items: center; overflow: clip; }
+html.cena-viva .hero__palco > .c { flex: none; }
+html.cena-viva .hero__cena { transform-origin: 0 0; will-change: transform; z-index: 1; }
+/* A sombra escura que deixa o texto das seções legível sobre a sala. */
+html.cena-viva .hero__palco::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--cor-noite); opacity: var(--escuro, 0); pointer-events: none; }
+/* As seções e o rodapé passam por cima da sala. */
+html.cena-viva main > .secao, html.cena-viva .rodape { position: relative; z-index: 1; }
+@media (max-width: 920px) {
+  html.cena-viva .hero__palco { align-items: flex-start; padding-top: 24px; }
+  html.cena-viva .hero .c { gap: 28px; }
 }
 
 /* ---------- Seções ---------- */
@@ -331,6 +356,27 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .sem-js .zap-flutuante { transform: none; visibility: visible; }
 .zap-flutuante.ver.anima { transition: transform .4s; }
 .zap-flutuante svg { width: 30px; height: 30px; }
+
+/* ---------- Rolo de tinta (3D) ----------
+   O main.js cobre a tela (e depois cada seção) com uma "parede de reboco"
+   e o rolo pinta por cima, abrindo o site. Sem JavaScript ou com menos
+   movimento, nada disso aparece. O Three.js fica em js/three/. */
+.reboco {
+  pointer-events: none;
+  background-color: #B9B1A5;
+  background-image:
+    radial-gradient(ellipse 40% 30% at 20% 30%, rgba(255,255,255,.18), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 75% 70%, rgba(80,70,60,.14), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, auto, 240px, 170px;
+}
+.reboco-tela { position: fixed; inset: 0; z-index: 45; }
+.rolo { position: fixed; inset: 0; z-index: 46; pointer-events: none; width: 100%; height: 100%; }
+html.abrindo .hero *,
+html.abrindo .hero *::before,
+html.abrindo .hero *::after { animation-play-state: paused !important; }
+@media print { .reboco, .rolo { display: none; } }
 
 /* ---------- Quem pediu menos movimento: nada anda ---------- */
 @media (prefers-reduced-motion: reduce) {

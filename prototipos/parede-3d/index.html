@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="sem-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reforlar · prévia da parede 3D</title>
+<style>
+/* =====================================================================
+   PRÉVIA "A PAREDE DA REFORLAR" (para aprovar a ideia)
+   A sala é um palco 3D. Rolando a página, a câmera anda pela sala
+   e a Reforlar pinta a parede, coloca o gesso e faz a elétrica.
+   Sem JavaScript ou com "reduzir movimento": a sala aparece pronta,
+   parada, com os textos um embaixo do outro.
+   Medidas da sala em "u" (1 u = 1 unidade): parede do fundo 1200 x 700,
+   fundo da sala 600.
+   ===================================================================== */
+@font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../../site/fonts/fraunces-600.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 500; font-style: italic; font-display: swap; src: url("../../site/fonts/fraunces-500-italico.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400 700; font-display: swap; src: url("../../site/fonts/manrope.woff2") format("woff2"); }
+
+:root {
+  --noite: #15110E; --cartao: #1F1914; --gesso: #F4EEE6; --texto: #CBBFB2; --apoio: #9C8F82;
+  --ambar: #FFB45E; --ambar-claro: #FFC27A; --tinta-botao: #1A120B;
+  --linha: rgba(244,238,230,.10); --linha-forte: rgba(244,238,230,.2);
+  --fonte-titulo: "Fraunces", Georgia, serif;
+  --fonte-texto: "Manrope", system-ui, sans-serif;
+  --tinta: #D2BC9F;          /* a cor da parede nova (os botões de cor trocam) */
+  /* estado final (sem JS): tudo pronto e aceso */
+  --luz: 1; --apagado: 0; --pintado: 1;
+  --u: min(calc(100vw / 1250), calc(100svh / 800));
+}
+@media (orientation: portrait) { :root { --u: calc(100vw / 900); } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--noite); color: var(--texto); font: 400 17px/1.6 var(--fonte-texto); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; }
+h1, h2 { font-family: var(--fonte-titulo); font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -.01em; color: var(--gesso); }
+h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--ambar-claro); }
+p { margin: 0; }
+.c { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+/* ---------- Topo ---------- */
+.topo { position: fixed; inset: 0 0 auto; z-index: 10; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: max(24px, calc((100vw - 1180px) / 2)); background: linear-gradient(var(--noite) 40%, rgba(21,17,14,0)); }
+.marca { font: 600 1.35rem var(--fonte-titulo); color: var(--gesso); text-decoration: none; }
+.topo small { font-size: .8rem; color: var(--apoio); }
+
+/* ---------- Textos ---------- */
+.olho { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ambar); margin-bottom: 12px; }
+h1 { font-size: clamp(2.1rem, 4.2vw, 3.5rem); }
+h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); margin-bottom: 10px; }
+.sub { margin-top: 16px; max-width: 34em; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ambar); color: var(--tinta-botao); font-weight: 700; text-decoration: none; }
+.btn-2 { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--linha-forte); color: var(--gesso); text-decoration: none; }
+.selos { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 20px 0 0; font-size: .86rem; color: var(--apoio); }
+.selos li::before { content: "✓ "; color: var(--ambar); }
+.cartao { background: rgba(21,17,14,.9); border: 1px solid var(--linha); border-radius: 18px; padding: 22px 24px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cartao p + p { margin-top: 10px; }
+.nota { font-size: .82rem; color: var(--apoio); }
+.dica { display: none; }
+
+/* Botões de cor (só com JavaScript) */
+.cores { display: none; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+html.js .cores { display: flex; }
+.cor { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--linha-forte); background: transparent; color: var(--gesso); font: 600 .85rem var(--fonte-texto); cursor: pointer; }
+.cor i { width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.cor[aria-pressed="true"] { border-color: var(--ambar); background: rgba(255,180,94,.12); }
+
+/* =====================================================================
+   A SALA 3D
+   ===================================================================== */
+.vista { position: relative; overflow: hidden; perspective: calc(1400 * var(--u)); perspective-origin: 50% 50%; }
+.camera { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+  /* sem JS: a sala inteira, vista de leve de lado */
+  transform: translateZ(calc(-858 * var(--u))) rotateX(3deg) rotateY(-8deg) translateZ(calc(300 * var(--u))); }
+.face { position: absolute; left: 0; top: 0; overflow: hidden; }
+.fundo { width: calc(1200 * var(--u)); height: calc(700 * var(--u)); transform: translate(-50%, -50%) translateZ(calc(-300 * var(--u))); }
+.moveis { width: calc(1200 * var(--u)); height: calc(700 * var(--u)); transform: translate(-50%, -50%) translateZ(calc(-190 * var(--u))); overflow: visible; pointer-events: none; }
+.piso { width: calc(1200 * var(--u)); height: calc(600 * var(--u)); transform: translate(-50%, -50%) translateY(calc(350 * var(--u))) rotateX(90deg); }
+.teto { width: calc(1200 * var(--u)); height: calc(600 * var(--u)); transform: translate(-50%, -50%) translateY(calc(-350 * var(--u))) rotateX(-90deg); transform-style: preserve-3d; overflow: visible; }
+.esq { width: calc(600 * var(--u)); height: calc(700 * var(--u)); transform: translate(-50%, -50%) translateX(calc(-600 * var(--u))) rotateY(90deg); }
+.dir { width: calc(600 * var(--u)); height: calc(700 * var(--u)); transform: translate(-50%, -50%) translateX(calc(600 * var(--u))) rotateY(-90deg); }
+.face > * { position: absolute; }
+.face svg { inset: 0; width: 100%; height: 100%; }
+.sombra { inset: 0; background: #0b0806; opacity: var(--apagado); pointer-events: none; }
+
+/* Parede velha (o "antes"): tinta cansada e manchada */
+.velha { inset: 0; background:
+  radial-gradient(ellipse 22% 30% at 18% 34%, rgba(28,18,12,.38), transparent 70%),
+  radial-gradient(ellipse 18% 22% at 72% 62%, rgba(28,18,12,.32), transparent 70%),
+  radial-gradient(ellipse 30% 14% at 40% 96%, rgba(40,46,30,.45), transparent 70%),
+  linear-gradient(#5A4334, #4C392C); }
+/* Tinta nova: 6 passadas do rolo, de cima para baixo */
+.faixas { inset: 0; }
+.faixas i { position: absolute; top: 0; height: 100%; width: calc(100% / 6 + 1px); transform-origin: top; transform: scaleY(var(--f, 1));
+  background: linear-gradient(rgba(255,255,255,.07), rgba(0,0,0,.14)) , var(--tinta); transition: background-color .6s; }
+.faixas i:nth-child(1) { left: 0; } .faixas i:nth-child(2) { left: calc(100% / 6); } .faixas i:nth-child(3) { left: calc(200% / 6); }
+.faixas i:nth-child(4) { left: 50%; } .faixas i:nth-child(5) { left: calc(400% / 6); } .faixas i:nth-child(6) { left: calc(500% / 6); }
+.lado-tinta { inset: 0; background: var(--tinta); opacity: var(--pintado); transition: background-color .6s; }
+.esq .luzlado { inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.4)); }
+.dir .luzlado { inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,.05)); }
+.esq .velha, .dir .velha { background: linear-gradient(#4E3A2D, #433226); }
+
+/* Rolo de tinta (só aparece enquanto pinta) */
+.rolo { left: 0; top: 0; width: calc(216 * var(--u)); height: calc(300 * var(--u)); opacity: 0; will-change: transform; }
+.rolo .cilindro { fill: var(--tinta); transition: fill .6s; }
+
+/* Gesso: placas do teto e a sanca */
+.teto { background: linear-gradient(#2E2620, #27201B); }
+.placas { inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); transform-style: preserve-3d; }
+.placas i { position: relative; background: #ECE3D6; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgba(80,60,40,.14); }
+.teto-luz { inset: 0; background: linear-gradient(0deg, rgba(255,194,122,.75), rgba(255,180,94,.15) 22%, rgba(255,180,94,0) 45%); opacity: var(--luz); }
+.spot { width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; background: #5a5048; transform: translate(-50%, -50%); }
+.spot::after { content: ""; position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(#FFF3DF 0 22%, rgba(255,194,122,.55) 35%, rgba(255,180,94,0) 70%); opacity: var(--luz); }
+.sanca { left: 0; top: 0; width: 100%; height: calc(58 * var(--u)); background: linear-gradient(#F1E8DC, #E2D6C6); box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.25); }
+.led { left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(58 * var(--u)); height: calc(4 * var(--u)); border-radius: 4px; background: #FFE7C2; opacity: var(--luz);
+  box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(255,180,94,.9), 0 0 calc(40 * var(--u)) calc(10 * var(--u)) rgba(255,180,94,.45); }
+.lavado { inset: calc(60 * var(--u)) 0 0; background: linear-gradient(rgba(255,194,122,.6), rgba(255,180,94,.2) 22%, rgba(255,180,94,.05) 55%, rgba(255,180,94,0) 75%); opacity: var(--luz); pointer-events: none; }
+.arandela-luz { left: calc(950 * var(--u)); top: calc(250 * var(--u)); width: calc(260 * var(--u)); height: calc(260 * var(--u)); transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(rgba(255,214,160,.7), rgba(255,180,94,.18) 40%, rgba(255,180,94,0) 70%); opacity: var(--luz); }
+.piso { background: repeating-linear-gradient(90deg, #3B2B1F 0 7.7%, #2C2017 7.7% 8.33%); }
+.piso-luz { inset: 0; background: linear-gradient(0deg, rgba(255,180,94,.16), rgba(255,180,94,0) 50%); opacity: var(--luz); }
+
+/* Elétrica: "raio-x" da parede, com os fios por dentro */
+.raiox { opacity: 0; }
+.tecla-on { opacity: var(--luz); }
+
+/* =====================================================================
+   SEM JS OU REDUZIR MOVIMENTO: sala pronta + textos em lista
+   ===================================================================== */
+.palco { display: flex; flex-direction: column; gap: 32px; padding: 96px 0 48px; }
+.textos { display: contents; }
+.bloco { width: min(640px, 100% - 48px); margin-inline: auto; }
+.bloco--hero { order: 0; width: min(1180px, 100% - 48px); }
+.vista { order: 1; height: 72svh; }
+.bloco:not(.bloco--hero) { order: 2; }
+.rolo, .raiox { display: none; }
+
+.depois { padding: 96px 0 120px; border-top: 1px solid var(--linha); }
+.depois p { max-width: 40em; }
+
+/* =====================================================================
+   COM JS E MOVIMENTO: o palco fica preso e a rolagem conduz a obra
+   ===================================================================== */
+html.cena-3d .obra { height: 820svh; }
+html.cena-3d .palco { position: sticky; top: 0; height: 100svh; display: block; padding: 0; overflow: clip; }
+html.cena-3d .vista { position: absolute; inset: 0; height: auto; will-change: transform; }
+html.cena-3d .camera { will-change: transform; }
+html.cena-3d .rolo, html.cena-3d .raiox { display: block; }
+html.cena-3d .textos { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+html.cena-3d .bloco { position: absolute; margin: 0; opacity: 0; visibility: hidden; pointer-events: auto;
+  transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
+html.cena-3d .bloco.ativo { opacity: 1; visibility: visible; transition: opacity .45s ease, transform .45s ease; }
+html.cena-3d .dica { display: block; position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: .82rem; color: var(--apoio); transition: opacity .3s; }
+
+/* Tela larga: texto à esquerda, sala à direita */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.cena-3d .bloco { left: max(24px, calc((100vw - 1180px) / 2)); top: 50%; width: min(400px, 34vw); transform: translateY(calc(-50% + 14px)); }
+  html.cena-3d .bloco--hero { width: min(520px, 42vw); }
+  html.cena-3d .bloco.ativo { transform: translateY(-50%); }
+}
+/* Celular: texto do início em cima; os cartões dos capítulos embaixo */
+@media not ((min-width: 900px) and (orientation: landscape)) {
+  html.cena-3d .bloco { left: 16px; right: 16px; width: auto; bottom: 16px; transform: translateY(14px); }
+  html.cena-3d .bloco--hero { top: 72px; bottom: auto; left: 24px; right: 24px; }
+  html.cena-3d .bloco.ativo { transform: none; }
+  html.cena-3d .cartao { padding: 18px 20px; }
+  html.cena-3d .cartao h2 { font-size: 1.45rem; }
+  html.cena-3d .cartao p { font-size: .95rem; }
+  html.cena-3d .cor { min-height: 36px; font-size: .8rem; }
+  html.cena-3d .cor i { width: 24px; height: 24px; }
+  html.cena-3d .dica { display: none; }
+}
+@media (max-height: 640px) {
+  html.cena-3d .selos { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#obra">Reforlar</a>
+  <small>Prévia da ideia: a parede da Reforlar</small>
+</header>
+
+<main>
+<section class="obra" id="obra">
+  <div class="palco">
+
+    <!-- ===== A SALA 3D (só desenho) ===== -->
+    <div class="vista" aria-hidden="true">
+      <div class="camera">
+
+        <div class="face teto">
+          <div class="placas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="teto-luz"></div>
+          <span class="spot" style="left:25%;top:45%"></span>
+          <span class="spot" style="left:50%;top:45%"></span>
+          <span class="spot" style="left:75%;top:45%"></span>
+          <div class="sombra"></div>
+        </div>
+
+        <div class="face esq"><div class="velha"></div><div class="lado-tinta"></div><div class="luzlado"></div><div class="sombra"></div></div>
+        <div class="face dir"><div class="velha"></div><div class="lado-tinta"></div><div class="luzlado"></div><div class="sombra"></div></div>
+
+        <div class="face fundo">
+          <div class="velha"></div>
+          <div class="faixas"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <!-- quadro e arandela -->
+          <svg viewBox="0 0 1200 700">
+            <rect x="600" y="170" width="300" height="200" rx="4" fill="#2C241D" stroke="#8A7560" stroke-width="6"/>
+            <circle cx="700" cy="268" r="52" fill="#C8643B" opacity=".75"/>
+            <rect x="740" y="232" width="110" height="90" fill="#F4EEE6" opacity=".16"/>
+            <path d="M930 236 h40 l-8 -30 h-24 z" fill="#3B3027"/>
+            <rect x="946" y="236" width="8" height="16" fill="#3B3027"/>
+          </svg>
+          <!-- raio-x: a parede por dentro, com os fios -->
+          <svg class="raiox" viewBox="0 0 1200 700">
+            <defs>
+              <pattern id="tijolo" width="80" height="40" patternUnits="userSpaceOnUse">
+                <rect width="80" height="40" fill="#2A1E17"/>
+                <path d="M0 .5 H80 M0 20.5 H80 M40 0 V20 M0 20 V40 M80 20 V40" stroke="#4A372B" stroke-width="2"/>
+              </pattern>
+            </defs>
+            <rect x="880" y="58" width="300" height="590" rx="10" fill="url(#tijolo)" stroke="#FFB45E" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 8"/>
+            <g fill="none" stroke="#FFB45E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path class="fio" pathLength="100" d="M1080 58 V286"/>
+              <path class="fio" pathLength="100" d="M1080 140 H950 V236"/>
+              <path class="fio" pathLength="100" d="M1080 374 V560"/>
+            </g>
+          </svg>
+          <!-- interruptor e tomada -->
+          <svg viewBox="0 0 1200 700">
+            <g class="peca">
+              <rect x="1052" y="286" width="56" height="88" rx="8" fill="#EDE3D6"/>
+              <rect class="tecla" x="1068" y="306" width="24" height="48" rx="4" fill="#D8CCBC"/>
+              <circle class="tecla-on" cx="1080" cy="314" r="3.5" fill="#FFB45E"/>
+            </g>
+            <g class="peca">
+              <rect x="1052" y="560" width="56" height="56" rx="8" fill="#EDE3D6"/>
+              <circle cx="1071" cy="588" r="5" fill="#6B5D50"/><circle cx="1089" cy="588" r="5" fill="#6B5D50"/>
+            </g>
+          </svg>
+          <div class="sanca"></div>
+          <div class="rolo">
+            <svg viewBox="0 0 216 300">
+              <path d="M200 26 H210 V96 H108 V150" fill="none" stroke="#A49A90" stroke-width="7" stroke-linejoin="round"/>
+              <rect x="94" y="146" width="28" height="150" rx="12" fill="#3B2C22"/>
+              <rect class="cilindro" x="8" y="0" width="192" height="52" rx="24"/>
+              <rect x="20" y="8" width="168" height="10" rx="5" fill="#fff" opacity=".22"/>
+            </svg>
+          </div>
+          <div class="sombra"></div>
+          <div class="lavado"></div>
+          <div class="arandela-luz"></div>
+          <div class="led"></div>
+        </div>
+
+        <!-- ordem fundo, piso, móveis: com o piso antes do fundo, o Chrome apagava parte da parede no celular -->
+        <div class="face piso"><div class="piso-luz"></div><div class="sombra"></div></div>
+
+        <div class="face moveis">
+          <svg viewBox="0 0 1200 700">
+            <ellipse cx="420" cy="694" rx="320" ry="14" fill="#000" opacity=".35"/>
+            <rect x="150" y="470" width="540" height="84" rx="18" fill="#2F2722"/>
+            <rect x="138" y="530" width="564" height="120" rx="20" fill="#251E1A"/>
+            <rect x="160" y="540" width="255" height="44" rx="12" fill="#2F2722"/>
+            <rect x="425" y="540" width="255" height="44" rx="12" fill="#2F2722"/>
+            <rect x="170" y="650" width="14" height="42" fill="#1A1411"/><rect x="656" y="650" width="14" height="42" fill="#1A1411"/>
+            <ellipse cx="815" cy="694" rx="60" ry="8" fill="#000" opacity=".35"/>
+            <path d="M815 600 C790 560 770 548 760 512 M815 600 C818 556 836 536 856 506 M815 600 C805 570 812 540 802 500 M815 600 C836 580 860 570 880 556" stroke="#5D7D63" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <rect x="782" y="596" width="66" height="96" rx="10" fill="#2A201A"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== OS TEXTOS (um por capítulo) ===== -->
+    <div class="textos">
+      <div class="bloco bloco--hero" data-bloco="0">
+        <p class="olho">Pintura · Elétrica · Gesso</p>
+        <h1>Casa nova, <em>sem mudar de casa.</em></h1>
+        <p class="sub">Role a página e veja a Reforlar reformar esta sala: tinta nova, teto de gesso e luz no lugar certo.</p>
+        <div class="acoes">
+          <a class="btn" data-wa href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+          <a class="btn-2" href="#pintura">Ver a obra</a>
+        </div>
+        <ul class="selos"><li>Visita para medir</li><li>Orçamento por escrito</li><li>Obra limpa</li></ul>
+      </div>
+
+      <article class="bloco cartao" data-bloco="1" id="pintura">
+        <p class="olho">1 · Pintura</p>
+        <h2>A parede pronta <em>para durar.</em></h2>
+        <p>A parede é limpa, corrigida e lixada antes da tinta. Teste uma cor aqui na sala:</p>
+        <ul class="cores" aria-label="Testar cor da parede">
+          <li><button class="cor" type="button" style="--c:#D2BC9F" data-cor="#D2BC9F" aria-pressed="true"><i></i>Areia</button></li>
+          <li><button class="cor" type="button" style="--c:#B4684B" data-cor="#B4684B" aria-pressed="false"><i></i>Terracota</button></li>
+          <li><button class="cor" type="button" style="--c:#93A58C" data-cor="#93A58C" aria-pressed="false"><i></i>Sálvia</button></li>
+          <li><button class="cor" type="button" style="--c:#3F6470" data-cor="#3F6470" aria-pressed="false"><i></i>Petróleo</button></li>
+          <li><button class="cor" type="button" style="--c:#ECE4D8" data-cor="#ECE4D8" aria-pressed="false"><i></i>Gelo</button></li>
+        </ul>
+        <p class="nota">As cores são só para testar. A cor certa é escolhida com você na visita.</p>
+      </article>
+
+      <article class="bloco cartao" data-bloco="2" id="gesso">
+        <p class="olho">2 · Gesso</p>
+        <h2>Teto novo e <em>sanca de luz.</em></h2>
+        <p>Forro e sanca de gesso, com acabamento liso. A obra é limpa no fim de cada dia.</p>
+      </article>
+
+      <article class="bloco cartao" data-bloco="3" id="eletrica">
+        <p class="olho">3 · Elétrica</p>
+        <h2>Luz no lugar <em>certo.</em></h2>
+        <p>Fiação nova por dentro da parede, tomadas, interruptores e luz embutida, tudo com segurança.</p>
+      </article>
+
+      <article class="bloco cartao" data-bloco="4" id="pronto">
+        <p class="olho">Pronto</p>
+        <h2>Essa pode ser <em>a sua sala.</em></h2>
+        <p>Conte o que precisa. A Reforlar marca a visita para medir e manda o orçamento por escrito.</p>
+        <div class="acoes"><a class="btn" data-wa href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a></div>
+      </article>
+    </div>
+
+    <p class="dica" aria-hidden="true">Role para ver a obra ↓</p>
+  </div>
+</section>
+
+<section class="depois">
+  <div class="c">
+    <p class="olho">Daqui para baixo</p>
+    <p>Aqui o site continua com as outras partes (obras, como funciona e contato). Esta página é só a prévia da ideia da sala 3D.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var raiz = document.documentElement;
+  raiz.classList.remove("sem-js");
+  raiz.classList.add("js");
+
+  /* ---------- Teste de cores (funciona sempre, até sem movimento) ---------- */
+  var nomeCor = "";
+  var waBase = "Olá! Vi o site da Reforlar e quero pedir um orçamento.";
+  var botoesWa = document.querySelectorAll("[data-wa]");
+  document.querySelectorAll(".cor").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".cor").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      raiz.style.setProperty("--tinta", b.dataset.cor);
+      nomeCor = b.textContent.trim();
+      var msg = waBase + " Gostei da cor " + nomeCor + " para a parede.";
+      botoesWa.forEach(function (a) { a.href = "https://wa.me/5561981964972?text=" + encodeURIComponent(msg); });
+    });
+  });
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  raiz.classList.add("cena-3d");
+
+  var obra = document.querySelector(".obra");
+  var vista = document.querySelector(".vista");
+  var camera = document.querySelector(".camera");
+  var fundo = document.querySelector(".fundo");
+  var faixas = fundo.querySelectorAll(".faixas i");
+  var rolo = fundo.querySelector(".rolo");
+  var raiox = fundo.querySelector(".raiox");
+  var fios = fundo.querySelectorAll(".fio");
+  var pecas = fundo.querySelectorAll(".peca");
+  var tecla = fundo.querySelector(".tecla");
+  var placas = document.querySelectorAll(".placas i");
+  var sanca = fundo.querySelector(".sanca");
+  var blocos = document.querySelectorAll(".bloco");
+  var dica = document.querySelector(".dica");
+  var largo = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+
+  function limita(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function trecho(p, a, b) { return limita((p - a) / (b - a), 0, 1); }
+  function suave(t) { return t * t * (3 - 2 * t); }
+  function mistura(a, b, t) { return a + (b - a) * t; }
+
+  /* As "tomadas" da câmera: para onde olha (t, em u), quanto da sala
+     precisa caber na tela (r, em u), giro (rx, ry) e qual texto aparece. */
+  var TOMADAS = {
+    inicio:   { t: [0, 20],    r: [1500, 950], rx: 4,   ry: -18, bloco: 0, cel: "cima" },
+    pintura:  { t: [-150, 60], r: [1150, 700], rx: 0,   ry: 7,   bloco: 1 },
+    gesso:    { t: [0, -200],  r: [1300, 640], rx: 18,  ry: 0,   bloco: 2 },
+    eletrica: { t: [260, 30],  r: [950, 780],  rx: -2,  ry: -6,  bloco: 3,
+                cel: { t: [200, 40], r: [1000, 800], ry: 0 } },
+    final:    { t: [0, 10],    r: [1450, 920], rx: 3,   ry: -7,  bloco: 4 }
+  };
+  var ROTEIRO = [[0, "inicio"], [.04, "inicio"], [.15, "pintura"], [.42, "pintura"], [.49, "gesso"], [.63, "gesso"],
+                 [.69, "eletrica"], [.86, "eletrica"], [.93, "final"], [1, "final"]];
+  var TEXTOS = [[0, .08], [.1, .445], [.455, .655], [.665, .885], [.895, 1.01]];
+
+  var u = 1, P = 1400, vw = 0, vh = 0, quadros = {}, pedido = false;
+
+  /* No celular, uma tomada pode trocar alguns valores (campo "cel" com objeto). */
+  function tomada(nome) {
+    var s = TOMADAS[nome];
+    if (largo.matches || typeof s.cel !== "object") return s;
+    var m = {};
+    Object.keys(s).forEach(function (c) { m[c] = c in s.cel ? s.cel[c] : s[c]; });
+    return m;
+  }
+
+  function medir() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    u = fundo.offsetWidth / 1200;
+    P = 1400 * u;
+    var ehLargo = largo.matches;
+    Object.keys(TOMADAS).forEach(function (nome) {
+      var s = tomada(nome), b = blocos[s.bloco];
+      var L = 0, R = vw, T = 64, B = vh - 12;
+      if (ehLargo) { L = b.offsetLeft + b.offsetWidth + 32; R = vw - 24; T = 72; B = vh - 24; }
+      else if (s.cel === "cima") { T = b.offsetTop + b.offsetHeight + 12; }
+      else { B = b.offsetTop - 12; }
+      var w = Math.max(80, R - L), h = Math.max(80, B - T);
+      var k = limita(Math.min(w / (s.r[0] * u), h / (s.r[1] * u)), .2, 1.7);
+      quadros[nome] = { vx: (L + R) / 2 - vw / 2, vy: (T + B) / 2 - vh / 2, k: k };
+    });
+  }
+
+  function tomadaEm(p) {
+    for (var i = 1; i < ROTEIRO.length; i++) {
+      if (p <= ROTEIRO[i][0]) {
+        var a = ROTEIRO[i - 1], b = ROTEIRO[i];
+        var t = a[1] === b[1] ? 0 : suave(trecho(p, a[0], b[0]));
+        return [a[1], b[1], t];
+      }
+    }
+    return ["final", "final", 0];
+  }
+
+  function desenhar() {
+    pedido = false;
+    var alto = obra.offsetHeight - vh;
+    var p = limita((window.scrollY - obra.offsetTop) / (alto || 1), 0, 1);
+
+    /* câmera */
+    var tm = tomadaEm(p), A = tomada(tm[0]), B = tomada(tm[1]), t = tm[2];
+    var qa = quadros[tm[0]], qb = quadros[tm[1]];
+    var k = mistura(qa.k, qb.k, t);
+    var Z = P * (1 - 1 / k);
+    vista.style.transform = "translate(" + mistura(qa.vx, qb.vx, t).toFixed(1) + "px," + mistura(qa.vy, qb.vy, t).toFixed(1) + "px)";
+    camera.style.transform = "translateZ(" + Z.toFixed(1) + "px) rotateX(" + mistura(A.rx, B.rx, t).toFixed(2) + "deg) rotateY(" +
+      mistura(A.ry, B.ry, t).toFixed(2) + "deg) translate3d(" + (-mistura(A.t[0], B.t[0], t) * u).toFixed(1) + "px," +
+      (-mistura(A.t[1], B.t[1], t) * u).toFixed(1) + "px," + (300 * u).toFixed(1) + "px)";
+
+    /* 1. pintura: o rolo passa 6 vezes, de cima para baixo */
+    var pint = trecho(p, .17, .40);
+    var atual = Math.min(5, Math.floor(pint * 6));
+    for (var i = 0; i < 6; i++) faixas[i].style.setProperty("--f", limita(pint * 6 - i, 0, 1).toFixed(3));
+    var f = limita(pint * 6 - atual, 0, 1);
+    rolo.style.opacity = pint > 0 && pint < 1 ? 1 : 0;
+    rolo.style.transform = "translate(" + ((atual * 200 - 8) * u).toFixed(1) + "px," + (limita(f * 700 - 40, -10, 640) * u).toFixed(1) + "px)";
+    raiz.style.setProperty("--pintado", pint.toFixed(3));
+
+    /* 2. gesso: as placas sobem para o teto, uma a uma, e a sanca desce */
+    var g = trecho(p, .47, .58);
+    for (var j = 0; j < placas.length; j++) {
+      var a = trecho(g, j / placas.length * .6, j / placas.length * .6 + .4);
+      placas[j].style.transform = "translateZ(" + ((1 - suave(a)) * 120 * u).toFixed(1) + "px)";
+      placas[j].style.opacity = a > 0 ? 1 : 0;
+    }
+    var s = suave(trecho(p, .55, .61));
+    sanca.style.transform = "translateY(" + ((s - 1) * 110).toFixed(1) + "%)";
+    sanca.style.opacity = s > 0 ? 1 : 0;
+
+    /* 3. elétrica: a parede "abre" (raio-x), os fios correm, as peças entram e a luz acende */
+    raiox.style.opacity = Math.min(trecho(p, .66, .69), 1 - trecho(p, .80, .83)).toFixed(3);
+    var fio = trecho(p, .68, .76);
+    fios.forEach(function (el, n) { el.style.strokeDasharray = "100"; el.style.strokeDashoffset = (100 * (1 - trecho(fio, n * .3, n * .3 + .4))).toFixed(1); });
+    var pc = suave(trecho(p, .76, .80));
+    pecas.forEach(function (el) { el.style.transformBox = "fill-box"; el.style.transformOrigin = "center"; el.style.transform = "scale(" + pc.toFixed(3) + ")"; });
+    var luz = trecho(p, .81, .85);
+    tecla.setAttribute("fill", luz > 0 ? "#F4EEE6" : "#D8CCBC");
+    raiz.style.setProperty("--luz", luz.toFixed(3));
+    raiz.style.setProperty("--apagado", (.32 * (1 - luz)).toFixed(3));
+
+    /* textos */
+    for (var b = 0; b < blocos.length; b++) blocos[b].classList.toggle("ativo", p >= TEXTOS[b][0] && p < TEXTOS[b][1]);
+    dica.style.opacity = p < .03 ? 1 : 0;
+  }
+
+  function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(desenhar); } }
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", function () { medir(); pedir(); });
+  medir(); desenhar();
+  /* as letras carregam depois e mudam a altura dos textos */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { medir(); desenhar(); });
+
+  /* "Ver a obra" leva ao começo da pintura */
+  document.querySelector('a[href="#pintura"]').addEventListener("click", function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: obra.offsetTop + (obra.offsetHeight - vh) * .2, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>

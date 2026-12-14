@@ -229,6 +229,27 @@ Cada serviço tem uma demonstração que o visitante usa, na seção SERVICOS. A
 
 **Como funciona** (seção COMO_FUNCIONA): cada passo é um `<li>`, com o título no `<h3>` e o texto no `<p>`. O `--i` (de 0 a 4) é a ordem em que as lâmpadas acendem. Se tirar ou pôr um passo, renumere o `--i` e troque o `5` de `repeat(5,` na regra `.lampadas` do `estilo.css`.
 
+## O rolo de tinta (3D)
+
+Quando o site abre, um rolo de tinta em 3D pinta a tela, e o início aparece dentro da tinta. Isso acontece só na entrada, e só se a página abrir no topo. O resto do site rola normal, sem tinta.
+
+- O 3D usa a biblioteca Three.js (licença MIT), guardada no próprio site em `site/js/three/`. Não chama nenhum site de fora.
+- O código fica em `site/js/main.js` (a parte `iniciarRolo`), e o visual do reboco fica em `site/css/estilo.css` (o bloco "Rolo de tinta (3D)").
+- A abertura dura uns 2 segundos. Se a pessoa rolar, tocar ou apertar uma tecla, ela termina na hora.
+- Não aparece para quem pediu "reduzir movimento", nem sem JavaScript, nem na impressão. No celular com "economia de dados", a tinta passa sem o rolo 3D. Se o 3D falhar, a tinta passa do mesmo jeito.
+- **Para desligar:** em `main.js`, tire `iniciarRolo` da lista de partes (perto do começo do arquivo). O site volta a abrir sem tinta.
+
+## A cena que cresce (os 3 serviços)
+
+O início abre normal: texto à esquerda, quadro da sala à direita. Ao rolar, o quadro cresce até cobrir a tela inteira. Aí a sala fica parada no fundo, um pouco escurecida, e as próximas seções (serviços, obras, contato...) passam por cima dela.
+
+- **Etiquetas do quadro** ("Gesso · sanca no teto" etc.): ficam no `index.html`, dentro de `<g class="h-rotulos">`. Troque só o texto. Elas somem logo que o zoom começa.
+- **Código:** em `site/js/main.js`, a parte `iniciarCenaViva`.
+- **Quanto escurece:** o número `.72` na linha do `--escuro` em `main.js`. Mais perto de 0 deixa a sala mais clara atrás do texto; mais perto de 1, mais escura.
+- **Duração do zoom:** a altura do início (`200vh` na regra `html.cena-viva .hero` do `estilo.css`). Número maior faz o zoom andar mais devagar.
+- Não aparece com "reduzir movimento" nem sem JavaScript. Aí o início fica parado, como antes.
+- **Para desligar:** em `main.js`, tire `iniciarCenaViva` da lista de partes.
+
 ## Como publicar e como lançar
 
 **Como publicar.** O site fica no GitHub Pages, de graça. O repositório é público: qualquer pessoa vê os arquivos do projeto, mas só a pasta `site` vira o site.

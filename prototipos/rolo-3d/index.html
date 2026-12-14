@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reforlar · prévia do rolo de tinta</title>
+<style>
+/* =====================================================================
+   PRÉVIA DO EFEITO "ROLO DE TINTA" (só a home, para aprovar a ideia)
+   Sem JavaScript ou com "reduzir movimento": as paredes aparecem
+   pintadas, uma embaixo da outra, como um site normal.
+   ===================================================================== */
+@font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../../site/fonts/fraunces-600.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 500; font-style: italic; font-display: swap; src: url("../../site/fonts/fraunces-500-italico.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400 700; font-display: swap; src: url("../../site/fonts/manrope.woff2") format("woff2"); }
+
+:root {
+  --fonte-titulo: "Fraunces", Georgia, serif;
+  --fonte-texto: "Manrope", system-ui, sans-serif;
+  --ambar: #FFB45E;
+  --tinta-botao: #1A120B;
+  /* grão da tinta: pontinhos escuros (tinta clara) e claros (tinta escura) */
+  --grao-escuro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grao-claro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --col: 25vw; /* largura de uma passada do rolo (o JS ajusta) */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #B9B1A5; font: 400 17px/1.6 var(--fonte-texto); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--fonte-titulo); font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+h1 em, h2 em { font-style: italic; font-weight: 500; }
+p { margin: 0; }
+
+/* ---------- Parede crua (reboco, antes da tinta) ---------- */
+.parede--crua { display: none; }
+
+/* ---------- Cada parede pintada ---------- */
+.parede {
+  position: relative; min-height: 100svh; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: clamp(18px, 3.2vh, 34px) clamp(20px, 5vw, 64px);
+  background-color: var(--tinta);
+  background-image:
+    var(--grao),
+    /* marca leve onde uma passada do rolo encontra a outra */
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--col) - 16px), rgba(0,0,0,.045) calc(var(--col) - 5px), transparent var(--col));
+  color: var(--texto);
+}
+.parede h1, .parede h2, .parede h3 { color: var(--forte); }
+.parede em { color: var(--destaque); }
+.miolo { width: min(1120px, 100%); margin: auto; display: grid; gap: clamp(14px, 2.6vh, 26px); }
+
+.tinta-noite { --tinta: #1F1914; --texto: #CBBFB2; --forte: #F4EEE6; --destaque: #FFC27A; --apoio: #9C8F82; --grao: var(--grao-claro); }
+.tinta-ambar { --tinta: #F5A54A; --texto: #3A2614; --forte: #1A120B; --destaque: #5A2E0C; --apoio: #6A4522; --grao: var(--grao-escuro); }
+.tinta-gesso { --tinta: #F1EAE0; --texto: #4A3F35; --forte: #1A120B; --destaque: #A0561E; --apoio: #7A6D60; --grao: var(--grao-escuro); }
+
+/* ---------- Topo (só na primeira parede) ---------- */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(1120px, 100%); margin-inline: auto; }
+.logo { display: inline-flex; flex-direction: column; gap: 5px; font: 600 24px/1 var(--fonte-titulo); color: var(--forte); text-decoration: none; }
+.logo::before { content: ""; width: 32px; height: 3px; border-radius: 2px; background: var(--ambar); box-shadow: 0 0 10px 2px rgba(255,180,94,.7); }
+
+/* ---------- Textos ---------- */
+.sobre { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--apoio); }
+h1 { font-size: clamp(40px, 7.4vw, 92px); max-width: 13ch; }
+h2 { font-size: clamp(32px, 4.8vw, 58px); max-width: 18ch; }
+.sub { font-size: clamp(16px, 1.5vw, 19px); max-width: 52ch; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
+
+/* ---------- Botões ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 14px 22px; border-radius: 999px; background: var(--ambar); color: var(--tinta-botao); font-weight: 700; font-size: 15.5px; line-height: 1.3; text-decoration: none; box-shadow: 0 12px 30px -12px rgba(255,180,94,.75); transition: transform .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn--pequeno { padding: 10px 16px; font-size: 14px; }
+.tinta-ambar .btn { background: var(--tinta-botao); color: #FFC27A; box-shadow: 0 12px 30px -14px rgba(26,18,11,.8); }
+.link { color: var(--forte); font-weight: 600; text-underline-offset: 5px; }
+
+/* ---------- Serviços ---------- */
+.servicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.servico { padding: clamp(16px, 2.4vh, 24px); border-radius: 18px; background: rgba(255,248,238,.28); border: 1px solid rgba(26,18,11,.12); }
+.servico h3 { font-size: clamp(22px, 2.2vw, 28px); margin-bottom: 6px; }
+.servico p { font-size: 15.5px; }
+
+/* ---------- Passos ---------- */
+.passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: p; }
+.passos li { counter-increment: p; padding-top: 14px; border-top: 2px solid rgba(26,18,11,.16); font-size: 15.5px; }
+.passos li::before { content: "0" counter(p); display: block; font: 600 15px/1 var(--fonte-titulo); color: var(--destaque); margin-bottom: 10px; }
+.passos strong { display: block; color: var(--forte); font-size: 17px; margin-bottom: 4px; }
+
+.dica { margin-top: auto; padding-top: 18px; text-align: center; font-size: 13.5px; color: var(--apoio); }
+.dica::after { content: " ↓"; }
+.rodape { margin-top: auto; padding-top: 18px; text-align: center; font-size: 13.5px; color: var(--apoio); }
+
+.previa { position: fixed; left: 12px; bottom: 12px; z-index: 30; padding: 7px 12px; border-radius: 999px; background: rgba(15,12,10,.82); color: #CBBFB2; font-size: 12.5px; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .servicos { grid-template-columns: 1fr; gap: 10px; }
+  .servico { padding: 14px 16px; }
+  .servico p { font-size: 14.5px; }
+  .passos { grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .passos li { font-size: 14px; }
+  .topo .btn { display: none; }
+}
+
+/* =====================================================================
+   MODO "PINTANDO" (o JS liga): as paredes ficam paradas na tela,
+   uma em cima da outra, e o rolo revela cada uma ao rolar a página.
+   ===================================================================== */
+.pintando .palco { position: fixed; inset: 0; z-index: 1; }
+.pintando .parede { position: absolute; inset: 0; min-height: 0; clip-path: polygon(0 0, 0 0, 0 0); }
+.pintando .parede--crua {
+  display: block; clip-path: none;
+  background-color: #B9B1A5;
+  background-image:
+    radial-gradient(ellipse 40% 30% at 20% 30%, rgba(255,255,255,.18), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 75% 70%, rgba(80,70,60,.14), transparent 70%),
+    var(--grao-escuro), var(--grao-escuro);
+  background-size: auto, auto, 240px, 170px;
+}
+.pintando .rolo { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="palco">
+  <div class="parede parede--crua" aria-hidden="true"></div>
+
+  <!-- Parede 1: a home -->
+  <section class="parede tinta-noite" id="inicio" data-parede>
+    <header class="topo">
+      <a class="logo" href="#inicio">Reforlar</a>
+      <a class="btn btn--pequeno" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento no WhatsApp</a>
+    </header>
+    <div class="miolo">
+      <p class="sobre">Pintura · Elétrica · Gesso</p>
+      <h1>Casa nova, <em>sem mudar de casa.</em></h1>
+      <p class="sub">Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa.</p>
+      <div class="acoes">
+        <a class="btn" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+        <a class="link" href="#servicos">Ver o que a gente faz</a>
+      </div>
+    </div>
+    <p class="dica">Role a página: o rolo pinta a próxima parede</p>
+  </section>
+
+  <!-- Parede 2: serviços -->
+  <section class="parede tinta-ambar" id="servicos" data-parede>
+    <div class="miolo">
+      <p class="sobre">O que a gente faz</p>
+      <h2>Três serviços, <em>uma equipe só.</em></h2>
+      <div class="servicos">
+        <article class="servico"><h3>Pintura</h3><p>Parede, teto e fachada, com a massa e o acabamento que a sua casa pede.</p></article>
+        <article class="servico"><h3>Elétrica</h3><p>Tomada, chuveiro, quadro de luz e iluminação nova, com segurança.</p></article>
+        <article class="servico"><h3>Gesso</h3><p>Sanca, forro e moldura para a luz da sala ficar do jeito que você imagina.</p></article>
+      </div>
+    </div>
+    <p class="dica">Continue rolando</p>
+  </section>
+
+  <!-- Parede 3: como funciona -->
+  <section class="parede tinta-gesso" id="como-funciona" data-parede>
+    <div class="miolo">
+      <p class="sobre">Como funciona</p>
+      <h2>Do primeiro oi <em>à casa limpa.</em></h2>
+      <ol class="passos">
+        <li><strong>Visita para medir</strong>A gente vai até você e vê o ambiente de perto.</li>
+        <li><strong>Orçamento por escrito</strong>Tudo o que vai ser feito, com o preço fechado.</li>
+        <li><strong>Data combinada</strong>Começo e fim marcados antes da primeira lata abrir.</li>
+        <li><strong>Casa entregue limpa</strong>Obra pronta, sujeira recolhida, móveis no lugar.</li>
+      </ol>
+    </div>
+    <p class="dica">Falta uma parede</p>
+  </section>
+
+  <!-- Parede 4: chamada final -->
+  <section class="parede tinta-noite" id="contato" data-parede>
+    <div class="miolo">
+      <p class="sobre">Orçamento sem compromisso</p>
+      <h2>Qual parede <em>a gente pinta primeiro?</em></h2>
+      <p class="sub">Mande uma foto do ambiente no WhatsApp. A resposta já vem com o próximo passo.</p>
+      <div class="acoes">
+        <a class="btn" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+      </div>
+    </div>
+    <p class="rodape">Reforlar · reformas de casa</p>
+  </section>
+</div>
+
+<div class="trilho" aria-hidden="true"></div>
+<p class="previa">Prévia do efeito: textos de exemplo</p>
+
+<script type="module">
+/* =====================================================================
+   O ROLO DE TINTA
+   - Parte 1 (sempre): a tinta. Cada parede é revelada por um recorte
+     (clip-path) no formato das passadas do rolo, em colunas, descendo
+     e subindo como um pintor faz.
+   - Parte 2 (se o Three.js carregar): o rolo 3D que anda na frente da
+     tinta. Se a internet falhar, a tinta funciona sozinha.
+   ===================================================================== */
+const raiz = document.documentElement;
+const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!reduzMovimento) iniciar();
+
+function iniciar() {
+  raiz.classList.add('pintando');
+  const paredes = [...document.querySelectorAll('[data-parede]')];
+  const trilho = document.querySelector('.trilho');
+
+  // Ritmo de cada trecho da rolagem (de 0 a 1):
+  // parado → o rolo entra → pinta → o rolo sai → parado (dá tempo de ler)
+  const F = { espera: .12, entra: .2, pinta: .78, sai: .88 };
+  const DURACAO_ABERTURA = 2400; // ms da primeira pintura, ao abrir o site
+
+  let W, H, cols, colW, trecho;
+  let alvo = 0, atual = 0;            // rolagem, medida em "paredes"
+  let abertura = { rodando: false, u: 0, inicio: 0 };
+  let rolo = null;                     // o rolo 3D (quando carregar)
+  let angulo = 0, ultimoRolo = null;
+  const cacheRecorte = [];
+
+  const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const mistura = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const limita = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function medir() {
+    W = innerWidth; H = innerHeight;
+    cols = W < 700 ? 2 : W < 1100 ? 3 : 4;
+    colW = W / cols;
+    trecho = H * 1.5;
+    trilho.style.height = (H + trecho * (paredes.length - 1)) + 'px';
+    raiz.style.setProperty('--col', colW + 'px');
+    cacheRecorte.length = 0;
+    if (rolo) rolo.tamanho(W, H, colW);
+  }
+
+  // Onde está a pintura: coluna k, altura h já pintada, descendo ou subindo
+  function geo(p) {
+    const total = p * cols;
+    const k = Math.min(Math.floor(total), cols - 1);
+    const h = (total - k) * H;
+    return { k, h, desce: k % 2 === 0 };
+  }
+
+  // Bordas tortinhas, como tinta de verdade (sempre iguais no mesmo lugar)
+  const torto = (s, t, amp) => amp * (Math.sin(t * .031 + s * 12.9) * .5 + Math.sin(t * .087 + s * 4.1) * .3 + Math.sin(t * .19 + s * 7.7) * .2);
+  const borda = (j, y, i) => j <= 0 ? -10 : j >= cols ? W + 30 : j * colW + torto(j + i * 10, y, 5);
+  const frente = (x, y, i) => y + torto(99 + i, x, 3.5);
+
+  function recorte(p, i) {
+    if (p <= 0) return 'polygon(0 0, 0 0, 0 0)';
+    if (p >= 1) return 'none';
+    const { k, h, desce } = geo(p);
+    const xk = k * colW, xr = k + 1 >= cols ? W + 30 : (k + 1) * colW;
+    const passo = 28, pts = [[-10, -10]];
+    if (desce) {
+      for (let y = -10; y < h; y += passo) pts.push([borda(k + 1, y, i), y]);
+      for (let x = xr; x > xk; x -= passo) pts.push([x, frente(x, h, i)]);
+      for (let y = h; y < H + 10; y += passo) pts.push([borda(k, y, i), y]);
+      pts.push([borda(k, H + 10, i), H + 10]);
+    } else {
+      const topo = H - h;
+      for (let y = -10; y < topo; y += passo) pts.push([borda(k, y, i), y]);
+      for (let x = xk; x < xr; x += passo) pts.push([x, frente(x, topo, i)]);
+      for (let y = topo; y < H + 10; y += passo) pts.push([borda(k + 1, y, i), y]);
+      pts.push([borda(k + 1, H + 10, i), H + 10]);
+    }
+    pts.push([-10, H + 10]);
+    return 'polygon(' + pts.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
+  }
+
+  // O rolo fica na frente da tinta; no fim de cada coluna ele desliza de lado para a próxima
+  const roloNaTinta = p => {
+    const { k, h, desce } = geo(p);
+    const f = p * cols - k, faixa = .06;
+    let x = (k + .5) * colW;
+    if (f > 1 - faixa && k < cols - 1) x += suave((f - 1 + faixa) / faixa) * .5 * colW;
+    if (f < faixa && k > 0) x -= suave(1 - f / faixa) * .5 * colW;
+    return { x, y: desce ? h : H - h };
+  };
+
+  // Um trecho da rolagem (u de 0 a 1) vira: quanto está pintado e onde está o rolo
+  function quadro(u) {
+    if (u < F.espera) return { p: 0, rolo: null };
+    if (u < F.entra) {
+      const t = suave((u - F.espera) / (F.entra - F.espera));
+      return { p: 0, rolo: mistura({ x: -colW * .6, y: -H * .25 }, roloNaTinta(0), t) };
+    }
+    if (u < F.pinta) { const p = (u - F.entra) / (F.pinta - F.entra); return { p, rolo: roloNaTinta(p) }; }
+    if (u < F.sai) {
+      const t = suave((u - F.pinta) / (F.sai - F.pinta));
+      const a = roloNaTinta(1);
+      return { p: 1, rolo: mistura(a, { x: W + colW * .8, y: a.y - H * .15 }, t) };
+    }
+    return { p: 1, rolo: null };
+  }
+
+  function desenhar() {
+    let roloAgora = null, corAgora = null, ativa = 0;
+    paredes.forEach((el, i) => {
+      const u = i === 0 ? abertura.u : limita(atual - (i - 1), 0, 1);
+      const q = quadro(u);
+      const r = recorte(q.p, i);
+      if (cacheRecorte[i] !== r) { el.style.clipPath = r; cacheRecorte[i] = r; }
+      if (q.p >= .5) ativa = i;
+      if (q.rolo) { roloAgora = q.rolo; corAgora = el; }
+    });
+    // Só a parede que está na frente pode receber clique e Tab
+    paredes.forEach((el, i) => { el.inert = i !== ativa; });
+
+    if (!rolo) return;
+    if (roloAgora) {
+      if (ultimoRolo) angulo += (roloAgora.y - ultimoRolo.y) / 30 + (roloAgora.x - ultimoRolo.x) / 90;
+      ultimoRolo = roloAgora;
+      rolo.mostrar(roloAgora.x, roloAgora.y, angulo, getComputedStyle(corAgora).getPropertyValue('--tinta').trim());
+    } else { ultimoRolo = null; rolo.esconder(); }
+  }
+
+  let rodando = false;
+  function quadroAQuadro(agora) {
+    if (abertura.rodando) {
+      const t = limita((agora - abertura.inicio) / DURACAO_ABERTURA, 0, 1);
+      abertura.u = F.espera + (1 - F.espera) * t;
+      if (t >= 1) abertura.rodando = false;
+    }
+    atual += (alvo - atual) * .16;                 // a tinta segue a rolagem com suavidade
+    if (Math.abs(alvo - atual) < .0004) atual = alvo;
+    desenhar();
+    if (abertura.rodando || atual !== alvo) requestAnimationFrame(quadroAQuadro);
+    else rodando = false;
+  }
+  const acordar = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadroAQuadro); } };
+
+  function pularAbertura() {
+    if (!abertura.rodando && abertura.u >= 1) return;
+    abertura.rodando = false; abertura.u = 1; acordar();
+  }
+  function comecarAbertura() {
+    if (abertura.rodando || abertura.u > 0) return;
+    if (scrollY > 10) return pularAbertura();     // voltou para a página já rolada
+    abertura = { rodando: true, u: F.espera, inicio: performance.now() };
+    acordar();
+  }
+
+  medir();
+  alvo = atual = scrollY / trecho;
+  desenhar();
+
+  addEventListener('resize', () => { medir(); alvo = scrollY / trecho; acordar(); });
+  addEventListener('scroll', () => { alvo = scrollY / trecho; pularAbertura(); acordar(); }, { passive: true });
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, pularAbertura, { once: true }));
+
+  // Links internos levam até a parede já pintada
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const i = paredes.findIndex(p => '#' + p.id === a.getAttribute('href'));
+    if (i < 0) return;
+    e.preventDefault();
+    scrollTo({ top: i === 0 ? 0 : ((i - 1) + .94) * trecho, behavior: 'smooth' });
+  }));
+
+  // A abertura espera o rolo 3D por no máximo 0,8 s
+  setTimeout(comecarAbertura, 800);
+  import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js')
+    .then(THREE => { rolo = criarRolo(THREE); rolo.tamanho(W, H, colW); comecarAbertura(); acordar(); })
+    .catch(() => comecarAbertura());
+}
+
+/* ---------------------------------------------------------------------
+   O rolo 3D (Three.js). A câmera é montada para que 1 unidade = 1 pixel
+   na parede, então o rolo vai exatamente onde a tinta está chegando.
+   --------------------------------------------------------------------- */
+function criarRolo(THREE) {
+  const L = 300, R = 30;                       // tamanho de referência (depois escala)
+  const celular = innerWidth < 700;
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !celular });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.5 : 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.className = 'rolo';
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  renderer.domElement.style.visibility = 'hidden';
+  document.body.appendChild(renderer.domElement);
+
+  const cena = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 20000);
+  cena.add(new THREE.HemisphereLight(0xfff3e4, 0x3a2a20, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.4);
+  sol.position.set(-.6, .9, 1.2);
+  cena.add(sol);
+
+  // Textura da lã: fiapos claros e escuros (a cor vem da tinta)
+  const tela = document.createElement('canvas'); tela.width = 256; tela.height = 128;
+  const c = tela.getContext('2d');
+  c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, 256, 128);
+  for (let n = 0; n < 2600; n++) {
+    const v = 150 + Math.random() * 105 | 0;
+    c.fillStyle = `rgb(${v},${v},${v})`;
+    c.fillRect(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 3);
+  }
+  const la = new THREE.CanvasTexture(tela);
+  la.colorSpace = THREE.SRGBColorSpace; la.wrapS = la.wrapT = THREE.RepeatWrapping; la.repeat.set(3, 2);
+
+  const grupo = new THREE.Group();
+  const eixo = new THREE.Group();             // a parte que gira
+  grupo.add(eixo);
+
+  const matLa = new THREE.MeshStandardMaterial({ map: la, bumpMap: la, bumpScale: 2.5, roughness: .75, color: 0xffffff });
+  const capa = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, celular ? 28 : 48, 1, true), matLa);
+  capa.rotation.z = Math.PI / 2; eixo.add(capa);
+  const matPonta = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: .5 });
+  [-1, 1].forEach(s => {
+    const ponta = new THREE.Mesh(new THREE.CylinderGeometry(R * .9, R * .9, 4, 32), matPonta);
+    ponta.rotation.z = Math.PI / 2; ponta.position.x = s * (L / 2 + 1); eixo.add(ponta);
+  });
+
+  // Armação de metal e cabo âmbar (a cor da Reforlar)
+  const metal = new THREE.MeshStandardMaterial({ color: 0xb8b2aa, metalness: .85, roughness: .3 });
+  const caminho = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(L / 2 - 4, 0, 0), new THREE.Vector3(L / 2 + 16, 0, 0),
+    new THREE.Vector3(L / 2 + 20, -R * 1.3, R * .9), new THREE.Vector3(L / 2 + 6, -R * 2.2, R * 1.7),
+    new THREE.Vector3(L * .14, -R * 3, R * 2.4), new THREE.Vector3(0, -R * 3.3, R * 2.7),
+  ]);
+  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(caminho, 64, 2.6, 10), metal));
+  const dir = new THREE.Vector3(0, -1, .75).normalize();
+  const inicioCabo = new THREE.Vector3(0, -R * 3.3, R * 2.7);
+  const virar = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const anel = new THREE.Mesh(new THREE.CylinderGeometry(R * .26, R * .3, R * .8, 20), metal);
+  anel.quaternion.copy(virar); anel.position.copy(inicioCabo).addScaledVector(dir, R * .4); grupo.add(anel);
+  const cabo = new THREE.Mesh(new THREE.CapsuleGeometry(R * .34, R * 4.2, 6, 18),
+    new THREE.MeshStandardMaterial({ color: 0xffb45e, roughness: .45 }));
+  cabo.quaternion.copy(virar); cabo.position.copy(inicioCabo).addScaledVector(dir, R * 3.2); grupo.add(cabo);
+
+  // Sombra macia do rolo na parede
+  const ts = document.createElement('canvas'); ts.width = ts.height = 128;
+  const cs = ts.getContext('2d');
+  const g = cs.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cs.fillStyle = g; cs.fillRect(0, 0, 128, 128);
+  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.25, R * 3.4),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ts), transparent: true, depthWrite: false }));
+  sombra.position.set(10, -R * .9, -R + .5); grupo.add(sombra);
+
+  grupo.rotation.y = -.12;                     // de leve na diagonal, para mostrar o volume
+  cena.add(grupo);
+
+  const cor = new THREE.Color();
+  let escala = 1;
+  return {
+    tamanho(W, H, colW) {
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      const dist = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15));
+      camera.position.set(W / 2, -H / 2, dist);
+      camera.lookAt(W / 2, -H / 2, 0);
+      camera.updateProjectionMatrix();
+      escala = (colW * .98) / L;
+      grupo.scale.setScalar(escala);
+    },
+    mostrar(x, y, ang, tinta) {
+      grupo.position.set(x, -y, R * escala);
+      eixo.rotation.x = ang;
+      cor.set(tinta); matLa.color.copy(cor).lerp(new THREE.Color(0xffffff), .08);
+      renderer.domElement.style.visibility = 'visible';
+      renderer.render(cena, camera);
+    },
+    esconder() { renderer.domElement.style.visibility = 'hidden'; },
+  };
+}
+</script>
+</body>
+</html>
