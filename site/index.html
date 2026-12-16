@@ -25,231 +25,13 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
-  <link rel="preload" href="fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Fraunces:opsz,wght@9..144,300&display=swap">
+  <link rel="preload" href="fonts/fraunces-light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/sala/luxo.jpg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="css/cores-e-fontes.css">
   <link rel="stylesheet" href="css/estilo.css">
-  <style id="home-estilos">
-/* =====================================================================
-   HOME NO ESTILO "FOTO CHEIA" (aprovada em 2026-12-15)
-   Só o topo e a primeira tela. O resto do site segue o estilo.css.
-   ===================================================================== */
-@font-face { font-family: "Fraunces local"; src: url("fonts/fraunces-600.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Manrope local"; src: url("fonts/manrope.woff2") format("woff2"); font-display: swap; }
-:root {
-  --lv-serifa: "Fraunces", "Fraunces local", Georgia, serif;
-  --lv-texto: "DM Sans", "Manrope local", system-ui, sans-serif;
-  --lv-margem: clamp(1.25rem, 4vw, 3rem);
-}
-.lv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  <link rel="stylesheet" href="css/home.css">
 
-/* Topo: fica por cima da foto, em branco */
-.lv-topo {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 30;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  padding: 1.25rem var(--lv-margem);
-  color: #fff; font-family: var(--lv-texto);
-}
-.lv-topo nav { display: flex; gap: 1.75rem; }
-.lv-topo a { color: #fff; text-decoration: none; font-size: .95rem; }
-.lv-topo a:hover, .lv-topo a:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
-.lv-topo .lv-marca { font-family: var(--lv-serifa); font-weight: 300; font-size: 1.15rem; letter-spacing: .18em; text-transform: uppercase; }
-.lv-topo .lv-dir { justify-self: end; }
-
-/* Primeira tela: foto cheia com o nome grande */
-.hero.lv-hero {
-  position: relative; padding: 0; height: 100svh; min-height: 30rem; max-height: 62rem;
-  background: #000; color: #fff; overflow: hidden; font-family: var(--lv-texto);
-}
-.lv-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lv-hero::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .28); }
-.lv-hero .lv-palavra { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; text-align: center; padding: 0 var(--lv-margem); }
-.lv-hero .lv-nome { font-family: var(--lv-serifa); font-weight: 300; text-transform: uppercase; letter-spacing: .06em; line-height: 1; font-size: clamp(3rem, 11vw, 9.5rem); }
-.lv-meta { font: 500 .8rem/1.2 var(--lv-texto); text-transform: uppercase; letter-spacing: .12em; }
-.lv-hero .lv-palavra .lv-meta { margin-top: 1.1rem; }
-.lv-hero .lv-legenda { position: absolute; z-index: 2; left: 0; bottom: 0; padding: 0 var(--lv-margem) 1.4rem; }
-.lv-acao {
-  display: inline-flex; gap: .5em; align-items: center; color: #fff;
-  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-  text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px;
-}
-.lv-acao:hover { text-decoration-thickness: 2px; }
-
-@media (max-width: 640px) {
-  .lv-topo { grid-template-columns: 1fr auto; }
-  .lv-topo nav { display: none; }
-  .lv-topo .lv-marca { justify-self: start; }
-  .hero.lv-hero { padding: 0; }
-}
-@media (max-height: 640px) and (min-width: 641px) {
-  .lv-hero .lv-nome { font-size: clamp(3rem, 8vw, 6.5rem); }
-}
-  </style>
-
-  <!-- Estilo da seção "A obra, parede por parede": ao rolar, a câmera anda
-       pela parede e mostra a pintura, depois o gesso, depois a elétrica.
-       Sem JS ou com "reduzir movimento", as 3 paredes aparecem prontas, uma embaixo da outra. -->
-  <style id="parede-estilos">
-.pw {
-  --p1: 1; --f: 1; --ri: 0; --rf: 0; --rolo: 0; --pd: 1; --gd: 1;
-  --fr: 1; --luz: 1; --fio: 1; --rx: 0; --peca: 1; --acesa: 1;
-  --tinta: #D2BC9F;
-  position: relative; background: #15110E;
-}
-.pw-palco { position: relative; }
-.pw-painel { position: relative; min-height: max(34rem, 80svh); overflow: hidden; isolation: isolate; }
-
-/* teto cru, parede, piso */
-.pw-teto { position: absolute; inset: 0 0 auto; height: 13%; background: #6F685F; }
-.pw-parede {
-  position: absolute; left: 0; right: 0; top: 13%; bottom: 12%; z-index: 0; overflow: hidden;
-  background:
-    radial-gradient(38% 30% at 18% 42%, rgba(58,48,38,.28), transparent 70%),
-    radial-gradient(30% 26% at 72% 66%, rgba(58,48,38,.22), transparent 70%),
-    radial-gradient(24% 20% at 86% 22%, rgba(255,255,255,.07), transparent 70%),
-    #8F877B;
-}
-.pw-parede::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0,0,0,.30), transparent 20%, transparent 78%, rgba(0,0,0,.32));
-}
-.pw-trinca { position: absolute; left: 30%; top: 8%; width: 22%; height: 60%; opacity: .55; }
-.pw-piso {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 12%; z-index: 2;
-  border-top: 6px solid #E9E1D5;
-  background:
-    linear-gradient(to bottom, rgba(0,0,0,.35), transparent 40%),
-    repeating-linear-gradient(90deg, #5B402B 0 118px, #3E2A1C 118px 120px, #684A33 120px 236px, #3E2A1C 236px 238px);
-}
-
-/* 1 · pintura: a tinta desce em 6 faixas retas, com o rolo na frente */
-.pw-faixas i {
-  position: absolute; top: 0; bottom: 0; width: 16.6667%; left: calc(var(--i) * 16.6667%);
-  background: var(--tinta); transform: scaleY(var(--f)); transform-origin: top; z-index: 1;
-  transition: background-color .4s ease;
-}
-.pw-rolo {
-  position: absolute; z-index: 3; width: 16.6667%; max-width: 11rem; height: auto;
-  left: calc((var(--ri) + .5) * 16.6667%); top: calc(var(--rf) * 100%);
-  transform: translate(-50%, -8%); opacity: var(--rolo); transition: opacity .25s ease;
-  pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
-}
-.pw-rolo .pw-cilindro { fill: var(--tinta); transition: fill .4s ease; }
-.pw-pintada { position: absolute; inset: 0; z-index: 1; background: var(--tinta); opacity: var(--pd); transition: background-color .4s ease; }
-
-/* 2 · gesso: forro liso com sanca e spots de luz */
-.pw-forro {
-  position: absolute; left: 0; right: 0; top: 0; height: 15%; z-index: 3;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 239px, rgba(0,0,0,.05) 239px 240px),
-    linear-gradient(to bottom, #FBF7F1, #ECE4D8);
-  box-shadow: 0 2px 0 #D9CFC1;
-}
-.pw-forro::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 160%;
-  background: linear-gradient(to bottom, rgba(255,190,110,.55), rgba(255,180,94,.12) 55%, transparent);
-  opacity: var(--luz); pointer-events: none;
-}
-.pw-forro-novo { transform: scaleX(var(--fr)); transform-origin: left; }
-.pw-forro-resto { opacity: var(--gd); }
-.pw-spot {
-  position: absolute; bottom: 14%; width: 14px; height: 6px; border-radius: 50%;
-  background: #3A332C; box-shadow: 0 0 0 3px #E0D7CB;
-}
-.pw-spot:nth-child(1) { left: 22%; } .pw-spot:nth-child(2) { left: 50%; } .pw-spot:nth-child(3) { left: 78%; }
-.pw-spot::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #FFE3B8; box-shadow: 0 0 14px 4px rgba(255,200,130,.9); opacity: var(--luz); }
-.pw-spot::after {
-  content: ""; position: absolute; left: 50%; top: 100%; width: 22vw; max-width: 22rem; height: 55vh;
-  transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(50% 100% at 50% 0, rgba(255,214,160,.38), rgba(255,190,110,.1) 60%, transparent 75%);
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); opacity: var(--luz);
-}
-
-/* 3 · elétrica: fios na parede aberta, depois as peças e a luz acesa */
-.pw-eletrica { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-.pw-rasgo { opacity: var(--rx); }
-.pw-fio { fill: none; stroke: #FFB45E; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--fio) * 100); opacity: var(--rx); }
-.pw-peca { opacity: var(--peca); }
-.pw-acesa { opacity: var(--acesa); }
-.pw-calor {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--acesa);
-  background: radial-gradient(45% 55% at 85% 28%, rgba(255,190,110,.35), transparent 70%);
-}
-
-/* cartão com o texto de cada parede */
-.pw-cartao {
-  position: absolute; z-index: 4; left: 6vw; bottom: 16%; width: min(26rem, 40vw);
-  padding: 1.4rem 1.5rem 1.5rem; border-radius: 18px;
-  background: rgba(21,17,14,.84); border: 1px solid rgba(244,238,230,.12);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  color: var(--cor-texto);
-}
-.pw-num { margin: 0 0 .5rem; font: 600 .78rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-ambar); }
-.pw-cartao h2 { margin: 0 0 .6rem; font: 300 clamp(28px, 3vw, 40px)/1.1 var(--lv-serifa); color: var(--cor-gesso); }
-.pw-cartao h2 em { font-style: italic; color: var(--cor-ambar); }
-.pw-cartao p { margin: 0; font-size: 1rem; line-height: 1.55; }
-.pw-cores { display: none; gap: .5rem; margin-top: .9rem; flex-wrap: wrap; }
-.pw-js .pw-cores { display: flex; }
-.pw-cor {
-  width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer;
-  background: var(--c); border: 2px solid rgba(244,238,230,.25);
-}
-.pw-cor[aria-pressed="true"] { border-color: var(--cor-ambar); box-shadow: 0 0 0 3px rgba(255,180,94,.3); }
-.pw-cor:focus-visible { outline: 2px solid var(--cor-ambar); outline-offset: 3px; }
-.pw-js-txt { display: none; }
-.pw-js .pw-js-txt { display: inline; }
-.pw-nota { display: none; margin-top: .7rem !important; font-size: .85rem !important; color: var(--cor-apoio); }
-.pw-js .pw-nota { display: block; }
-.pw-acao {
-  display: inline-block; margin-top: 1rem; padding: .8rem 1.2rem; border-radius: 999px;
-  background: var(--cor-ambar); color: var(--cor-tinta-botao); font-weight: 600; text-decoration: none;
-}
-.pw-acao:hover { background: var(--cor-ambar-claro); }
-.pw-acao:focus-visible { outline: 2px solid var(--cor-gesso); outline-offset: 3px; }
-
-/* só aparecem com o movimento ligado */
-.pw-frente, .pw-passos, .pw-dica { display: none; }
-
-@media (max-width: 699px) {
-  .pw-cartao { left: 4vw; right: 4vw; width: auto; bottom: 3vh; padding: 1.1rem 1.2rem 1.2rem; }
-  .pw-forro .pw-spot::after { width: 40vw; }
-}
-
-/* ===== Movimento: a câmera anda pela parede ===== */
-html.parede-viva .pw { height: 420vh; }
-html.parede-viva .pw-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
-html.parede-viva .pw-trilho { display: flex; width: 300vw; height: 100%; will-change: transform; }
-html.parede-viva .pw-painel { flex: 0 0 100vw; width: 100vw; height: 100%; min-height: 0; }
-html.parede-viva .pw-frente {
-  display: block; position: absolute; left: 0; bottom: 0; width: 400vw; height: 100%;
-  z-index: 5; pointer-events: none; will-change: transform; color: #120E0B;
-}
-.pw-frente svg { position: absolute; bottom: 0; fill: currentColor; }
-.pw-lata { left: 62vw; height: 22vh; }
-.pw-escada { left: 205vw; height: 70vh; }
-.pw-caixa { left: 335vw; height: 18vh; }
-html.parede-viva .pw-passos {
-  display: flex; gap: 1.2rem; position: absolute; left: 50%; transform: translateX(-50%); bottom: 3vh; z-index: 6;
-  margin: 0; padding: .55rem 1rem; list-style: none; border-radius: 999px;
-  background: rgba(21,17,14,.7); font: 600 .78rem/1 "DM Sans", system-ui, sans-serif;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--cor-apoio);
-}
-.pw-passos li { transition: color .3s ease; }
-.pw-passos li.ativo { color: var(--cor-ambar); }
-html.parede-viva .pw-dica {
-  display: block; position: absolute; right: 4vw; top: 18%; z-index: 6; margin: 0;
-  padding: .55rem 1rem; border-radius: 999px; background: rgba(21,17,14,.7);
-  color: var(--cor-gesso); font-size: .9rem; transition: opacity .4s ease;
-}
-html.parede-viva .pw-dica.some { opacity: 0; }
-@media (max-width: 699px) {
-  html.parede-viva .pw-frente, html.parede-viva .pw-passos { display: none; }
-  html.parede-viva .pw-dica { top: 16%; }
-}
-  </style>
 
 
 
@@ -275,132 +57,117 @@ html.parede-viva .pw-dica.some { opacity: 0; }
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <!-- ===== SEÇÃO: TOPO ===== -->
-  <header class="lv-topo" id="topo">
+  <header class="lx-topo" id="topo">
     <nav aria-label="Menu principal">
       <a href="#servicos">Serviços</a>
       <a href="#obras" data-link="obras" hidden>Obras</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#perguntas" data-link="perguntas" hidden>Perguntas</a>
     </nav>
-    <a class="lv-marca" href="#inicio" aria-label="Reforlar, voltar ao início">Reforlar</a>
-    <a class="lv-dir" href="#contato">Pedir orçamento</a>
+    <a class="lx-marca" href="#inicio" aria-label="Reforlar, voltar ao início">REFORLAR</a>
+    <a class="lx-dir" href="#contato">Orçamento</a>
   </header>
   <!-- ===== FIM: TOPO ===== -->
 
   <main id="conteudo">
     <!-- ===== SEÇÃO: INICIO ===== -->
-    <section class="hero lv-hero" id="inicio">
-      <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1920&amp;q=70"
-           srcset="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=800&amp;q=70 800w,
-                   https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1400&amp;q=70 1400w,
-                   https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1920&amp;q=70 1920w"
-           sizes="100vw" alt="" fetchpriority="high">
-      <h1 class="lv-sr">Reforlar: pintura, elétrica e gesso para a sua casa</h1>
-      <p class="lv-palavra" aria-hidden="true">
-        <span class="lv-nome">Reforlar</span>
-        <span class="lv-meta">Pintura · Elétrica · Gesso</span>
-      </p>
-      <p class="lv-legenda"><a class="lv-acao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento grátis · pelo WhatsApp →</a></p>
+    <!-- A sala pronta, à noite: os três serviços numa foto só.
+         Foto: img/sala/luxo.jpg (a mesma do fim da obra, logo abaixo). -->
+    <section class="lx-hero" id="inicio">
+      <img class="lx-hero__foto" src="img/sala/luxo.jpg" width="1920" height="1080"
+           alt="Sala de estar à noite, com parede de acabamento especial, sanca de gesso e luz embutida acesa" fetchpriority="high">
+      <div class="lx-hero__centro">
+        <p class="lx-olho">Reforlar · Brasília</p>
+        <h1>Casa nova, <em>sem mudar de casa.</em></h1>
+        <p class="lx-hero__servicos">Pintura · Elétrica · Gesso</p>
+      </div>
+      <div class="lx-hero__rodape">
+        <div>
+          <a class="lx-botao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
+          <p class="lx-legenda">Orçamento sem custo, pelo WhatsApp.</p>
+        </div>
+        <ul class="lx-selos"><li>Visita para medir</li><li>Orçamento por escrito</li><li>Obra limpa</li></ul>
+        <a class="lx-rolar" href="#obra-parede">Ver a obra<i aria-hidden="true"></i></a>
+      </div>
     </section>
     <!-- ===== FIM: INICIO ===== -->
 
-    <!-- ===== SEÇÃO: OBRA (a câmera anda pela parede: pintura, gesso, elétrica) ===== -->
-    <section class="pw" id="obra-parede" aria-label="A obra, parede por parede">
-      <div class="pw-palco">
-        <div class="pw-trilho">
+    <!-- ===== SEÇÃO: OBRA ===== -->
+    <!-- A obra, etapa por etapa. Ao rolar, a sala volta ao "antes" e é
+         reformada na ordem: pintura, gesso, elétrica, até virar a foto do início.
+         Sem JS ou com "reduzir movimento": as etapas aparecem uma embaixo da outra.
+         Fotos (mesma sala, mesmo enquadramento): img/sala/antes.jpg,
+         sem-gesso.jpg, dia.jpg e luxo.jpg. Closes: img/acabamentos/. -->
+    <section class="lx lx-obra" id="obra-parede" aria-labelledby="obra-titulo">
+      <header class="lx-cabeca">
+        <p class="lx-olho">A obra, etapa por etapa</p>
+        <h2 id="obra-titulo">Toda sala bonita <em>começou assim.</em></h2>
+        <p>Role a página e veja a Reforlar reformar esta sala: tinta nova, teto de gesso e luz no lugar certo.</p>
+      </header>
 
-          <article class="pw-painel" id="pintura">
-            <div class="pw-teto"></div>
-            <div class="pw-parede">
-              <svg class="pw-trinca" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 0 L22 18 L18 30 L34 46 L30 60 L48 78 L44 100" fill="none" stroke="#5E564C" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
-              <div class="pw-faixas" aria-hidden="true">
-                <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i>
-              </div>
-              <div class="pw-pintada" aria-hidden="true"></div>
-              <svg class="pw-rolo" viewBox="0 0 100 120" aria-hidden="true">
-                <rect class="pw-cilindro" x="8" y="0" width="84" height="24" rx="8"/>
-                <rect x="8" y="0" width="84" height="7" rx="4" fill="rgba(255,255,255,.25)"/>
-                <path d="M92 12 H98 V40 H52 V60" fill="none" stroke="#2A221B" stroke-width="5" stroke-linejoin="round"/>
-                <rect x="45" y="58" width="14" height="62" rx="6" fill="#2A221B"/>
-              </svg>
-            </div>
-            <div class="pw-forro pw-forro-resto" aria-hidden="true"><span class="pw-spot"></span><span class="pw-spot"></span><span class="pw-spot"></span></div>
-            <div class="pw-piso"></div>
-            <div class="pw-cartao">
-              <p class="pw-num">1 · Pintura</p>
-              <h2>A parede pronta <em>para durar.</em></h2>
-              <p>A parede é limpa, corrigida e lixada antes da tinta. <span class="pw-js-txt">Teste uma cor aqui na sala:</span></p>
-              <div class="pw-cores" role="group" aria-label="Cores para testar na parede">
-                <button type="button" class="pw-cor" style="--c:#D2BC9F" data-cor="#D2BC9F" aria-pressed="true" aria-label="Areia"></button>
-                <button type="button" class="pw-cor" style="--c:#B4684B" data-cor="#B4684B" aria-pressed="false" aria-label="Terracota"></button>
-                <button type="button" class="pw-cor" style="--c:#93A58C" data-cor="#93A58C" aria-pressed="false" aria-label="Sálvia"></button>
-                <button type="button" class="pw-cor" style="--c:#3F6470" data-cor="#3F6470" aria-pressed="false" aria-label="Petróleo"></button>
-                <button type="button" class="pw-cor" style="--c:#ECE4D8" data-cor="#ECE4D8" aria-pressed="false" aria-label="Gelo"></button>
-              </div>
-              <p class="pw-nota">As cores são só para testar. A cor certa é escolhida com você na visita.</p>
-            </div>
-          </article>
-
-          <article class="pw-painel" id="gesso">
-            <div class="pw-teto"></div>
-            <div class="pw-parede"><div class="pw-pintada" aria-hidden="true"></div></div>
-            <div class="pw-forro pw-forro-novo" aria-hidden="true"><span class="pw-spot"></span><span class="pw-spot"></span><span class="pw-spot"></span></div>
-            <div class="pw-piso"></div>
-            <div class="pw-cartao">
-              <p class="pw-num">2 · Gesso</p>
-              <h2>Teto novo e <em>sanca de luz.</em></h2>
-              <p>Forro e sanca de gesso, com acabamento liso. A obra é limpa no fim de cada dia.</p>
-            </div>
-          </article>
-
-          <article class="pw-painel" id="eletrica">
-            <div class="pw-teto"></div>
-            <div class="pw-parede">
-              <div class="pw-pintada" aria-hidden="true"></div>
-              <svg class="pw-eletrica" viewBox="0 0 1600 675" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-                <g class="pw-rasgo" fill="#6B4A3A">
-                  <rect x="1360" y="0" width="22" height="110"/>
-                  <rect x="1300" y="130" width="22" height="170"/>
-                  <rect x="1300" y="130" width="142" height="22"/>
-                  <rect x="1420" y="130" width="22" height="170"/>
-                </g>
-                <path class="pw-fio" pathLength="100" d="M1371 0 V100"/>
-                <path class="pw-fio" pathLength="100" d="M1371 0 V141 H1311 V290"/>
-                <path class="pw-fio" pathLength="100" d="M1371 141 H1431 V290"/>
-                <g class="pw-peca">
-                  <path d="M1340 92 H1400 L1388 128 H1352 Z" fill="#F4EEE6"/>
-                  <rect x="1290" y="276" width="42" height="56" rx="6" fill="#F4EEE6"/>
-                  <rect x="1305" y="290" width="12" height="26" rx="3" fill="#D9CFC1"/>
-                  <rect x="1410" y="276" width="42" height="56" rx="6" fill="#F4EEE6"/>
-                  <circle cx="1424" cy="300" r="4" fill="#5E564C"/><circle cx="1438" cy="300" r="4" fill="#5E564C"/><circle cx="1431" cy="314" r="4" fill="#5E564C"/>
-                </g>
-                <g class="pw-acesa">
-                  <ellipse cx="1370" cy="128" rx="140" ry="40" fill="rgba(255,200,130,.35)"/>
-                  <path d="M1352 128 H1388 L1460 330 H1280 Z" fill="rgba(255,214,160,.18)"/>
-                  <circle cx="1446" cy="282" r="3" fill="#7CFF9B"/>
-                </g>
-              </svg>
-              <div class="pw-calor" aria-hidden="true"></div>
-            </div>
-            <div class="pw-forro pw-forro-resto" aria-hidden="true"><span class="pw-spot"></span><span class="pw-spot"></span><span class="pw-spot"></span></div>
-            <div class="pw-piso"></div>
-            <div class="pw-cartao">
-              <p class="pw-num">3 · Elétrica</p>
-              <h2>Luz no lugar <em>certo.</em></h2>
-              <p>Fiação nova por dentro da parede, tomadas, interruptores e luz embutida, tudo com segurança.</p>
-              <a class="pw-acao" data-wa="obra" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento pelo WhatsApp →</a>
-            </div>
-          </article>
-
+      <div class="lx-palco">
+        <div class="lx-fotos">
+          <img class="lx-foto" data-etapa="0" src="img/sala/antes.jpg" width="1920" height="1080" loading="lazy"
+               alt="A sala antes da reforma: paredes manchadas e descascando, teto sem forro">
+          <img class="lx-foto" data-etapa="1" src="img/sala/sem-gesso.jpg" width="1920" height="1080" loading="lazy"
+               alt="A mesma sala depois da pintura: paredes lisas e prontas, teto ainda sem forro">
+          <img class="lx-foto" data-etapa="2" src="img/sala/dia.jpg" width="1920" height="1080" loading="lazy"
+               alt="A mesma sala depois do gesso: forro, sanca e furos dos spots no teto, luzes apagadas">
+          <img class="lx-foto" data-etapa="3" src="img/sala/luxo.jpg" width="1920" height="1080" loading="lazy"
+               alt="A mesma sala pronta, à noite, com a luz embutida acesa">
+          <span class="lx-brilho" aria-hidden="true"></span>
+          <span class="lx-frente lx-frente--1" aria-hidden="true"></span>
+          <span class="lx-frente lx-frente--2" aria-hidden="true"></span>
         </div>
 
-        <div class="pw-frente" aria-hidden="true">
-          <svg class="pw-lata" viewBox="0 0 60 70"><path d="M6 14 H54 V66 Q54 70 50 70 H10 Q6 70 6 66 Z M4 8 H56 V14 H4 Z M14 8 Q30 -6 46 8 H42 Q30 0 18 8 Z"/></svg>
-          <svg class="pw-escada" viewBox="0 0 80 240"><path d="M8 240 L28 0 H36 L16 240 Z M72 240 L52 0 H44 L64 240 Z M22 40 H58 V48 H22 Z M18 90 H62 V98 H18 Z M14 140 H66 V148 H14 Z M10 190 H70 V198 H10 Z"/></svg>
-          <svg class="pw-caixa" viewBox="0 0 100 60"><path d="M0 20 H100 V60 H0 Z M30 20 V8 H70 V20 H62 V14 H38 V20 Z"/></svg>
+        <figure class="lx-lupa" aria-hidden="true">
+          <div class="lx-lupa__vidro">
+          <img src="img/acabamentos/lisa.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="lisa" class="ativa">
+          <img src="img/acabamentos/grafiato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="grafiato">
+          <img src="img/acabamentos/marmorato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="marmorato">
+          <img src="img/acabamentos/textura.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="textura">
+          </div>
+          <figcaption><span>Close</span> · <b data-acabamento-nome>Lisa</b></figcaption>
+        </figure>
+
+        <ol class="lx-trilho" aria-hidden="true"><li>Pintura</li><li>Gesso</li><li>Elétrica</li></ol>
+        <p class="lx-dica" aria-hidden="true">Role para reformar</p>
+
+        <div class="lx-textos">
+          <article class="lx-etapa" data-etapa="0" id="antes">
+            <p class="lx-olho lx-num">Antes</p>
+            <h3>O ponto de <em>partida.</em></h3>
+            <p>Parede manchada, teto sem acabamento, fio aparente. Agora role e acompanhe a obra.</p>
+          </article>
+          <article class="lx-etapa" data-etapa="1" id="pintura">
+            <p class="lx-olho lx-num">01 · Pintura</p>
+            <h3>A parede pronta <em>para durar.</em></h3>
+            <p>A parede é limpa, corrigida e lixada antes da tinta. Depois, você escolhe o acabamento:</p>
+            <ul class="lx-acab" aria-label="Acabamentos da pintura">
+                <li><button type="button" data-acabamento="lisa" aria-pressed="true" data-descricao="Parede lisa e fosca, o acabamento clássico."><img src="img/acabamentos/lisa.jpg" width="900" height="900" alt="" loading="lazy">Lisa</button></li>
+                <li><button type="button" data-acabamento="grafiato" aria-pressed="false" data-descricao="Riscos finos em relevo, ótimo para áreas de destaque."><img src="img/acabamentos/grafiato.jpg" width="900" height="900" alt="" loading="lazy">Grafiato</button></li>
+                <li><button type="button" data-acabamento="marmorato" aria-pressed="false" data-descricao="Efeito de mármore polido, com brilho suave."><img src="img/acabamentos/marmorato.jpg" width="900" height="900" alt="" loading="lazy">Marmorato</button></li>
+                <li><button type="button" data-acabamento="textura" aria-pressed="false" data-descricao="Relevo rústico que esconde marcas e dá aconchego."><img src="img/acabamentos/textura.jpg" width="900" height="900" alt="" loading="lazy">Textura</button></li>
+            </ul>
+            <p class="lx-acab-nota" data-acabamento-texto aria-live="polite">Lisa: parede lisa e fosca, o acabamento clássico.</p>
+          </article>
+          <article class="lx-etapa" data-etapa="2" id="gesso">
+            <p class="lx-olho lx-num">02 · Gesso</p>
+            <h3>Teto novo e <em>sanca de luz.</em></h3>
+            <p>Forro, sanca e rebaixo de gesso, com acabamento liso e os pontos de luz já no lugar.</p>
+          </article>
+          <article class="lx-etapa" data-etapa="3" id="eletrica">
+            <p class="lx-olho lx-num">03 · Elétrica</p>
+            <h3>Luz no lugar <em>certo.</em></h3>
+            <p>Fiação nova por dentro da parede, tomadas, interruptores, spots e LED na sanca, tudo com segurança.</p>
+          </article>
+          <article class="lx-etapa" data-etapa="4" id="pronto">
+            <p class="lx-olho lx-num">Pronto</p>
+            <h3>Essa pode ser <em>a sua sala.</em></h3>
+            <p>Uma visita para medir, o orçamento por escrito e a casa entregue limpa.</p>
+            <a class="lx-botao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
+          </article>
         </div>
-        <ol class="pw-passos" aria-hidden="true"><li class="ativo">Pintura</li><li>Gesso</li><li>Elétrica</li></ol>
-        <p class="pw-dica" aria-hidden="true">Role para ver a obra →</p>
       </div>
     </section>
     <!-- ===== FIM: OBRA ===== -->
@@ -762,7 +529,7 @@ html.parede-viva .pw-dica.some { opacity: 0; }
           <div class="previa" aria-hidden="true">
             <p class="contato__rotulo">A mensagem vai chegar assim:</p>
             <div class="celular">
-              <div class="celular__topo"><span class="celular__avatar">R</span><span>Reforlar<small>online</small></span></div>
+              <div class="celular__topo"><span class="celular__avatar" aria-hidden="true">R</span> <span>Reforlar <small>online</small></span></div>
               <div class="celular__conversa"><p class="zap__bolha" data-previa></p></div>
             </div>
           </div>
@@ -791,112 +558,5 @@ html.parede-viva .pw-dica.some { opacity: 0; }
     <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4Z"/></svg>
   </a>
 
-  <!-- Movimento da seção "A obra": a câmera anda pela parede conforme a rolagem. -->
-  <script>
-  (function () {
-    var sec = document.getElementById('obra-parede');
-    if (!sec) return;
-    var raiz = document.documentElement;
-    raiz.classList.add('pw-js');
-
-    // botões de cor: trocam a tinta da parede
-    var botoes = sec.querySelectorAll('.pw-cor');
-    botoes.forEach(function (b) {
-      b.addEventListener('click', function () {
-        sec.style.setProperty('--tinta', b.dataset.cor);
-        botoes.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      });
-    });
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    raiz.classList.add('parede-viva');
-
-    var trilho = sec.querySelector('.pw-trilho');
-    var frente = sec.querySelector('.pw-frente');
-    var faixas = sec.querySelectorAll('.pw-faixas i');
-    var passos = sec.querySelectorAll('.pw-passos li');
-    var dica = sec.querySelector('.pw-dica');
-    var paineis = sec.querySelectorAll('.pw-painel');
-
-    function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-    function sm(v, a, b) { var t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }
-    // pontos da câmera: [progresso, parede]. Anda devagar enquanto a obra acontece
-    // e desliza de uma parede para a outra entre elas.
-    var K = [[0, 0], [.03, 0], [.30, .06], [.38, 1], [.62, 1.06], [.70, 1.94], [.94, 2], [1, 2]];
-    function camera(p) {
-      for (var i = 1; i < K.length; i++) {
-        if (p <= K[i][0]) {
-          var a = K[i - 1], b = K[i];
-          var t = (p - a[0]) / ((b[0] - a[0]) || 1);
-          if (b[1] - a[1] >= .5) t = t * t * (3 - 2 * t);
-          return a[1] + (b[1] - a[1]) * t;
-        }
-      }
-      return 2;
-    }
-    function v(el, nome, val) { el.style.setProperty(nome, val); }
-
-    var ultimo = -1, pedido = false;
-    function atualiza() {
-      pedido = false;
-      var r = sec.getBoundingClientRect();
-      var total = r.height - window.innerHeight;
-      var p = total > 0 ? cl(-r.top / total) : 0;
-      if (p === ultimo) return;
-      ultimo = p;
-
-      var x = camera(p);
-      trilho.style.transform = 'translate3d(' + (-x * 100) + 'vw,0,0)';
-      if (frente) frente.style.transform = 'translate3d(' + (-x * 130) + 'vw,0,0)';
-
-      // 1 · pintura: faixas de cima para baixo, uma depois da outra
-      var p1 = cl((p - .03) / .27);
-      var pin = paineis[0];
-      faixas.forEach(function (f, i) { v(f, '--f', cl(p1 * 6 - i)); });
-      var ri = Math.min(5, Math.floor(p1 * 6));
-      v(pin, '--ri', ri);
-      v(pin, '--rf', cl(p1 * 6 - ri));
-      v(pin, '--rolo', p1 > 0 && p1 < 1 ? 1 : 0);
-      v(pin, '--pd', sm(p1, .9, 1));
-      v(pin, '--gd', sm(p, .3, .36));
-      v(pin, '--luz', sm(p, .3, .36));
-
-      // 2 · gesso: o forro avança e depois a luz acende
-      var p2 = cl((p - .38) / .24);
-      var ges = paineis[1];
-      v(ges, '--fr', cl(p2 / .65));
-      v(ges, '--luz', sm(p2, .7, 1));
-
-      // 3 · elétrica: fios, peças e a luz acesa
-      var p3 = cl((p - .70) / .24);
-      var ele = paineis[2];
-      v(ele, '--fio', cl(p3 / .55));
-      v(ele, '--rx', 1 - sm(p3, .6, .75));
-      v(ele, '--peca', sm(p3, .62, .78));
-      v(ele, '--acesa', sm(p3, .84, .95));
-
-      var at = p < .34 ? 0 : p < .66 ? 1 : 2;
-      passos.forEach(function (li, i) { li.classList.toggle('ativo', i === at); });
-      if (dica) dica.classList.toggle('some', p > .02);
-    }
-    function agenda() { if (!pedido) { pedido = true; requestAnimationFrame(atualiza); } }
-    window.addEventListener('scroll', agenda, { passive: true });
-    window.addEventListener('resize', function () { ultimo = -1; agenda(); });
-
-    // quem navega pelo teclado: leva a rolagem até a parede do botão focado
-    var alvos = [.31, .64, .96];
-    sec.addEventListener('focusin', function (e) {
-      if (!e.target.matches(':focus-visible')) return;
-      var painel = e.target.closest('.pw-painel');
-      var i = Array.prototype.indexOf.call(paineis, painel);
-      if (i < 0) return;
-      var r = sec.getBoundingClientRect();
-      var topo = window.scrollY + r.top;
-      window.scrollTo(0, topo + alvos[i] * (r.height - window.innerHeight));
-    });
-
-    atualiza();
-  })();
-  </script>
 </body>
 </html>

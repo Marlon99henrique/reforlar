@@ -199,7 +199,8 @@ class TestCoresEFontes(unittest.TestCase):
         "--cor-ambar-claro": "#ffc27a", "--cor-argila": "#e39a72", "--cor-tinta-botao": "#1a120b",
         "--cor-whatsapp": "#25d366", "--cor-marcador": "#c2d0d6", "--cor-rodape": "#0f0c0a",
     }
-    FONTES = {"fraunces-600.woff2", "fraunces-500-italico.woff2", "manrope.woff2"}
+    FONTES = {"fraunces-600.woff2", "fraunces-500-italico.woff2", "manrope.woff2",
+              "fraunces-light.woff2", "fraunces-light-italico.woff2", "dmsans.woff2"}
 
     def test_cores_exatas(self):
         css = ler("css/cores-e-fontes.css").lower()
@@ -211,7 +212,7 @@ class TestCoresEFontes(unittest.TestCase):
     def test_fontes_locais_existem(self):
         css = ler("css/cores-e-fontes.css")
         blocos = re.findall(r"@font-face\s*{([^}]*)}", css)
-        self.assertEqual(len(blocos), 3)
+        self.assertEqual(len(blocos), 6)
         usadas = set()
         for bloco in blocos:
             self.assertRegex(bloco, r"font-display\s*:\s*swap")
@@ -315,7 +316,7 @@ class TestIndexBase(unittest.TestCase):
 
     def test_fontes_principais_pre_carregadas(self):
         pre = [a["href"] for a in self.p.todas("link") if a.get("rel") == "preload"]
-        self.assertEqual(pre, ["fonts/fraunces-600.woff2", "fonts/manrope.woff2"])
+        self.assertEqual(pre, ["fonts/fraunces-light.woff2", "fonts/dmsans.woff2", "img/sala/luxo.jpg"])
 
     def test_pular_para_o_conteudo(self):
         pular = [a for a in self.p.todas("a") if "pular" in a.get("class", "").split()]
@@ -323,53 +324,69 @@ class TestIndexBase(unittest.TestCase):
 
 
 class TestInicio(unittest.TestCase):
+    """A primeira tela (a sala pronta) e a seção "A obra, etapa por etapa"."""
+
     def test_textos_e_botoes(self):
         s = trecho("inicio")
-        for t in ("Pintura · Elétrica · Gesso",
-                  "Casa nova, sem mudar de casa.",
-                  "Role a página e veja a Reforlar reformar esta sala: tinta nova, teto de gesso e luz no lugar certo."):
+        for t in ("Pintura · Elétrica · Gesso", "Casa nova, sem mudar de casa."):
             self.assertIn(t, s.texto_limpo)
-        selos = re.search(r'<ul class="selos">(.*?)</ul>', ler("index.html"), re.S).group(1)
+        selos = re.search(r'<ul class="lx-selos">(.*?)</ul>', ler("index.html"), re.S).group(1)
         self.assertEqual(re.findall(r"<li>(.*?)</li>", selos),
                          ["Visita para medir", "Orçamento por escrito", "Obra limpa"])
-        # O botão do começo e o do fim da cena: os dois com a mensagem "hero".
-        # (O botão flutuante só aparece depois que o primeiro sai da tela.)
-        self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero", "hero"])
-        ver = [a for a in s.todas("a") if "btn-2" in a.get("class", "").split()]
-        self.assertEqual(ver[0]["href"], "#pintura")
+        # O botão do começo leva a mensagem "hero". (O botão flutuante só
+        # aparece depois que ele sai da tela.)
+        self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero"])
+        ver = [a for a in s.todas("a") if "lx-rolar" in a.get("class", "").split()]
+        self.assertEqual(ver[0]["href"], "#obra-parede")
         self.assertIn("Ver a obra", s.texto_limpo)
 
-    def test_cena_e_desenho_escondido_do_leitor(self):
-        """A sala 3D é só desenho: fica toda dentro de .vista, escondida do
-        leitor de tela. Os textos de cada capítulo ficam fora dela."""
-        html = ler("index.html")
-        self.assertIn('<div class="vista" aria-hidden="true">', html)
-        vista = trecho("cena-3d")
-        # tudo entre o começo da .vista e o começo dos textos
-        pedaco = html[html.index('<div class="vista" aria-hidden="true">'):html.index('<div class="textos">')]
-        self.assertEqual(pedaco.count("<svg"), len(vista.todas("svg")))
-        for id_ in ("pintura", "gesso", "eletrica", "pronto"):
+    def test_foto_do_inicio_e_a_mesma_do_fim_da_obra(self):
+        inicio = [a["src"] for a in trecho("inicio").todas("img")]
+        obra = [a["src"] for a in trecho("obra-parede").todas("img") if "lx-foto" in a.get("class", "")]
+        self.assertEqual(inicio, ["img/sala/luxo.jpg"])
+        self.assertEqual(obra, ["img/sala/antes.jpg", "img/sala/sem-gesso.jpg",
+                                "img/sala/dia.jpg", "img/sala/luxo.jpg"])
+
+    def test_etapas_da_obra(self):
+        obra = trecho("obra-parede")
+        for id_ in ("antes", "pintura", "gesso", "eletrica", "pronto"):
             self.assertTrue(trecho(id_).tags, id_)
-        for rotulo in ("1 · Pintura", "2 · Gesso", "3 · Elétrica", "Essa pode ser a sua sala."):
-            self.assertIn(rotulo, vista.texto_limpo)
+        for rotulo in ("01 · Pintura", "02 · Gesso", "03 · Elétrica", "Essa pode ser a sua sala.",
+                       "Role a página e veja a Reforlar reformar esta sala: tinta nova, teto de gesso e luz no lugar certo."):
+            self.assertIn(rotulo, obra.texto_limpo)
+        self.assertEqual([a.get("data-wa") for a in obra.todas("a") if "data-wa" in a], ["hero"])
+        # o close da parede e o trilho são só enfeite: o texto fica nos botões
+        for classe in ("lx-lupa", "lx-trilho", "lx-dica"):
+            self.assertRegex(ler("index.html"), r'class="' + classe + r'" aria-hidden="true"')
 
-    def test_cena_acesa_sem_js_e_com_menos_movimento(self):
-        html, css = ler("index.html"), ler("css/estilo.css")
-        cabeca = html.split("</head>")[0]
-        self.assertRegex(cabeca, r"<script>[^<]*prefers-reduced-motion[^<]*tocar[^<]*</script>")
-        blocos = blocos_media(css, "@media (prefers-reduced-motion: no-preference)")
-        achados = list(re.finditer(r"\.tocar\b", css))
-        self.assertTrue(achados)
-        for m in achados:
-            self.assertTrue(any(a < m.start() < b for a, b in blocos), "regra .tocar fora do no-preference")
-        for seletor in (".h-lavado", ".h-rotulos", ".hero-brilho", ".h-led-luz"):
-            self.assertNotRegex(regra(css, seletor) or "", r"opacity:\s*0\s*;", seletor)
+    def test_quatro_acabamentos_com_close(self):
+        obra = trecho("obra-parede")
+        botoes = [a for a in obra.todas("button") if "data-acabamento" in a]
+        self.assertEqual([b["data-acabamento"] for b in botoes], ["lisa", "grafiato", "marmorato", "textura"])
+        self.assertEqual([b["aria-pressed"] for b in botoes], ["true", "false", "false", "false"])
+        for b in botoes:
+            self.assertTrue(b.get("data-descricao"), b)
+            self.assertTrue((SITE / "img" / "acabamentos" / (b["data-acabamento"] + ".jpg")).is_file())
+        for nome in ("Lisa", "Grafiato", "Marmorato", "Textura"):
+            self.assertIn(nome, obra.texto_limpo)
 
-    def test_brilho_da_cena_nao_alarga_a_pagina(self):
-        """O brilho passa da borda da cena. A seção corta o que sobra dos
-        lados: só o overflow-x do body não impede o iPhone de arrastar a
-        página para o lado."""
-        self.assertIn("overflow-x: clip", regra(ler("css/estilo.css"), ".hero") or "")
+    def test_sala_parada_sem_js_e_com_menos_movimento(self):
+        """A obra só anda com JS e sem "reduzir movimento": a classe
+        sala-viva é posta pelo main.js depois de conferir as duas coisas.
+        Sem ela, as etapas ficam uma embaixo da outra, todas à vista."""
+        css, js = ler("css/home.css"), ler("js/main.js")
+        corpo = corpo_da_funcao(js, "iniciarSala")
+        self.assertLess(corpo.index("menosMovimento()"), corpo.index("classList.add('sala-viva')"))
+        self.assertIn("iniciarSala", corpo_da_funcao(js, "iniciar"))
+        for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+            if re.search(r"opacity:\s*0\s*;", m.group(2)) and ".lx-etapa" in m.group(1):
+                self.assertIn("sala-viva", m.group(1), "etapa escondida fora do modo com movimento")
+        for m in re.finditer(r"infinite", css):
+            self.assertTrue(any(a < m.start() < b for a, b in
+                                blocos_media(css, "@media (prefers-reduced-motion: no-preference)")))
+
+    def test_inicio_nao_alarga_a_pagina(self):
+        self.assertIn("overflow-x: clip", regra(ler("css/home.css"), ".lx-hero") or "")
 
 
 class TestRodapeEFlutuante(unittest.TestCase):

@@ -20,7 +20,7 @@ function iniciar() {
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
                   iniciarPintura, iniciarEletrica, iniciarGesso,
                   iniciarObras, iniciarComoFunciona,
-                  iniciarFormulario, iniciarPrevia, iniciarCenaViva, iniciarRolo, preencherAno];
+                  iniciarFormulario, iniciarPrevia, iniciarSala, iniciarCenaViva, iniciarRolo, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -114,7 +114,7 @@ function aplicarChaves() {
    O rootMargin desconta a altura do topo fixo, que cobre o alto da tela. */
 function iniciarBotaoFlutuante() {
   const flutuante = document.querySelector('.zap-flutuante');
-  const principal = document.querySelector('.hero a[data-wa="hero"]');
+  const principal = document.querySelector('#inicio a[data-wa="hero"]');
   if (!flutuante || !principal) return;
   if (!('IntersectionObserver' in window)) {
     flutuante.classList.add('ver');
@@ -419,6 +419,126 @@ function preencherAno() {
   document.querySelectorAll('[data-ano]').forEach((el) => {
     el.textContent = new Date().getFullYear();
   });
+}
+
+/* =====================================================================
+   A OBRA, ETAPA POR ETAPA (seção #obra-parede)
+   A tela fica presa e a rolagem reforma a sala: a foto do "antes" vira
+   a da pintura (a tinta desce do teto), depois a do gesso (o teto entra
+   da esquerda) e por fim a da luz acesa. Esta função só calcula o quanto
+   a pessoa já rolou (--p, de 0 a 1) e passa os números para o CSS
+   (css/home.css). Os botões de acabamento trocam o close da parede.
+   - Sem JavaScript ou com "reduzir movimento": as etapas ficam uma
+     embaixo da outra, paradas, e os botões de acabamento continuam
+     funcionando (com JS).
+   ===================================================================== */
+function iniciarSala() {
+  const secao = document.getElementById('obra-parede');
+  if (!secao) return;
+
+  // ---- Acabamentos da pintura (lisa, grafiato, marmorato, textura)
+  const botoes = Array.from(secao.querySelectorAll('[data-acabamento]')).filter((b) => b.tagName === 'BUTTON');
+  const closes = Array.from(secao.querySelectorAll('.lx-lupa img'));
+  const nome = secao.querySelector('[data-acabamento-nome]');
+  const texto = secao.querySelector('[data-acabamento-texto]');
+  let escolheu = false;   // a pessoa tocou num botão: a troca automática para
+  let atual = '';
+
+  function mostrarAcabamento(chave) {
+    if (chave === atual) return;
+    atual = chave;
+    botoes.forEach((b) => {
+      const este = b.dataset.acabamento === chave;
+      b.setAttribute('aria-pressed', este ? 'true' : 'false');
+      if (!este) return;
+      const rotulo = b.textContent.trim();
+      const desc = b.dataset.descricao || '';
+      if (nome) nome.textContent = rotulo;
+      if (texto) texto.textContent = rotulo + ': ' + desc.charAt(0).toLowerCase() + desc.slice(1);
+    });
+    closes.forEach((img) => img.classList.toggle('ativa', img.dataset.acabamento === chave));
+  }
+  botoes.forEach((b) => b.addEventListener('click', () => {
+    escolheu = true;
+    mostrarAcabamento(b.dataset.acabamento);
+  }));
+
+  if (menosMovimento() || !window.requestAnimationFrame) return;
+  document.documentElement.classList.add('sala-viva');
+
+  const cabeca = secao.querySelector('.lx-cabeca');
+  const etapas = Array.from(secao.querySelectorAll('.lx-etapa'));
+  const passos = Array.from(secao.querySelectorAll('.lx-trilho li'));
+  const dica = secao.querySelector('.lx-dica');
+
+  // Onde cada etapa começa (em fração da rolagem) e para onde a página
+  // rola quando alguém chega numa etapa pelo teclado.
+  const COMECO = [0, 0.1, 0.39, 0.63, 0.87];
+  const ALVO = [0.04, 0.32, 0.55, 0.8, 0.96];
+
+  const entre = (v, a, b) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const ponta = (t) => Math.sin(Math.PI * t);   // 0 no começo e no fim, 1 no meio
+
+  function medidas() {
+    const caixa = secao.getBoundingClientRect();
+    const alto = cabeca ? cabeca.offsetHeight : 0;
+    const topo = caixa.top + alto;                          // onde a tela presa começa
+    const percurso = caixa.height - alto - window.innerHeight;
+    return { topo, percurso };
+  }
+
+  let ultimo = -1;
+  let pedido = false;
+  function atualizar() {
+    pedido = false;
+    const { topo, percurso } = medidas();
+    const p = percurso > 0 ? limita(-topo / percurso, 0, 1) : 0;
+    if (p === ultimo) return;
+    ultimo = p;
+
+    const a1 = entre(p, 0.12, 0.27);
+    const a2 = entre(p, 0.42, 0.56);
+    const a3 = entre(p, 0.66, 0.78);
+    const v = {
+      '--p': p, '--a1': a1, '--a2': a2, '--a3': a3,
+      '--f1': ponta(a1), '--f2': ponta(a2),
+      '--b3': ponta(entre(p, 0.64, 0.84)) * 0.8,
+      '--fim': entre(p, 0.85, 0.9),
+      '--lupa': entre(p, 0.2, 0.27) * (1 - entre(p, 0.36, 0.39)),
+    };
+    for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
+
+    // Durante a pintura, o close troca sozinho de acabamento
+    if (!escolheu) {
+      const i = limita(Math.floor((p - 0.27) / 0.1 * botoes.length), 0, botoes.length - 1);
+      if (botoes[i]) mostrarAcabamento(botoes[i].dataset.acabamento);
+    }
+
+    let ativa = 0;
+    COMECO.forEach((c, i) => { if (p >= c) ativa = i; });
+    etapas.forEach((e, i) => e.classList.toggle('ativa', i === ativa));
+    passos.forEach((li, i) => li.classList.toggle('ativa', i === Math.min(ativa, 3) - 1));
+    if (dica) dica.classList.toggle('some', p > 0.02);
+    document.documentElement.classList.toggle('na-sala', topo <= 0 && p < 1);
+  }
+  function pedir() {
+    if (pedido) return;
+    pedido = true;
+    requestAnimationFrame(atualizar);
+  }
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', () => { ultimo = -1; pedir(); });
+
+  // Quem navega pelo teclado: leva a rolagem até a etapa do botão focado
+  secao.addEventListener('focusin', (evento) => {
+    const etapa = evento.target.closest('.lx-etapa');
+    const i = etapas.indexOf(etapa);
+    if (i < 0 || etapa.classList.contains('ativa')) return;
+    const { topo, percurso } = medidas();
+    window.scrollTo(0, window.scrollY + topo + ALVO[i] * percurso);
+  });
+
+  atualizar();
 }
 
 /* =====================================================================

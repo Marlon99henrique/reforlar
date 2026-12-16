@@ -12,11 +12,14 @@ site/                      ← o site. SÓ ESTA PASTA vai para a internet.
   privacidade.html         ← Política de Privacidade (LGPD)
   css/cores-e-fontes.css   ← cores e letras (a "cara" do site)
   css/estilo.css           ← o resto do visual
+  css/home.css             ← o visual do topo, da primeira tela e de "A obra, etapa por etapa"
   js/config.js             ← número do WhatsApp, mensagens e chaves liga/desliga
   js/whatsapp.js           ← monta os links e a mensagem do formulário
   js/main.js               ← faz as demonstrações, as luzes, as obras e o formulário funcionarem
   fonts/                   ← as letras Fraunces e Manrope (vão junto com o site)
   img/                     ← ícones e a imagem que aparece quando alguém manda o link
+  img/sala/                ← as 4 fotos da sala (início e obra)
+  img/acabamentos/         ← os closes dos acabamentos da pintura
   robots.txt, sitemap.xml  ← ajudam o Google a achar as páginas
 testes/                    ← testes automáticos (conferem as regras do site)
 scripts/                   ← ferramentas: gerar as imagens e mostrar os links do WhatsApp
@@ -45,6 +48,25 @@ No Chrome, aperte **F12** para conferir três coisas:
 - **No celular:** clique no ícone de celular (ou **Ctrl+Shift+M**).
 - **Com "reduzir movimento":** aperte **Ctrl+Shift+P**, digite `reduced motion` e escolha **Emulate CSS prefers-reduced-motion: reduce**. Tudo aparece parado, com o resultado pronto.
 - **Sem JavaScript:** aperte **Ctrl+Shift+P**, digite `javascript`, escolha **Disable JavaScript** e recarregue a página. Os botões do WhatsApp continuam funcionando.
+
+## Fotos do início e da obra
+
+O início mostra a sala pronta. Logo abaixo, ao rolar, a mesma sala volta ao "antes" e é reformada na ordem: pintura, gesso e elétrica, até virar de novo a foto do início. Para trocar uma foto, salve a nova **com o mesmo nome**, por cima da antiga. Não precisa mexer no HTML.
+
+Fotos da sala, em `site/img/sala/`. As quatro precisam ser da **mesma sala, com o mesmo enquadramento**, deitadas, em **1920 x 1080** (JPG, até uns 400 KB cada):
+
+| Arquivo | O que mostra |
+|---|---|
+| `luxo.jpg` | A sala pronta, à noite, com a luz embutida acesa. É a foto do início e a última da obra. |
+| `antes.jpg` | Antes de tudo: paredes descascando, teto velho, fio aparente. |
+| `sem-gesso.jpg` | Só a pintura pronta: paredes novas, teto ainda sem gesso. |
+| `dia.jpg` | Com o gesso pronto (forro, sanca, furos dos spots), de dia e com as luzes apagadas. |
+
+Deixe o mais importante no meio da foto: no celular, as laterais são cortadas.
+
+Closes dos acabamentos, em `site/img/acabamentos/`: `lisa.jpg`, `grafiato.jpg`, `marmorato.jpg` e `textura.jpg`. Fotos **quadradas**, de perto da parede, em **900 x 900** (até uns 200 KB cada). Elas aparecem numa lupa redonda e nos botões, então o centro é o que mais aparece.
+
+As fotos que estão lá hoje são provisórias.
 
 ## Como rodar os testes
 
