@@ -68,6 +68,10 @@ Closes dos acabamentos, em `site/img/acabamentos/`: `lisa.jpg`, `grafiato.jpg`, 
 
 As fotos que estão lá hoje são provisórias.
 
+## Quando mudar CSS, JS ou fontes
+
+Os links do `index.html` e do `privacidade.html` (e as fontes dentro de `css/cores-e-fontes.css`) terminam em `?v=20261216b`. Sempre que mudar um desses arquivos, troque esse número em todos os lugares (por exemplo, para a data do dia). Assim quem já visitou o site baixa a versão nova na hora, em vez de misturar arquivo novo com arquivo velho guardado no navegador.
+
 ## Como rodar os testes
 
 Na pasta principal do projeto (não dentro de `site`), rode:

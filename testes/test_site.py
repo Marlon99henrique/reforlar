@@ -25,6 +25,11 @@ def ler(caminho_relativo):
     return (SITE / caminho_relativo).read_text(encoding="utf-8")
 
 
+def sem_versao(caminho):
+    """Tira o ?v=... que força o navegador a baixar o arquivo novo."""
+    return (caminho or "").split("?")[0]
+
+
 class Pagina(HTMLParser):
     """Lê um HTML e guarda as tags, o texto e os comentários."""
 
@@ -217,7 +222,7 @@ class TestCoresEFontes(unittest.TestCase):
         for bloco in blocos:
             self.assertRegex(bloco, r"font-display\s*:\s*swap")
             for url in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", bloco):
-                arquivo = (SITE / "css" / url).resolve()
+                arquivo = (SITE / "css" / sem_versao(url)).resolve()
                 self.assertTrue(arquivo.is_file(), f"fonte não existe: {url}")
                 self.assertEqual(arquivo.parent, (SITE / "fonts").resolve())
                 self.assertEqual(arquivo.read_bytes()[:4], b"wOF2", f"{url} não é woff2")
@@ -298,7 +303,7 @@ class TestIndexBase(unittest.TestCase):
         scripts = [a for a in self.p.todas("script") if "src" in a]
         self.assertFalse([a for a in self.p.todas("script") if a.get("type") == "module"])
         self.assertEqual(
-            [a["src"] for a in scripts], ["js/config.js", "js/whatsapp.js", "js/main.js"]
+            [sem_versao(a["src"]) for a in scripts], ["js/config.js", "js/whatsapp.js", "js/main.js"]
         )
         for a in scripts:
             self.assertIn("defer", a)
@@ -315,7 +320,7 @@ class TestIndexBase(unittest.TestCase):
             self.assertIn(f"SEÇÃO: {nome}", self.html)
 
     def test_fontes_principais_pre_carregadas(self):
-        pre = [a["href"] for a in self.p.todas("link") if a.get("rel") == "preload"]
+        pre = [sem_versao(a["href"]) for a in self.p.todas("link") if a.get("rel") == "preload"]
         self.assertEqual(pre, ["fonts/fraunces-light.woff2", "fonts/dmsans.woff2", "img/sala/luxo.jpg"])
 
     def test_pular_para_o_conteudo(self):
@@ -744,7 +749,7 @@ class TestPrivacidade(unittest.TestCase):
         p = analisar("privacidade.html")
         self.assertEqual(p.todas("html")[0].get("lang"), "pt-BR")
         self.assertEqual(len(p.todas("h1")), 1)
-        self.assertEqual([a.get("href") for a in p.todas("link") if a.get("rel") == "stylesheet"],
+        self.assertEqual([sem_versao(a.get("href")) for a in p.todas("link") if a.get("rel") == "stylesheet"],
                          ["css/cores-e-fontes.css", "css/estilo.css"])
         self.assertIn("index.html", [a.get("href") for a in p.todas("a")])
         texto = p.texto_limpo
@@ -779,7 +784,7 @@ class TestArquivos(unittest.TestCase):
             for url in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", texto):
                 if url.startswith(("data:", "http")):
                     continue
-                self.assertTrue((css.parent / url).resolve().is_file(), f"{css.name}: {url}")
+                self.assertTrue((css.parent / sem_versao(url)).resolve().is_file(), f"{css.name}: {url}")
 
     def test_imagens_com_alt(self):
         for pagina in SITE.glob("*.html"):
