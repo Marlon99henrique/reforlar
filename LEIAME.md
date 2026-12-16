@@ -53,7 +53,7 @@ No Chrome, aperte **F12** para conferir três coisas:
 
 O início mostra a sala pronta. Logo abaixo, ao rolar, a mesma sala volta ao "antes" e é reformada na ordem: pintura, gesso e elétrica, até virar de novo a foto do início. Para trocar uma foto, salve a nova **com o mesmo nome**, por cima da antiga. Não precisa mexer no HTML.
 
-Fotos da sala, em `site/img/sala/`. As quatro precisam ser da **mesma sala, com o mesmo enquadramento**, deitadas, em **1920 x 1080** (JPG, até uns 400 KB cada):
+Fotos da sala, em `site/img/sala/`. As quatro precisam ser da **mesma sala, com o mesmo enquadramento**, deitadas, em **1920 x 1080** (1344 x 756 também serve, desde que seja 16:9; JPG, até uns 400 KB cada):
 
 | Arquivo | O que mostra |
 |---|---|
