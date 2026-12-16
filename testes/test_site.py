@@ -457,89 +457,22 @@ class TestJavaScriptBase(unittest.TestCase):
 class TestServicos(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.html, cls.css, cls.js = ler("index.html"), ler("css/estilo.css"), ler("js/main.js")
-        cls.s, cls.iniciar = trecho("servicos"), corpo_da_funcao(cls.js, "iniciar")
+        cls.html = ler("index.html")
 
-    def test_titulo_e_tres_servicos(self):
-        for t in ("Três serviços, uma casa nova.", "Você contrata só o que precisa. Experimente cada um aqui embaixo."):
-            self.assertIn(t, self.s.texto_limpo)
-        for classe in ("servico", "dor", "checks"):
-            self.assertEqual(len(self.s.com_classe(classe)), 3, classe)
-        for id_ in ("servico-pintura", "servico-eletrica", "servico-gesso"):
-            self.assertIn(f'id="{id_}"', self.html)
-        self.assertIn("<!-- ===== SEÇÃO: SERVICOS ===== -->", self.html)
-
-    def test_cada_demonstracao_tem_grupo_bolha_e_botao(self):
+    def test_secao_servicos_esta_de_volta(self):
+        # 2026-12-16: saiu e voltou a pedido do Marlon.
+        for parte in ('id="servicos"', "Três serviços", "<!-- ===== SEÇÃO: SERVICOS ===== -->", '<a href="#servicos">Serviços</a>'):
+            self.assertIn(parte, self.html)
+        self.assertEqual(self.html.count('class="lx-servico"'), 3)
         for nome in ("pintura", "eletrica", "gesso"):
-            d = trecho(f"demo-{nome}")
-            bolhas = [a for _, a in d.tags if "data-bolha" in a]
-            self.assertEqual([b.get("aria-live") for b in bolhas], ["polite"], nome)
-            self.assertEqual([a.get("data-wa") for a in d.todas("a")], [nome], nome)
-            grupos = [a for _, a in d.tags if a.get("role") == "group"]
-            self.assertEqual(len(grupos), 1, nome)
-            self.assertTrue(grupos[0].get("aria-label"), nome)
-            for svg in d.todas("svg"):
-                self.assertEqual(svg.get("aria-hidden"), "true", nome)
+            self.assertIn(f'id="servico-{nome}"', self.html)
+            self.assertIn(f'data-wa="{nome}"', self.html)
 
-    def test_pintura_cinco_cores_e_resultado_parado(self):
-        d = trecho("demo-pintura")
-        botoes = [a for a in d.todas("button") if "data-cor" in a]
-        self.assertEqual([(b["data-nome"], b["data-cor"]) for b in botoes], [
-            ("Areia", "#C9B394"), ("Verde sálvia", "#8FA68E"), ("Terracota", "#C8693F"),
-            ("Azul petróleo", "#2F5D6E"), ("Branco gelo", "#E9E4DC")])
-        self.assertEqual([b.get("aria-pressed") for b in botoes], ["false", "true", "false", "false", "false"])
-        self.assertEqual(d.com_classe("p-parede")[0].get("fill"), "#8FA68E")
-        self.assertIn("Olá! Vi o site da Reforlar e quero pintar com a cor Verde sálvia.", d.texto_limpo)
-
-    def test_eletrica_quatro_problemas(self):
-        d = trecho("demo-eletrica")
-        self.assertIn("ok", d.tags[0][1].get("class", "").split())
-        textos = re.findall(r"<button[^>]*data-sintoma[^>]*>(.*?)</button>", self.html, re.S)
-        self.assertEqual(textos, ["O disjuntor cai", "A tomada esquenta", "A luz pisca", "Quero luz nova"])
-        botoes = [a for a in d.todas("button") if "data-sintoma" in a]
-        self.assertEqual([b["data-msg"] for b in botoes], [
-            "Olá! Vi o site da Reforlar. O disjuntor da minha casa fica caindo.",
-            "Olá! Vi o site da Reforlar. Tenho uma tomada que esquenta.",
-            "Olá! Vi o site da Reforlar. A luz aqui de casa fica piscando.",
-            "Olá! Vi o site da Reforlar e quero uma iluminação nova."])
-        self.assertEqual([b["data-resposta"] for b in botoes], [
-            "Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa.",
-            "Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar.",
-            "Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual.",
-            "Dá para trocar por LED, colocar spots ou fita de luz na sanca. A escolha é feita junto com você."])
-        respostas = [a for _, a in d.tags if "data-resposta-texto" in a]
-        self.assertEqual([r.get("aria-live") for r in respostas], ["polite"])
-        self.assertIn("Olá! Vi o site da Reforlar e preciso de um eletricista.", d.texto_limpo)
-
-    def test_gesso_tres_tetos_e_resultado_parado(self):
-        d = trecho("demo-gesso")
-        botoes = [a for a in d.todas("button") if "data-escolha-teto" in a]
-        self.assertEqual([b["data-escolha-teto"] for b in botoes], ["liso", "sanca", "spots"])
-        self.assertEqual([b.get("aria-pressed") for b in botoes], ["false", "true", "false"])
-        self.assertEqual([b["data-msg"] for b in botoes], [
-            "Olá! Vi o site da Reforlar e quero um forro de gesso liso.",
-            "Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.",
-            "Olá! Vi o site da Reforlar e quero um rebaixo de gesso com spots."])
-        self.assertEqual([a["data-teto"] for _, a in d.tags if "data-teto" in a], ["sanca"])
-        self.assertIn(botoes[1]["data-msg"], d.texto_limpo)
-
-    def test_sem_js_somem_as_escolhas_e_alvos_de_toque(self):
-        for seletor in (".sem-js .opcoes", ".sem-js .demo__dica", ".sem-js .resposta"):
-            self.assertRegex(self.css, re.escape(seletor) + r"[^{]*\{[^}]*display:\s*none", seletor)
-        self.assertIn("min-height: 44px", regra(self.css, ".opcao") or "")
-
-    def test_js_das_demonstracoes(self):
-        for funcao in ("iniciarPintura", "iniciarEletrica", "iniciarGesso"):
-            self.assertIn(funcao, self.iniciar)
-            self.assertIn("menosMovimento()", corpo_da_funcao(self.js, funcao), funcao)
-        self.assertIn("mensagemDaCor", corpo_da_funcao(self.js, "iniciarPintura"))
-
-    def test_escolha_da_pessoa_vence_a_automatica(self):
-        for funcao in ("iniciarPintura", "iniciarGesso"):
-            corpo = corpo_da_funcao(self.js, funcao)
-            self.assertIn("pessoaEscolheu", corpo, funcao)
-            self.assertIn("quandoAparecer", corpo, funcao)
-        self.assertNotIn("quandoAparecer", corpo_da_funcao(self.js, "iniciarEletrica"), "a elétrica não toca sozinha")
+    def test_segue_o_padrao_do_inicio(self):
+        for id_ in ("servicos", "como-funciona", "obras", "quem-faz", "opinioes", "perguntas", "contato"):
+            classes = trecho(id_).tags[0][1].get("class", "").split()
+            self.assertIn("lx-parte", classes, id_)
+        self.assertIn(".lx-parte", ler("css/home.css"))
 
 
 # ---------------------------------------------------------------- Obras, Como funciona e seções que esperam material
@@ -585,20 +518,14 @@ def texto_visivel(pagina="index.html"):
 
 
 class TestComoFunciona(unittest.TestCase):
-    def test_cinco_passos_com_a_voz_a_gente(self):
+    def test_tres_passos_com_a_voz_a_gente(self):
         s = trecho("como-funciona")
         self.assertIn("Do primeiro oi à casa pronta", s.texto_limpo)
-        self.assertEqual((len(s.todas("li")), len(s.com_classe("lamp"))), (5, 5))
+        self.assertEqual(len(s.todas("li")), 3)
         self.assertEqual(re.findall(r"<h3>(.*?)</h3>", entre_marcadores("COMO_FUNCIONA")),
-            ["Você chama no WhatsApp", "Visita para medir", "Orçamento por escrito", "Obra com data", "Entrega limpa"])
-        self.assertIn("A gente vai até a sua casa, mede tudo e tira as dúvidas.", s.texto_limpo)
+            ["Você chama no WhatsApp", "Visita e orçamento", "Obra com data"])
+        self.assertIn("A gente mede tudo", s.texto_limpo)
         self.assertNotIn("Ele vai até", ler("index.html"))
-
-    def test_luzes_acendem_uma_vez_e_aparecem_acesas_sem_js(self):
-        js, css = ler("js/main.js"), ler("css/estilo.css")
-        self.assertIn("iniciarComoFunciona", corpo_da_funcao(js, "iniciar"))
-        self.assertIn("ligando", corpo_da_funcao(js, "iniciarComoFunciona"))
-        self.assertIn("var(--cor-ambar)", regra(css, ".lamp") or "", "lâmpada acesa é o padrão")
 
 
 class TestSecoesQueEsperamMaterial(unittest.TestCase):
@@ -628,10 +555,8 @@ class TestSecoesQueEsperamMaterial(unittest.TestCase):
         iniciar = corpo_da_funcao(js, "iniciar")
         self.assertLess(iniciar.index("aplicarChaves"), iniciar.index("iniciarSecoes"))
 
-    def test_cada_secao_comeca_com_o_marco(self):
-        for id_ in ("servicos", "obras", "como-funciona", "quem-faz", "opinioes", "perguntas"):
-            marcos = trecho(id_).com_classe("marco")
-            self.assertEqual([m.get("aria-hidden") for m in marcos], ["true"], id_)
+    def test_sem_marco_decorativo(self):
+        self.assertNotIn('class="marco"', ler("index.html"), "o padrão do início não usa o marco")
 
     def test_textos_das_secoes(self):
         self.assertIn("Obras entregues", trecho("obras").texto_limpo)
@@ -690,11 +615,10 @@ class TestTextosVisiveis(unittest.TestCase):
 
 # ---------------------------------------------------------------- Contato
 class TestContato(unittest.TestCase):
-    def test_textos_e_marco(self):
+    def test_textos(self):
         c = trecho("contato")
         for t in ("Vamos ver a sua casa?", "O formulário abre o WhatsApp com a mensagem pronta."):
             self.assertIn(t, c.texto_limpo)
-        self.assertEqual([m.get("aria-hidden") for m in c.com_classe("marco")], ["true"])
 
     def test_formulario(self):
         f = trecho("form-contato")
@@ -725,20 +649,19 @@ class TestContato(unittest.TestCase):
         for t in ("primeiroCampoFaltando", "focus()", "aria-invalid", "window.location.href", "servicosMarcados"):
             self.assertIn(t, corpo)
 
-    def test_previa(self):
+    def test_sem_previa_do_celular(self):
+        """O celular com "A mensagem vai chegar assim" saiu (2026-12-16)."""
         c = trecho("contato")
-        self.assertEqual([p.get("aria-hidden") for p in c.com_classe("previa")], ["true"])
-        self.assertTrue([a for _, a in c.tags if "data-previa" in a])
-        js = ler("js/main.js")
-        self.assertIn("iniciarPrevia", corpo_da_funcao(js, "iniciar"))
-        self.assertIn("partesDaPrevia", corpo_da_funcao(js, "iniciarPrevia"))
-        self.assertIn("var(--cor-marcador)", regra(ler("css/estilo.css"), ".previa__vazio") or "")
+        self.assertFalse(c.com_classe("previa"))
+        self.assertFalse([a for _, a in c.tags if "data-previa" in a])
+        self.assertNotIn("iniciarPrevia", ler("js/main.js"))
 
     def test_sem_js_vira_botao(self):
         css = ler("css/estilo.css")
-        for seletor in (".sem-js .form", ".sem-js .previa"):
+        for seletor in (".sem-js .form",):
             self.assertRegex(css, re.escape(seletor) + r"[^{]*\{[^}]*display:\s*none", seletor)
-        self.assertRegex(css, r"\.sem-js \.contato-sem-js\s*{[^}]*display:\s*inline-flex")
+        self.assertNotIn("contato-sem-js", ler("index.html"))
+        self.assertTrue(trecho("contato").com_classe("contato__direto"))
         self.assertIn("contato", [a.get("data-wa") for a in trecho("contato").todas("a")])
         self.assertIn("min-height: 44px", regra(css, ".chip span") or "")
 
@@ -815,11 +738,11 @@ class TestLeiame(unittest.TestCase):
         for secao in ("## Como o projeto está organizado", "## Como ver o site no seu computador",
                       "## Como rodar os testes", "## Como mudar o número ou as mensagens do WhatsApp",
                       "## Chaves liga/desliga", "## Como colocar o material do seu irmão",
-                      "## Como mudar as demonstrações", "## Como publicar e como lançar",
+                      "## Como mudar os serviços", "## Como publicar e como lançar",
                       "## O que ainda falta preencher", "## Avisos importantes"):
             self.assertIn(secao, texto)
         falta = texto.split("## O que ainda falta preencher", 1)[1].split("\n## ", 1)[0]
-        for item in ("promessas", "orientações da elétrica", "região", "perguntas", "fotos", "opiniões", "CNPJ"):
+        for item in ("promessas", "cada serviço", "região", "perguntas", "fotos", "opiniões", "CNPJ"):
             self.assertIn(item, falta)
         self.assertIn('FASE = "lancamento"', texto)
 

@@ -15,7 +15,7 @@ site/                      ← o site. SÓ ESTA PASTA vai para a internet.
   css/home.css             ← o visual do topo, da primeira tela e de "A obra, etapa por etapa"
   js/config.js             ← número do WhatsApp, mensagens e chaves liga/desliga
   js/whatsapp.js           ← monta os links e a mensagem do formulário
-  js/main.js               ← faz as demonstrações, as luzes, as obras e o formulário funcionarem
+  js/main.js               ← faz as luzes, as obras e o formulário funcionarem
   fonts/                   ← as letras Fraunces e Manrope (vão junto com o site)
   img/                     ← ícones e a imagem que aparece quando alguém manda o link
   img/sala/                ← as 4 fotos da sala (início e obra)
@@ -227,33 +227,15 @@ Peça de 1 a 3 opiniões reais, com o OK de cada cliente. Pode ser uma mensagem 
 
 As perguntas que ficam mantêm o texto e a ordem de hoje (o teste `test_textos_das_secoes` confere). Para mudar o texto de uma pergunta ou criar outra, ajuste a lista `seis` desse teste.
 
-## Como mudar as demonstrações
+## Como mudar os serviços
 
-Cada serviço tem uma demonstração que o visitante usa, na seção SERVICOS. A pintura e o gesso tocam sozinhos uma vez, quando aparecem na tela. Se a pessoa tocar antes, a escolha dela vale. Quem pediu "reduzir movimento" vê tudo parado, com o resultado pronto. Sem JavaScript, os botões de escolha somem e fica o resultado parado.
+Os 3 serviços ficam na seção SERVICOS (`<!-- ===== SEÇÃO: SERVICOS ===== -->` no `index.html`). Cada serviço é um `<article class="lx-servico">` com: o número e o nome, o título `<h3>`, a pergunta em itálico (`lx-servico__dor`), um texto curto, a lista `<ul class="lx-selos lx-servico__lista">` (um `<li>` por item) e o botão do WhatsApp (`data-wa`; a mensagem fica em `js/config.js`). Na Elétrica há também a lista `lx-sintomas` (`<dt>` é o problema, `<dd>` a explicação).
 
-**Pintura** (`id="demo-pintura"`):
+Para tirar um serviço, apague o `<article>` inteiro dele. O link "Serviços" do menu leva para esta seção.
 
-- Cada cor é um botão com `data-cor` (o código da cor) e `data-nome` (o nome que vai na mensagem). O quadradinho do botão usa o mesmo código em `style="--c:..."`.
-- A mensagem se monta sozinha: "Olá! Vi o site da Reforlar e quero pintar com a cor *nome*."
-- A cor marcada com `aria-pressed="true"` (hoje o Verde sálvia) é a que a demonstração pinta sozinha. Ela também é o resultado parado, que está escrito no HTML. Para trocar essa cor, mude junto:
-  - o `aria-pressed` dos botões (só um com `"true"`);
-  - o `fill` dos retângulos `p-parede`, `p-nova` e `p-rolo-cor`;
-  - o texto do balão (`data-bolha`);
-  - a mensagem `pintura` do `config.js` e o `href` do botão (`node scripts/mostrar_links.js`).
+As cores e as letras dessas seções ficam no fim do `css/home.css` (bloco "Seções depois da obra").
 
-**Elétrica** (`id="demo-eletrica"`):
-
-- Cada problema é um botão. O texto do botão é o problema, o `data-resposta` é a orientação que aparece e o `data-msg` é a mensagem do WhatsApp.
-- As orientações são conselho de segurança. Só mude com o OK do seu irmão, palavra por palavra.
-- Ela não toca sozinha: escolher um problema sozinha mostraria um defeito que a pessoa não tem.
-
-**Gesso** (`id="demo-gesso"`):
-
-- Cada teto é um botão com `data-escolha-teto` (`liso`, `sanca` ou `spots`) e `data-msg`.
-- Começa no Liso e, perto de 1 segundo depois de aparecer, troca sozinho para o teto marcado com `aria-pressed="true"` (hoje a Sanca com luz).
-- O resultado parado está escrito no HTML: o `data-teto="sanca"` da `<div class="demo__cena gesso">`, o texto do balão e a mensagem `gesso` do `config.js`. Para trocar, mude os três, o `aria-pressed` e o `href` do botão.
-
-**Como funciona** (seção COMO_FUNCIONA): cada passo é um `<li>`, com o título no `<h3>` e o texto no `<p>`. O `--i` (de 0 a 4) é a ordem em que as lâmpadas acendem. Se tirar ou pôr um passo, renumere o `--i` e troque o `5` de `repeat(5,` na regra `.lampadas` do `estilo.css`.
+**Como funciona** (seção COMO_FUNCIONA): são 3 passos na lista `lx-passos`. Cada passo é um `<li>`, com o número em `lx-passos__n` (01, 02, 03), o título no `<h3>` e o texto no `<p>`. Para pôr ou tirar um passo, copie ou apague um `<li>` inteiro e acerte os números.
 
 ## O rolo de tinta (3D)
 
@@ -316,9 +298,8 @@ Hoje nada aparece vazio para o visitante: o que ainda não existe está escondid
 
 | O que pedir | Onde trocar | Sem isso |
 |---|---|---|
-| Confirmar as promessas: visita para medir, orçamento por escrito, data para começar e terminar, casa entregue limpa, móveis protegidos e limpeza no fim | `index.html`: INICIO (frase e selos), as listas `checks` de SERVICOS, COMO_FUNCIONA, e a `description` e a `og:description` no começo do arquivo | O site não é lançado (pode ficar na prévia). O que ele não confirmar sai ou muda. |
-| O que ele faz e não faz em cada serviço | As listas `<ul class="checks">` de cada serviço, em SERVICOS | O site não é lançado |
-| As quatro orientações da elétrica, palavra por palavra | Os `data-resposta` dos botões da elétrica (veja "Como mudar as demonstrações") | O site não é lançado (é conselho de segurança) |
+| Confirmar as promessas: visita para medir, orçamento por escrito, data para começar e terminar, casa entregue limpa, móveis protegidos e limpeza no fim | `index.html`: INICIO (frase e selos), as listas `lx-servico__lista` de SERVICOS, COMO_FUNCIONA, e a `description` e a `og:description` no começo do arquivo | O site não é lançado (pode ficar na prévia). O que ele não confirmar sai ou muda. |
+| O que ele faz e não faz em cada serviço | As listas `<ul class="lx-selos lx-servico__lista">` de cada serviço, em SERVICOS (veja "Como mudar os serviços") | O site não é lançado |
 | A região que atende | O `<title>` e o `og:title` do `index.html`, o rodapé das duas páginas ("Brasília e região"), o `areaServed` da ficha do Google e a resposta da pergunta dos bairros | O site não é lançado |
 | As respostas das seis perguntas | PERGUNTAS (veja "Como colocar o material do seu irmão") | A seção fica escondida |
 | As fotos de antes e depois, do mesmo ângulo | OBRAS | A seção fica escondida |

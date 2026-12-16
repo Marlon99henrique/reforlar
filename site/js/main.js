@@ -20,7 +20,7 @@ function iniciar() {
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
                   iniciarPintura, iniciarEletrica, iniciarGesso,
                   iniciarObras, iniciarComoFunciona,
-                  iniciarFormulario, iniciarPrevia, iniciarSala, iniciarCenaViva, iniciarRolo, preencherAno];
+                  iniciarFormulario, iniciarSala, iniciarCenaViva, iniciarRolo, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -389,29 +389,6 @@ function iniciarFormulario() {
     const nome = evento.target.name === 'servico' ? 'servicos' : evento.target.name;
     if (nome in avisos) apagarAviso(nome);
   });
-}
-
-/* Prévia ao vivo: o celular desenhado mostra a mensagem se montando
-   enquanto a pessoa escreve. É a mesma mensagem que vai ser enviada. */
-function iniciarPrevia() {
-  const form = document.getElementById('form-contato');
-  const alvo = document.querySelector('[data-previa]');
-  if (!form || !alvo) return;
-
-  function atualizar() {
-    const partes = partesDaPrevia({
-      nome: form.elements.nome.value,
-      bairro: form.elements.bairro.value,
-      servicos: servicosMarcados(form),
-      detalhe: form.elements.detalhe.value,
-    });
-    alvo.replaceChildren(...partes.map((parte) =>
-      parte.vazio ? criar('span', 'previa__vazio', parte.texto) : document.createTextNode(parte.texto)));
-  }
-
-  form.addEventListener('input', atualizar);
-  form.addEventListener('change', atualizar);
-  atualizar();
 }
 
 /* Coloca o ano atual no rodapé (© 2027, 2028...). */
