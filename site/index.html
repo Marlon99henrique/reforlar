@@ -25,12 +25,12 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
-  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261216d" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/dmsans.woff2?v=20261216d" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261217h" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dmsans.woff2?v=20261217h" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/sala/luxo.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261216d">
-  <link rel="stylesheet" href="css/estilo.css?v=20261216d">
-  <link rel="stylesheet" href="css/home.css?v=20261216d">
+  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261217h">
+  <link rel="stylesheet" href="css/estilo.css?v=20261217h">
+  <link rel="stylesheet" href="css/home.css?v=20261217h">
 
 
 
@@ -48,9 +48,9 @@
   }
   </script>
 
-  <script src="js/config.js?v=20261216d" defer></script>
-  <script src="js/whatsapp.js?v=20261216d" defer></script>
-  <script src="js/main.js?v=20261216d" defer></script>
+  <script src="js/config.js?v=20261217h" defer></script>
+  <script src="js/whatsapp.js?v=20261217h" defer></script>
+  <script src="js/main.js?v=20261217h" defer></script>
 </head>
 <body>
   <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -72,7 +72,7 @@
   <main id="conteudo">
     <!-- ===== SEÇÃO: INICIO ===== -->
     <!-- A sala pronta, à noite: os três serviços numa foto só.
-         Foto: img/sala/luxo.jpg (a mesma do fim da obra, logo abaixo). -->
+         Foto: img/sala/luxo.jpg (o fim da obra usa eletrica.jpg, logo abaixo). -->
     <section class="lx-hero" id="inicio">
       <img class="lx-hero__foto" src="img/sala/luxo.jpg" width="1344" height="756"
            alt="Sala de estar à noite, com parede de acabamento especial, sanca de gesso e luz embutida acesa" fetchpriority="high">
@@ -97,7 +97,9 @@
          reformada na ordem: pintura, gesso, elétrica, até virar a foto do início.
          Sem JS ou com "reduzir movimento": as etapas aparecem uma embaixo da outra.
          Fotos (mesma sala, mesmo enquadramento): img/sala/antes.jpg,
-         sem-gesso.jpg, dia.jpg e luxo.jpg. Closes: img/acabamentos/. -->
+         pintura-lisa.jpg, gesso.jpg e eletrica.jpg; no "Pronto", pronto.jpg. A foto da pintura troca com o
+         botão de acabamento (pintura-lisa/grafiato/marmorato/textura.jpg).
+         Closes: img/acabamentos/. -->
     <section class="lx lx-obra" id="obra-parede" aria-labelledby="obra-titulo">
       <header class="lx-cabeca">
         <p class="lx-olho">A obra, etapa por etapa</p>
@@ -109,12 +111,14 @@
         <div class="lx-fotos">
           <img class="lx-foto" data-etapa="0" src="img/sala/antes.jpg" width="1344" height="756" loading="lazy"
                alt="A sala antes da reforma: paredes manchadas e descascando, teto sem forro">
-          <img class="lx-foto" data-etapa="1" src="img/sala/sem-gesso.jpg" width="1344" height="756" loading="lazy"
+          <img class="lx-foto" data-etapa="1" data-tinta src="img/sala/pintura-lisa.jpg" width="1344" height="756" loading="lazy"
                alt="A mesma sala depois da pintura: parede com acabamento pronto, teto ainda na laje, sem forro, e chão protegido">
-          <img class="lx-foto" data-etapa="2" src="img/sala/dia.jpg" width="1344" height="756" loading="lazy"
+          <img class="lx-foto" data-etapa="2" src="img/sala/gesso.jpg" width="1344" height="756" loading="lazy"
                alt="A mesma sala depois do gesso: forro, sanca e furos dos spots no teto, luzes apagadas">
-          <img class="lx-foto" data-etapa="3" src="img/sala/luxo.jpg" width="1344" height="756" loading="lazy"
+          <img class="lx-foto" data-etapa="3" src="img/sala/eletrica.jpg" width="1344" height="756" loading="lazy"
                alt="A mesma sala pronta, à noite, com a luz embutida acesa">
+          <img class="lx-foto" data-etapa="4" src="img/sala/pronta.jpg" width="1344" height="756" loading="lazy"
+               alt="Uma sala pronta: sanca iluminada, sofá curvo e vista da cidade à noite">
           <span class="lx-brilho" aria-hidden="true"></span>
           <span class="lx-frente lx-frente--1" aria-hidden="true"></span>
           <span class="lx-frente lx-frente--2" aria-hidden="true"></span>

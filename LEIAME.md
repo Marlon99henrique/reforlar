@@ -57,10 +57,12 @@ Fotos da sala, em `site/img/sala/`. As quatro precisam ser da **mesma sala, com 
 
 | Arquivo | O que mostra |
 |---|---|
-| `luxo.jpg` | A sala pronta, à noite, com a luz embutida acesa. É a foto do início e a última da obra. |
+| `luxo.jpg` | A sala pronta, à noite, com a luz embutida acesa. É a foto do início. |
 | `antes.jpg` | Antes de tudo: paredes descascando, teto velho, fio aparente. |
-| `sem-gesso.jpg` | Só a pintura pronta: paredes novas, teto ainda sem gesso. |
-| `dia.jpg` | Com o gesso pronto (forro, sanca, furos dos spots), de dia e com as luzes apagadas. |
+| `pintura-lisa.jpg`, `pintura-grafiato.jpg`, `pintura-marmorato.jpg`, `pintura-textura.jpg` | Só a pintura pronta, teto ainda sem gesso. A parede da esquerda muda conforme o botão de acabamento (Lisa, Grafiato, Marmorato, Textura). Os originais ficam em `arquivos/tintas/`. |
+| `gesso.jpg` | Com o gesso pronto (forro, sanca, furos dos spots), de dia e com as luzes apagadas. Original em `arquivos/gesso.jpg`. |
+| `eletrica.jpg` | A sala pronta, à noite, com as luzes acesas. Original em `arquivos/eletrica.jpg`. |
+| `pronta.jpg` | A sala terminada (sanca acesa, sofá, vista da cidade). Aparece no "Pronto", depois da elétrica. Original em `arquivos/sala pronta.jpg`. |
 
 Deixe o mais importante no meio da foto: no celular, as laterais são cortadas.
 

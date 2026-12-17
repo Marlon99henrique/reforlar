@@ -121,11 +121,12 @@
 .lx-foto[data-etapa="1"] { grid-row: 2; }
 .lx-foto[data-etapa="2"] { grid-row: 3; }
 .lx-foto[data-etapa="3"] { grid-row: 4; }
+.lx-foto[data-etapa="4"] { grid-row: 5; grid-column: 1 / -1 !important; }
 .lx-etapa[data-etapa="0"] { grid-row: 1; }
 .lx-etapa[data-etapa="1"] { grid-row: 2; }
 .lx-etapa[data-etapa="2"] { grid-row: 3; }
 .lx-etapa[data-etapa="3"] { grid-row: 4; }
-.lx-etapa[data-etapa="4"] { grid-row: 5; grid-column: 1 / -1; text-align: center; padding-top: 2rem; }
+.lx-etapa[data-etapa="4"] { grid-row: 6; grid-column: 1 / -1; text-align: center; padding-top: 2rem; }
 .lx-foto { grid-column: 1; }
 .lx-etapa { grid-column: 2; }
 .lx-frente, .lx-lupa, .lx-trilho, .lx-dica, .lx-brilho { display: none; }
@@ -182,7 +183,9 @@ html.sala-viva .lx-palco {
 }
 html.sala-viva .lx-fotos {
   display: block; position: absolute; inset: 0; overflow: hidden;
-  transform: scale(calc(1.07 - var(--p, 0) * .07)); transform-origin: 50% 45%; will-change: transform;
+  /* --foco (main.js): na pintura a câmera chega perto da parede da esquerda */
+  transform: scale(calc(1.07 - var(--p, 0) * .07 + var(--foco, 0) * .28));
+  transform-origin: calc(50% - var(--foco, 0) * 45%) 45%; will-change: transform;
 }
 html.sala-viva .lx-foto { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 /* pintura: a tinta nova desce do teto para o chão */
@@ -191,6 +194,8 @@ html.sala-viva .lx-foto[data-etapa="1"] { clip-path: inset(0 0 calc(100% - var(-
 html.sala-viva .lx-foto[data-etapa="2"] { clip-path: inset(0 calc(100% - var(--a2, 0) * 100%) 0 0); }
 /* elétrica: a luz acende */
 html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3, 0); }
+/* pronto: a sala terminada aparece por cima da elétrica */
+html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
 html.sala-viva .lx-frente {
   display: block; position: absolute; z-index: 2; pointer-events: none; background: var(--lx-ouro-claro);
   box-shadow: 0 0 18px 2px rgba(221, 195, 155, .55);
@@ -270,7 +275,19 @@ html.sala-viva .lx-dica {
 html.sala-viva .lx-dica.some { opacity: 0; }
 
 @media (max-width: 760px) {
-  html.sala-viva .lx-fotos { transform-origin: 50% 40%; }
+  /* No celular a foto inteira não cabe em pé. A faixa de fotos fica do
+     tamanho da foto (16:9 na altura da tela) e anda de lado como uma
+     câmera: parede da esquerda na pintura, segue o teto no gesso, para
+     nas luzes da direita na elétrica e volta ao centro no fim.
+     --cx (0 = esquerda, 1 = direita) e --zoom vêm do main.js. */
+  html.sala-viva .lx-fotos {
+    inset: 0 auto 0 0; height: 100%;
+    width: max(100%, 100vh * 16 / 9); width: max(100%, 100svh * 16 / 9);
+    transform: translateX(calc((100vw - 100%) * var(--cx, .5))) scale(var(--zoom, 1));
+    transform-origin: calc(var(--cx, .5) * 100%) 0;
+  }
+  html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3c, 0); }
+  html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
   html.sala-viva .lx-fotos::after {
     background: linear-gradient(to top, rgba(14,12,10,.92), rgba(14,12,10,.55) 38%, rgba(14,12,10,0) 62%);
   }

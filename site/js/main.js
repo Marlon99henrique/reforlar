@@ -402,9 +402,9 @@ function preencherAno() {
    A OBRA, ETAPA POR ETAPA (seção #obra-parede)
    A tela fica presa e a rolagem reforma a sala: a foto do "antes" vira
    a da pintura (a tinta desce do teto), depois a do gesso (o teto entra
-   da esquerda) e por fim a da luz acesa. Esta função só calcula o quanto
+   da esquerda), a da luz acesa e, no "Pronto", a sala terminada. Esta função só calcula o quanto
    a pessoa já rolou (--p, de 0 a 1) e passa os números para o CSS
-   (css/home.css). Os botões de acabamento trocam o close da parede.
+   (css/home.css). Os botões de acabamento trocam o close e a foto da parede.
    - Sem JavaScript ou com "reduzir movimento": as etapas ficam uma
      embaixo da outra, paradas, e os botões de acabamento continuam
      funcionando (com JS).
@@ -418,6 +418,30 @@ function iniciarSala() {
   const closes = Array.from(secao.querySelectorAll('.lx-lupa img'));
   const nome = secao.querySelector('[data-acabamento-nome]');
   const texto = secao.querySelector('[data-acabamento-texto]');
+  // A foto grande da pintura também troca: img/sala/pintura-<acabamento>.jpg.
+  // As 4 fotos são baixadas antes (quando a seção chega perto), para a troca
+  // ser na hora, sem piscar.
+  const fotoTinta = secao.querySelector('[data-tinta]');
+  const fotosTinta = {};
+  function carregarFotosTinta() {
+    botoes.forEach((b) => {
+      const chave = b.dataset.acabamento;
+      if (fotosTinta[chave]) return;
+      const img = new Image();
+      img.src = 'img/sala/pintura-' + chave + '.jpg';
+      fotosTinta[chave] = img;
+    });
+  }
+  if (fotoTinta) {
+    if ('IntersectionObserver' in window) {
+      const olho = new IntersectionObserver((itens) => {
+        if (itens.some((i) => i.isIntersecting)) { carregarFotosTinta(); olho.disconnect(); }
+      }, { rootMargin: '600px 0px' });
+      olho.observe(secao);
+    } else {
+      carregarFotosTinta();
+    }
+  }
   let escolheu = false;   // a pessoa tocou num botão: a troca automática para
   let atual = '';
 
@@ -434,6 +458,12 @@ function iniciarSala() {
       if (texto) texto.textContent = rotulo + ': ' + desc.charAt(0).toLowerCase() + desc.slice(1);
     });
     closes.forEach((img) => img.classList.toggle('ativa', img.dataset.acabamento === chave));
+    if (fotoTinta) {
+      carregarFotosTinta();
+      const nova = fotosTinta[chave];
+      const trocar = () => { if (atual === chave) fotoTinta.src = nova.src; };
+      if (nova.complete) trocar(); else nova.addEventListener('load', trocar, { once: true });
+    }
   }
   botoes.forEach((b) => b.addEventListener('click', () => {
     escolheu = true;
@@ -481,7 +511,19 @@ function iniciarSala() {
       '--f1': ponta(a1), '--f2': ponta(a2),
       '--b3': ponta(entre(p, 0.64, 0.84)) * 0.8,
       '--fim': entre(p, 0.85, 0.9),
+      // No "Pronto" a foto da sala terminada aparece por cima da elétrica
+      '--a4': entre(p, 0.86, 0.92),
       '--lupa': entre(p, 0.2, 0.27) * (1 - entre(p, 0.36, 0.39)),
+      // Câmera do celular (o CSS só usa em tela estreita): centro → parede
+      // da esquerda → acompanha o gesso pelo teto até a direita → na elétrica
+      // volta devagar ao centro enquanto as luzes acendem
+      // Elétrica = tour da sala pronta: da direita vai até a esquerda e volta ao meio
+      '--cx': 0.5 - 0.5 * entre(p, 0.04, 0.12) + a2 - entre(p, 0.64, 0.76) + 0.5 * entre(p, 0.77, 0.87),
+      // No celular a foto da elétrica entra logo que o texto da elétrica começa
+      '--a3c': entre(p, 0.59, 0.64),
+      // No computador a câmera chega perto da parede da esquerda na pintura
+      '--foco': entre(p, 0.03, 0.12) * (1 - entre(p, 0.36, 0.43)),
+      '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.58, 0.64)),
     };
     for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
 

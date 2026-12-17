@@ -349,8 +349,9 @@ class TestInicio(unittest.TestCase):
         inicio = [a["src"] for a in trecho("inicio").todas("img")]
         obra = [a["src"] for a in trecho("obra-parede").todas("img") if "lx-foto" in a.get("class", "")]
         self.assertEqual(inicio, ["img/sala/luxo.jpg"])
-        self.assertEqual(obra, ["img/sala/antes.jpg", "img/sala/sem-gesso.jpg",
-                                "img/sala/dia.jpg", "img/sala/luxo.jpg"])
+        self.assertEqual(obra, ["img/sala/antes.jpg", "img/sala/pintura-lisa.jpg",
+                                "img/sala/gesso.jpg", "img/sala/eletrica.jpg",
+                                "img/sala/pronta.jpg"])
 
     def test_etapas_da_obra(self):
         obra = trecho("obra-parede")
