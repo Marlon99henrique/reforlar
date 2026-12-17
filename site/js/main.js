@@ -474,6 +474,8 @@ function iniciarSala() {
   document.documentElement.classList.add('sala-viva');
 
   const cabeca = secao.querySelector('.lx-cabeca');
+  const palco = secao.querySelector('.lx-palco');
+  const fotos = Array.from(secao.querySelectorAll('.lx-foto'));
   const etapas = Array.from(secao.querySelectorAll('.lx-etapa'));
   const passos = Array.from(secao.querySelectorAll('.lx-trilho li'));
   const dica = secao.querySelector('.lx-dica');
@@ -490,7 +492,11 @@ function iniciarSala() {
     const caixa = secao.getBoundingClientRect();
     const alto = cabeca ? cabeca.offsetHeight : 0;
     const topo = caixa.top + alto;                          // onde a tela presa começa
-    const percurso = caixa.height - alto - window.innerHeight;
+    // Usa a altura da própria tela presa (100svh), e não a da janela: no
+    // celular a barra do navegador some e volta durante a rolagem, a janela
+    // muda de altura e a conta pulava (a foto dava um salto de lado).
+    const telaPresa = palco ? palco.offsetHeight : window.innerHeight;
+    const percurso = caixa.height - alto - telaPresa;
     return { topo, percurso };
   }
 
@@ -506,6 +512,7 @@ function iniciarSala() {
     const a1 = entre(p, 0.12, 0.27);
     const a2 = entre(p, 0.42, 0.56);
     const a3 = entre(p, 0.66, 0.78);
+    const a2c = entre(p, 0.41, 0.6);
     const v = {
       '--p': p, '--a1': a1, '--a2': a2, '--a3': a3,
       '--f1': ponta(a1), '--f2': ponta(a2),
@@ -514,18 +521,36 @@ function iniciarSala() {
       // No "Pronto" a foto da sala terminada aparece por cima da elétrica
       '--a4': entre(p, 0.86, 0.92),
       '--lupa': entre(p, 0.2, 0.27) * (1 - entre(p, 0.36, 0.39)),
-      // Câmera do celular (o CSS só usa em tela estreita): centro → parede
-      // da esquerda → acompanha o gesso pelo teto até a direita → na elétrica
-      // volta devagar ao centro enquanto as luzes acendem
-      // Elétrica = tour da sala pronta: da direita vai até a esquerda e volta ao meio
-      '--cx': 0.5 - 0.5 * entre(p, 0.04, 0.12) + a2 - entre(p, 0.64, 0.76) + 0.5 * entre(p, 0.77, 0.87),
-      // No celular a foto da elétrica entra logo que o texto da elétrica começa
-      '--a3c': entre(p, 0.59, 0.64),
+      // Câmera do celular (o CSS só usa em tela estreita). Mesmo caminho de
+      // antes (centro → parede da esquerda → segue o teto do gesso até a
+      // direita → tour da sala na elétrica → centro), mas mais devagar e com
+      // menos vai e vem, para a foto não correr de lado mais rápido que o dedo.
+      '--cx': 0.5 - 0.5 * entre(p, 0.02, 0.14) + 0.85 * a2c
+        - 0.65 * entre(p, 0.64, 0.8) + 0.3 * entre(p, 0.8, 0.9),
+      // No celular o teto do gesso entra um pouco mais devagar, junto com a câmera
+      '--a2c': a2c, '--f2c': ponta(a2c),
+      // No celular a foto da elétrica entra quando o texto da elétrica começa
+      '--a3c': entre(p, 0.63, 0.68),
       // No computador a câmera chega perto da parede da esquerda na pintura
       '--foco': entre(p, 0.03, 0.12) * (1 - entre(p, 0.36, 0.43)),
       '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.58, 0.64)),
     };
     for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
+
+    // Foto que está toda coberta ou ainda apagada sai da tela (visibility),
+    // para o celular não ter que desenhar 5 fotos grandes a cada quadro.
+    const a4 = v['--a4'];
+    const ve = [
+      a1 < 1,                                        // antes: some quando a tinta cobre tudo
+      a1 > 0 && Math.min(a2, a2c) < 1,                // pintura
+      Math.max(a2, a2c) > 0 && p < 0.78 && a4 < 1,    // gesso: some quando a luz acende de vez
+      Math.max(a3, v['--a3c']) > 0 && a4 < 1,         // elétrica
+      a4 > 0,                                         // pronto
+    ];
+    fotos.forEach((f) => {
+      const i = Number(f.dataset.etapa);
+      f.style.visibility = ve[i] === false ? 'hidden' : '';
+    });
 
     // Durante a pintura, o close troca sozinho de acabamento
     if (!escolheu) {

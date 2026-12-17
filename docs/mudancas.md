@@ -13,3 +13,4 @@
 - 2026-12-17: Obra: a foto da pintura agora troca com o botão de acabamento (lisa, grafiato, marmorato, textura), usando as fotos novas da sala.
 - 2026-12-17: Obra: fotos novas do gesso (gesso.jpg) e da elétrica (eletrica.jpg). O início continua com luxo.jpg.
 - 2026-12-17: Obra: no "Pronto", depois da elétrica, aparece a foto da sala terminada (pronta.jpg).
+- 2026-12-17: Obra no celular: a rolagem ficou mais lisa. A conta da rolagem usa a altura da tela presa (antes usava a da janela, que muda quando a barra do navegador some e volta, e a foto dava saltos de lado). A câmera faz o mesmo caminho, mais devagar (no gesso o teto entra no ritmo da câmera). A foto da elétrica entra junto com o texto da elétrica. O cartão de texto que sai some antes do próximo entrar. Fotos cobertas ou apagadas saem da tela para o celular desenhar menos. No computador nada mudou.

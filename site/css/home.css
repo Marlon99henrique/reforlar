@@ -286,6 +286,9 @@ html.sala-viva .lx-dica.some { opacity: 0; }
     transform: translateX(calc((100vw - 100%) * var(--cx, .5))) scale(var(--zoom, 1));
     transform-origin: calc(var(--cx, .5) * 100%) 0;
   }
+  /* gesso no celular: mesmo efeito, no ritmo da câmera (--a2c) */
+  html.sala-viva .lx-foto[data-etapa="2"] { clip-path: inset(0 calc(100% - var(--a2c, 0) * 100%) 0 0); }
+  html.sala-viva .lx-frente--2 { left: calc(var(--a2c, 0) * 100%); opacity: var(--f2c, 0); }
   html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3c, 0); }
   html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
   html.sala-viva .lx-fotos::after {
@@ -298,6 +301,10 @@ html.sala-viva .lx-dica.some { opacity: 0; }
   }
   html.sala-viva .lx-etapa.ativa,
   html.sala-viva .lx-etapa[data-etapa="4"].ativa { transform: none; }
+  /* No celular os cartões ficam no mesmo lugar (embaixo): o que sai some
+     rápido e o novo só entra depois, para os textos não se misturarem. */
+  html.sala-viva .lx-etapa { transition: opacity .2s ease, transform .25s ease; }
+  html.sala-viva .lx-etapa.ativa { transition: opacity .5s var(--lx-suave) .18s, transform .7s var(--lx-suave) .18s; }
   html.sala-viva .lx-etapa h3 { font-size: 2rem; }
   html.sala-viva .lx-etapa p { font-size: .95rem; }
   html.sala-viva .lx-lupa { right: 1.25rem; top: 5.5rem; width: 9.5rem; transform: scale(calc(.92 + var(--lupa, 0) * .08)); }
