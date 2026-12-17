@@ -497,11 +497,11 @@ function iniciarSala() {
 
   // A rolagem real (0 a 1) não anda no mesmo ritmo da obra: cada pedaço
   // da obra ganha o seu trecho de rolagem. [rolagem, obra] em pares.
-  // - antes e a tinta descendo: 0 a 20% da rolagem;
-  // - os 4 acabamentos (lisa, grafiato, marmorato, textura): 20% a 55%,
-  //   uns 55% de tela para cada um, para dar tempo de ver cada cor;
+  // - antes e a tinta descendo: 0 a 15% da rolagem;
+  // - os 4 acabamentos (lisa, grafiato, marmorato, textura): 15% a 61%,
+  //   mais ou menos uma tela de rolagem para cada um, para dar tempo de ver cada cor;
   // - gesso, elétrica e pronto: o resto.
-  const RITMO = [[0, 0], [0.2, 0.27], [0.55, 0.39], [1, 1]];
+  const RITMO = [[0, 0], [0.15, 0.27], [0.61, 0.39], [1, 1]];
   function linha(v, de, para) {
     for (let k = 1; k < RITMO.length; k++) {
       const [a0, b0] = [RITMO[k - 1][de], RITMO[k - 1][para]];
