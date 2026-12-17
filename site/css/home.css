@@ -176,7 +176,8 @@
    COM JS E MOVIMENTO (html.sala-viva): a tela fica presa e a rolagem
    reforma a sala. A JS só muda --p (0 a 1) e as variáveis de cada etapa.
    ===================================================================== */
-html.sala-viva .lx-obra { height: 560vh; }
+/* Altura = o caminho da rolagem. Mais alto = a obra anda mais devagar. */
+html.sala-viva .lx-obra { height: 900vh; }
 html.sala-viva .lx-palco {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip;
   display: block; padding: 0;

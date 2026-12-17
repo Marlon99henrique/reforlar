@@ -495,6 +495,24 @@ function iniciarSala() {
   const COMECO = [0, 0.1, 0.39, 0.63, 0.87];
   const ALVO = [0.04, 0.32, 0.55, 0.8, 0.96];
 
+  // A rolagem real (0 a 1) não anda no mesmo ritmo da obra: cada pedaço
+  // da obra ganha o seu trecho de rolagem. [rolagem, obra] em pares.
+  // - antes e a tinta descendo: 0 a 20% da rolagem;
+  // - os 4 acabamentos (lisa, grafiato, marmorato, textura): 20% a 55%,
+  //   uns 55% de tela para cada um, para dar tempo de ver cada cor;
+  // - gesso, elétrica e pronto: o resto.
+  const RITMO = [[0, 0], [0.2, 0.27], [0.55, 0.39], [1, 1]];
+  function linha(v, de, para) {
+    for (let k = 1; k < RITMO.length; k++) {
+      const [a0, b0] = [RITMO[k - 1][de], RITMO[k - 1][para]];
+      const [a1, b1] = [RITMO[k][de], RITMO[k][para]];
+      if (v <= a1 || k === RITMO.length - 1) return b0 + (b1 - b0) * limita((v - a0) / (a1 - a0), 0, 1);
+    }
+    return v;
+  }
+  const obraDe = (rolou) => linha(rolou, 0, 1);
+  const rolagemDe = (obra) => linha(obra, 1, 0);
+
   const entre = (v, a, b) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const ponta = (t) => Math.sin(Math.PI * t);   // 0 no começo e no fim, 1 no meio
 
@@ -515,7 +533,8 @@ function iniciarSala() {
   function atualizar() {
     pedido = false;
     const { topo, percurso } = medidas();
-    const p = percurso > 0 ? limita(-topo / percurso, 0, 1) : 0;
+    const rolou = percurso > 0 ? limita(-topo / percurso, 0, 1) : 0;
+    const p = obraDe(rolou);
     if (p === ultimo) return;
     ultimo = p;
 
@@ -572,7 +591,7 @@ function iniciarSala() {
     COMECO.forEach((c, i) => { if (p >= c) ativa = i; });
     etapas.forEach((e, i) => e.classList.toggle('ativa', i === ativa));
     passos.forEach((li, i) => li.classList.toggle('ativa', i === Math.min(ativa, 3) - 1));
-    if (dica) dica.classList.toggle('some', p > 0.02);
+    if (dica) dica.classList.toggle('some', rolou > 0.02);
     document.documentElement.classList.toggle('na-sala', topo <= 0 && p < 1);
   }
   function pedir() {
@@ -589,7 +608,7 @@ function iniciarSala() {
     const i = etapas.indexOf(etapa);
     if (i < 0 || etapa.classList.contains('ativa')) return;
     const { topo, percurso } = medidas();
-    window.scrollTo(0, window.scrollY + topo + ALVO[i] * percurso);
+    window.scrollTo(0, window.scrollY + topo + rolagemDe(ALVO[i]) * percurso);
   });
 
   atualizar();
