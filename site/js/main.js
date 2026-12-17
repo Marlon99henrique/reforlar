@@ -592,7 +592,118 @@ function iniciarSala() {
     window.scrollTo(0, window.scrollY + topo + ALVO[i] * percurso);
   });
 
+  iniciarPassosNoToque(medidas);
   atualizar();
+}
+
+/* No toque do celular, a sala anda uma etapa por passada de dedo.
+   Com a rodinha do mouse a rolagem já anda certinha, mas no dedo o
+   celular joga a página com força (o "embalo" depois que o dedo sai):
+   uma passada curta quase não mexia a sala e uma passada forte pulava
+   etapas. Aqui, enquanto a sala está presa na tela, cada passada leva
+   a sala até a próxima parada (ou volta uma), com uma animação suave.
+   Nas pontas (antes do "Antes" e depois do "Pronto") a página volta a
+   rolar normal, para a pessoa entrar e sair da obra sem travar.
+   PARADAS: onde a sala para, em fração da obra (0 a 1): o começo, os 4
+   acabamentos da pintura (lisa, grafiato, marmorato, textura), o gesso,
+   a elétrica e a sala pronta. */
+const PARADAS = [0, 0.283, 0.308, 0.333, 0.358, 0.6, 0.8, 0.96];
+
+function iniciarPassosNoToque(medidas) {
+  const raiz = document.documentElement;
+  const folga = 0.004;          // "já está na parada" (fração da obra)
+  let gesto = null;             // o dedo que está na tela agora
+  let animando = false;
+  let usouDedo = false;         // o último jeito de rolar foi o dedo
+  let espera = 0;
+
+  // Fração da obra (0 a 1) e se a sala está presa na tela agora.
+  function onde() {
+    const { topo, percurso } = medidas();
+    const presa = percurso > 0 && topo <= 1 && -topo < percurso - 1;
+    return { p: percurso > 0 ? limita(-topo / percurso, 0, 1) : 0, topo, percurso, presa };
+  }
+  function proxima(p, dir) {
+    if (dir > 0) return PARADAS.find((v) => v > p + folga);
+    for (let k = PARADAS.length - 1; k >= 0; k--) if (PARADAS[k] < p - folga) return PARADAS[k];
+    return undefined;
+  }
+  const curva = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // Leva a página até a parada, quadro a quadro (sem o "smooth" do CSS,
+  // que deixaria cada passo atrasado).
+  function irPara(alvo) {
+    const { topo, percurso } = onde();
+    const de = window.scrollY;
+    const para = de + topo + alvo * percurso;
+    const distancia = Math.abs(para - de);
+    if (distancia < 2) return;
+    const dura = limita(450 + distancia * 0.35, 450, 1000);
+    const inicio = performance.now();
+    animando = true;
+    raiz.style.scrollBehavior = 'auto';
+    function quadro(agora) {
+      const t = limita((agora - inicio) / dura, 0, 1);
+      window.scrollTo(0, de + (para - de) * curva(t));
+      if (t < 1) requestAnimationFrame(quadro);
+      else { animando = false; raiz.style.scrollBehavior = ''; }
+    }
+    requestAnimationFrame(quadro);
+  }
+
+  window.addEventListener('touchstart', (e) => {
+    usouDedo = true;
+    if (e.touches.length !== 1) { gesto = null; return; }
+    gesto = { x: e.touches[0].clientX, y: e.touches[0].clientY, y0: window.scrollY, modo: '', andou: false };
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!gesto || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - gesto.y;
+    // O celular só deixa segurar a rolagem se decidirmos já no primeiro
+    // movimento do dedo: sala presa na tela = passo a passo; fora dela, livre.
+    if (!gesto.modo) gesto.modo = animando || onde().presa ? 'passo' : 'livre';
+    if (gesto.modo === 'livre') return;
+    e.preventDefault();
+    if (gesto.modo === 'arrasto') {
+      // Na ponta da obra (antes do "Antes" ou depois do "Pronto") a página
+      // acompanha o dedo, para a pessoa poder sair da obra.
+      raiz.style.scrollBehavior = 'auto';
+      window.scrollTo(0, gesto.y0 - dy);
+      return;
+    }
+    if (gesto.andou || animando || Math.abs(dy) < 24) return;
+    gesto.andou = true;
+    const alvo = proxima(onde().p, dy < 0 ? 1 : -1);   // dedo subindo = página descendo
+    if (alvo !== undefined) irPara(alvo);
+    else { gesto.modo = 'arrasto'; gesto.y0 = window.scrollY; gesto.y = e.touches[0].clientY; }
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { gesto = null; raiz.style.scrollBehavior = animando ? 'auto' : ''; }, { passive: true });
+  window.addEventListener('touchcancel', () => { gesto = null; }, { passive: true });
+  ['wheel', 'keydown', 'mousedown'].forEach((ev) =>
+    window.addEventListener(ev, () => { usouDedo = false; }, { passive: true }));
+
+  // Se a pessoa entrou na obra com o embalo do dedo e a página parou no meio
+  // de uma etapa, a sala termina de andar até a parada seguinte, no mesmo
+  // sentido em que a pessoa vinha rolando.
+  let antes = window.scrollY;
+  let sentido = 1;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y !== antes) sentido = y > antes ? 1 : -1;
+    antes = y;
+    clearTimeout(espera);
+    if (!usouDedo || animando || gesto) return;
+    espera = setTimeout(() => {
+      if (animando || gesto) return;
+      const agora = onde();
+      if (!agora.presa || agora.p > PARADAS[PARADAS.length - 1]) return;
+      if (PARADAS.some((v) => Math.abs(v - agora.p) <= folga)) return;
+      const alvo = proxima(agora.p, sentido);
+      if (alvo !== undefined) irPara(alvo);
+    }, 160);
+  }, { passive: true });
 }
 
 /* =====================================================================
