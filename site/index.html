@@ -25,12 +25,12 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
-  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261217k" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/dmsans.woff2?v=20261217k" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261217m" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dmsans.woff2?v=20261217m" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/sala/luxo.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261217k">
-  <link rel="stylesheet" href="css/estilo.css?v=20261217k">
-  <link rel="stylesheet" href="css/home.css?v=20261217k">
+  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261217m">
+  <link rel="stylesheet" href="css/estilo.css?v=20261217m">
+  <link rel="stylesheet" href="css/home.css?v=20261217m">
 
 
 
@@ -48,9 +48,9 @@
   }
   </script>
 
-  <script src="js/config.js?v=20261217k" defer></script>
-  <script src="js/whatsapp.js?v=20261217k" defer></script>
-  <script src="js/main.js?v=20261217k" defer></script>
+  <script src="js/config.js?v=20261217m" defer></script>
+  <script src="js/whatsapp.js?v=20261217m" defer></script>
+  <script src="js/main.js?v=20261217m" defer></script>
 </head>
 <body>
   <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -93,11 +93,13 @@
     <!-- ===== FIM: INICIO ===== -->
 
     <!-- ===== SEÇÃO: OBRA ===== -->
-    <!-- A obra, etapa por etapa. Ao rolar, a sala volta ao "antes" e é
-         reformada na ordem: pintura, gesso, elétrica, até virar a foto do início.
+    <!-- A obra, etapa por etapa: antes, pintura, gesso, elétrica e pronto.
+         Cada etapa é um cartão (foto + texto). Com JS e movimento, cada
+         cartão ocupa a tela e o seguinte sobe por cima dele junto com o dedo,
+         como uma pilha de fotos (a página rola normal, nada fica preso).
          Sem JS ou com "reduzir movimento": as etapas aparecem uma embaixo da outra.
          Fotos (mesma sala, mesmo enquadramento): img/sala/antes.jpg,
-         pintura-lisa.jpg, gesso.jpg e eletrica.jpg; no "Pronto", pronto.jpg. A foto da pintura troca com o
+         pintura-lisa.jpg, gesso.jpg e eletrica.jpg; no "Pronto", pronta.jpg. A foto da pintura troca com o
          botão de acabamento (pintura-lisa/grafiato/marmorato/textura.jpg).
          Closes: img/acabamentos/. -->
     <section class="lx lx-obra" id="obra-parede" aria-labelledby="obra-titulo">
@@ -108,41 +110,28 @@
       </header>
 
       <div class="lx-palco">
-        <div class="lx-fotos">
+        <div class="lx-cartao" data-etapa="0">
           <img class="lx-foto" data-etapa="0" src="img/sala/antes.jpg" width="1344" height="756" loading="lazy"
                alt="A sala antes da reforma: paredes manchadas e descascando, teto sem forro">
-          <img class="lx-foto" data-etapa="1" data-tinta src="img/sala/pintura-lisa.jpg" width="1344" height="756" loading="lazy"
-               alt="A mesma sala depois da pintura: parede com acabamento pronto, teto ainda na laje, sem forro, e chão protegido">
-          <img class="lx-foto" data-etapa="2" src="img/sala/gesso.jpg" width="1344" height="756" loading="lazy"
-               alt="A mesma sala depois do gesso: forro, sanca e furos dos spots no teto, luzes apagadas">
-          <img class="lx-foto" data-etapa="3" src="img/sala/eletrica.jpg" width="1344" height="756" loading="lazy"
-               alt="A mesma sala pronta, à noite, com a luz embutida acesa">
-          <img class="lx-foto" data-etapa="4" src="img/sala/pronta.jpg" width="1344" height="756" loading="lazy"
-               alt="Uma sala pronta: sanca iluminada, sofá curvo e vista da cidade à noite">
-          <span class="lx-brilho" aria-hidden="true"></span>
-          <span class="lx-frente lx-frente--1" aria-hidden="true"></span>
-          <span class="lx-frente lx-frente--2" aria-hidden="true"></span>
-        </div>
-
-        <figure class="lx-lupa" aria-hidden="true">
-          <div class="lx-lupa__vidro">
-          <img src="img/acabamentos/lisa.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="lisa" class="ativa">
-          <img src="img/acabamentos/grafiato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="grafiato">
-          <img src="img/acabamentos/marmorato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="marmorato">
-          <img src="img/acabamentos/textura.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="textura">
-          </div>
-          <figcaption><span>Close</span> · <b data-acabamento-nome>Lisa</b></figcaption>
-        </figure>
-
-        <ol class="lx-trilho" aria-hidden="true"><li>Pintura</li><li>Gesso</li><li>Elétrica</li></ol>
-        <p class="lx-dica" aria-hidden="true">Role para reformar</p>
-
-        <div class="lx-textos">
+          <p class="lx-dica" aria-hidden="true">Role para reformar</p>
           <article class="lx-etapa" data-etapa="0" id="antes">
             <p class="lx-olho lx-num">Antes</p>
             <h3>O ponto de <em>partida.</em></h3>
             <p>Parede manchada, teto sem acabamento, fio aparente. Agora role e acompanhe a obra.</p>
           </article>
+        </div>
+        <div class="lx-cartao" data-etapa="1">
+          <img class="lx-foto" data-etapa="1" data-tinta src="img/sala/pintura-lisa.jpg" width="1344" height="756" loading="lazy"
+               alt="A mesma sala depois da pintura: parede com acabamento pronto, teto ainda na laje, sem forro, e chão protegido">
+          <figure class="lx-lupa" aria-hidden="true">
+            <div class="lx-lupa__vidro">
+              <img src="img/acabamentos/lisa.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="lisa" class="ativa">
+              <img src="img/acabamentos/grafiato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="grafiato">
+              <img src="img/acabamentos/marmorato.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="marmorato">
+              <img src="img/acabamentos/textura.jpg" width="900" height="900" alt="" loading="lazy" data-acabamento="textura">
+            </div>
+            <figcaption><span>Close</span> · <b data-acabamento-nome>Lisa</b></figcaption>
+          </figure>
           <article class="lx-etapa" data-etapa="1" id="pintura">
             <p class="lx-olho lx-num">01 · Pintura</p>
             <h3>A parede pronta <em>para durar.</em></h3>
@@ -155,16 +144,28 @@
             </ul>
             <p class="lx-acab-nota" data-acabamento-texto aria-live="polite">Lisa: parede lisa e fosca, o acabamento clássico.</p>
           </article>
+        </div>
+        <div class="lx-cartao" data-etapa="2">
+          <img class="lx-foto" data-etapa="2" src="img/sala/gesso.jpg" width="1344" height="756" loading="lazy"
+               alt="A mesma sala depois do gesso: forro, sanca e furos dos spots no teto, luzes apagadas">
           <article class="lx-etapa" data-etapa="2" id="gesso">
             <p class="lx-olho lx-num">02 · Gesso</p>
             <h3>Teto novo e <em>sanca de luz.</em></h3>
             <p>Forro, sanca e rebaixo de gesso, com acabamento liso e os pontos de luz já no lugar.</p>
           </article>
+        </div>
+        <div class="lx-cartao" data-etapa="3">
+          <img class="lx-foto" data-etapa="3" src="img/sala/eletrica.jpg" width="1344" height="756" loading="lazy"
+               alt="A mesma sala pronta, à noite, com a luz embutida acesa">
           <article class="lx-etapa" data-etapa="3" id="eletrica">
             <p class="lx-olho lx-num">03 · Elétrica</p>
             <h3>Luz no lugar <em>certo.</em></h3>
             <p>Fiação nova por dentro da parede, tomadas, interruptores, spots e LED na sanca, tudo com segurança.</p>
           </article>
+        </div>
+        <div class="lx-cartao" data-etapa="4">
+          <img class="lx-foto" data-etapa="4" src="img/sala/pronta.jpg" width="1344" height="756" loading="lazy"
+               alt="Uma sala pronta: sanca iluminada, sofá curvo e vista da cidade à noite">
           <article class="lx-etapa" data-etapa="4" id="pronto">
             <p class="lx-olho lx-num">Pronto</p>
             <h3>Essa pode ser <em>a sua sala.</em></h3>
@@ -172,6 +173,7 @@
             <a class="lx-botao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
           </article>
         </div>
+        <ol class="lx-trilho" aria-hidden="true"><li>Pintura</li><li>Gesso</li><li>Elétrica</li></ol>
       </div>
     </section>
     <!-- ===== FIM: OBRA ===== -->

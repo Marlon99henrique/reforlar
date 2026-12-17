@@ -111,25 +111,18 @@
 .lx-cabeca p:last-child { margin: 1.2rem auto 0; max-width: 34em; line-height: 1.7; }
 
 .lx-palco {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4.5rem);
-  padding: 0 var(--lx-margem) clamp(5rem, 10vw, 8rem); align-items: center;
+  display: grid; gap: clamp(3rem, 7vw, 6rem);
+  padding: 0 var(--lx-margem) clamp(5rem, 10vw, 8rem);
 }
-.lx-fotos, .lx-textos { display: contents; }
+/* cada etapa é um cartão: foto de um lado, texto do outro */
+.lx-cartao {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center;
+}
+.lx-cartao[data-etapa="4"] { grid-template-columns: minmax(0, 1fr); }
 .lx-foto { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
-.lx-foto[data-etapa="0"] { grid-row: 1; }
-.lx-foto[data-etapa="1"] { grid-row: 2; }
-.lx-foto[data-etapa="2"] { grid-row: 3; }
-.lx-foto[data-etapa="3"] { grid-row: 4; }
-.lx-foto[data-etapa="4"] { grid-row: 5; grid-column: 1 / -1 !important; }
-.lx-etapa[data-etapa="0"] { grid-row: 1; }
-.lx-etapa[data-etapa="1"] { grid-row: 2; }
-.lx-etapa[data-etapa="2"] { grid-row: 3; }
-.lx-etapa[data-etapa="3"] { grid-row: 4; }
-.lx-etapa[data-etapa="4"] { grid-row: 6; grid-column: 1 / -1; text-align: center; padding-top: 2rem; }
-.lx-foto { grid-column: 1; }
-.lx-etapa { grid-column: 2; }
-.lx-frente, .lx-lupa, .lx-trilho, .lx-dica, .lx-brilho { display: none; }
+.lx-etapa[data-etapa="4"] { text-align: center; }
+.lx-lupa, .lx-trilho, .lx-dica { display: none; }
 
 .lx-etapa h3 { margin: .9rem 0 0; font: 300 clamp(1.8rem, 3vw, 2.7rem)/1.08 var(--lx-serifa); color: var(--lx-marfim); }
 .lx-etapa p { margin: 1rem 0 0; line-height: 1.7; max-width: 30em; }
@@ -167,82 +160,71 @@
   .lx-hero__rodape { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.1rem; padding-bottom: 1.6rem; }
   .lx-rolar { display: none; }
   .lx-legenda { display: none; }
-  .lx-palco { grid-template-columns: 1fr; }
-  .lx-foto, .lx-etapa { grid-column: 1; grid-row: auto !important; }
-  .lx-etapa { margin-bottom: 2.5rem; }
+  .lx-cartao { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 
 /* =====================================================================
-   COM JS E MOVIMENTO (html.sala-viva): a tela fica presa e a rolagem
-   reforma a sala. A JS só muda --p (0 a 1) e as variáveis de cada etapa.
+   COM JS E MOVIMENTO (html.sala-viva): cada cartão ocupa a tela e fica
+   parado no alto (sticky) enquanto o seguinte sobe por cima dele, no
+   ritmo do dedo. A página rola normal: nada de rolagem "presa".
+   O main.js só passa dois números para cada cartão:
+   --chega (0 = ainda embaixo, 1 = já ocupa a tela) e
+   --cobre (0 = livre, 1 = o próximo cartão já o cobriu todo).
    ===================================================================== */
-/* Altura = o caminho da rolagem. Mais alto = a obra anda mais devagar. */
-html.sala-viva .lx-obra { height: 1180vh; }
-html.sala-viva .lx-palco {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip;
-  display: block; padding: 0;
+html.sala-viva .lx-palco { display: block; padding: 0; }
+html.sala-viva .lx-cartao {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  display: block; background: var(--lx-noite);
+  box-shadow: 0 -30px 60px rgba(0, 0, 0, .55);
+  /* o cartão de baixo "afunda" um pouco enquanto o próximo sobe */
+  transform: scale(calc(1 - var(--cobre, 0) * .06)); transform-origin: 50% 0;
+  border-radius: calc(var(--cobre, 0) * 22px);
 }
-html.sala-viva .lx-fotos {
-  display: block; position: absolute; inset: 0; overflow: hidden;
-  /* --foco (main.js): na pintura a câmera chega perto da parede da esquerda */
-  transform: scale(calc(1.07 - var(--p, 0) * .07 + var(--foco, 0) * .28));
-  transform-origin: calc(50% - var(--foco, 0) * 45%) 45%; will-change: transform;
+html.sala-viva .lx-cartao[data-etapa="0"] { box-shadow: none; }
+html.sala-viva .lx-foto {
+  position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0;
+  /* a foto se acomoda enquanto o cartão sobe */
+  transform: scale(calc(1.1 - var(--chega, 1) * .1)); will-change: transform;
 }
-html.sala-viva .lx-foto { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
-/* pintura: a tinta nova desce do teto para o chão */
-html.sala-viva .lx-foto[data-etapa="1"] { clip-path: inset(0 0 calc(100% - var(--a1, 0) * 100%) 0); }
-/* gesso: o teto novo entra da esquerda para a direita */
-html.sala-viva .lx-foto[data-etapa="2"] { clip-path: inset(0 calc(100% - var(--a2, 0) * 100%) 0 0); }
-/* elétrica: a luz acende */
-html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3, 0); }
-/* pronto: a sala terminada aparece por cima da elétrica */
-html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
-html.sala-viva .lx-frente {
-  display: block; position: absolute; z-index: 2; pointer-events: none; background: var(--lx-ouro-claro);
-  box-shadow: 0 0 18px 2px rgba(221, 195, 155, .55);
-}
-html.sala-viva .lx-frente--1 { left: 0; right: 0; height: 1px; top: calc(var(--a1, 0) * 100%); opacity: var(--f1, 0); }
-html.sala-viva .lx-frente--2 { top: 0; bottom: 0; width: 1px; left: calc(var(--a2, 0) * 100%); opacity: var(--f2, 0); }
-html.sala-viva .lx-brilho {
-  display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(60% 50% at 50% 18%, rgba(255, 214, 160, .5), rgba(255, 190, 110, 0) 70%);
-  opacity: var(--b3, 0);
-}
-html.sala-viva .lx-fotos::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+/* sombra para o texto ficar legível em cima da foto */
+html.sala-viva .lx-cartao::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    linear-gradient(to right, rgba(14,12,10,.78), rgba(14,12,10,.2) 45%, rgba(14,12,10,0) 70%),
+    linear-gradient(to right, rgba(14,12,10,.8), rgba(14,12,10,.25) 45%, rgba(14,12,10,0) 70%),
     linear-gradient(to top, rgba(14,12,10,.6), rgba(14,12,10,0) 35%);
 }
+html.sala-viva .lx-cartao[data-etapa="4"]::before {
+  background: radial-gradient(60% 55% at 50% 50%, rgba(14,12,10,.7), rgba(14,12,10,.15) 80%);
+}
+/* escurece o cartão que está sendo coberto */
+html.sala-viva .lx-cartao::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: #000; opacity: calc(var(--cobre, 0) * .65);
+}
 
-/* os textos de cada etapa ficam num cartão; só o da etapa atual aparece */
-html.sala-viva .lx-textos { display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-html.sala-viva .lx-textos::before {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(55% 50% at 50% 50%, rgba(14, 12, 10, .6), rgba(14, 12, 10, 0) 75%);
-  opacity: var(--fim, 0);
-}
+/* o texto de cada cartão entra quando o cartão chega (classe .visto) */
 html.sala-viva .lx-etapa {
-  position: absolute; left: var(--lx-margem); top: 50%; width: min(29rem, 40vw);
+  position: absolute; z-index: 2; left: var(--lx-margem); top: 50%; width: min(29rem, 40vw);
   margin: 0; padding: 0; text-align: left;
-  opacity: 0; transform: translateY(calc(-50% + 1.5rem)); pointer-events: none;
-  transition: opacity .6s var(--lx-suave), transform .8s var(--lx-suave);
+  opacity: 0; transform: translateY(calc(-50% + 1.5rem));
+  transition: opacity .7s var(--lx-suave), transform .9s var(--lx-suave);
 }
-html.sala-viva .lx-etapa.ativa { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+html.sala-viva .lx-cartao.visto .lx-etapa { opacity: 1; transform: translateY(-50%); }
 html.sala-viva .lx-etapa[data-etapa="4"] {
   left: 50%; width: min(46rem, 88vw); text-align: center;
   transform: translate(-50%, calc(-50% + 1.5rem));
 }
-html.sala-viva .lx-etapa[data-etapa="4"].ativa { transform: translate(-50%, -50%); }
+html.sala-viva .lx-cartao.visto .lx-etapa[data-etapa="4"] { transform: translate(-50%, -50%); }
 html.sala-viva .lx-etapa h3 { font-size: clamp(2.2rem, 3.8vw, 3.6rem); }
 
 /* lupa: o close da parede mostra o acabamento escolhido */
 html.sala-viva .lx-lupa {
-  display: block; position: absolute; z-index: 4; right: calc(var(--lx-margem) + 8.5rem); top: 50%;
-  width: clamp(12rem, 26vw, 22rem); aspect-ratio: 1; margin: 0;
-  opacity: var(--lupa, 0); transform: translateY(-50%) scale(calc(.92 + var(--lupa, 0) * .08));
-  transition: opacity .5s var(--lx-suave), transform .6s var(--lx-suave); pointer-events: none;
+  display: block; position: absolute; z-index: 2; right: calc(var(--lx-margem) + 4rem); top: 50%;
+  width: clamp(12rem, 24vw, 20rem); aspect-ratio: 1; margin: 0; pointer-events: none;
+  opacity: 0; transform: translateY(-50%) scale(.92);
+  transition: opacity .7s var(--lx-suave) .15s, transform .9s var(--lx-suave) .15s;
 }
+html.sala-viva .lx-cartao.visto .lx-lupa { opacity: 1; transform: translateY(-50%) scale(1); }
 .lx-lupa__vidro {
   position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
   box-shadow: 0 0 0 1px rgba(243,238,230,.35), 0 0 0 8px rgba(14,12,10,.35), 0 30px 60px rgba(0,0,0,.45);
@@ -255,72 +237,47 @@ html.sala-viva .lx-lupa {
 }
 .lx-lupa figcaption span { color: var(--lx-ouro); }
 
-/* trilho à direita: em que etapa a obra está */
-html.sala-viva .lx-trilho {
-  display: flex; flex-direction: column; gap: 1.5rem; position: absolute; z-index: 4;
-  right: var(--lx-margem); top: 50%; transform: translateY(-50%); margin: 0; padding: .2rem 1.3rem .2rem 0;
-  list-style: none; text-align: right;
-  font: 500 .68rem/1 var(--lx-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--lx-apoio);
-}
-html.sala-viva .lx-trilho::before,
-html.sala-viva .lx-trilho::after { content: ""; position: absolute; right: 0; top: 0; width: 1px; }
-html.sala-viva .lx-trilho::before { bottom: 0; background: var(--lx-linha); }
-html.sala-viva .lx-trilho::after { height: calc(var(--p, 0) * 100%); background: var(--lx-ouro); }
-.lx-trilho li { transition: color .4s; }
-.lx-trilho li.ativa { color: var(--lx-marfim); }
+/* "Role para reformar" no primeiro cartão: some quando o próximo começa a subir */
 html.sala-viva .lx-dica {
-  display: block; position: absolute; z-index: 4; left: 50%; bottom: 2rem; transform: translateX(-50%); margin: 0;
+  display: block; position: absolute; z-index: 2; left: 50%; bottom: 2rem; transform: translateX(-50%); margin: 0;
   font: 500 .7rem/1 var(--lx-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--lx-texto);
-  transition: opacity .5s;
+  opacity: calc(1 - var(--cobre, 0) * 5);
 }
-html.sala-viva .lx-dica.some { opacity: 0; }
 
 @media (max-width: 760px) {
-  /* No celular a foto inteira não cabe em pé. A faixa de fotos fica do
-     tamanho da foto (16:9 na altura da tela) e anda de lado como uma
-     câmera: parede da esquerda na pintura, segue o teto no gesso, para
-     nas luzes da direita na elétrica e volta ao centro no fim.
-     --cx (0 = esquerda, 1 = direita) e --zoom vêm do main.js. */
-  html.sala-viva .lx-fotos {
-    inset: 0 auto 0 0; height: 100%;
-    width: max(100%, 100vh * 16 / 9); width: max(100%, 100svh * 16 / 9);
-    transform: translateX(calc((100vw - 100%) * var(--cx, .5))) scale(var(--zoom, 1));
-    transform-origin: calc(var(--cx, .5) * 100%) 0;
-  }
-  /* gesso no celular: mesmo efeito, no ritmo da câmera (--a2c) */
-  html.sala-viva .lx-foto[data-etapa="2"] { clip-path: inset(0 calc(100% - var(--a2c, 0) * 100%) 0 0); }
-  html.sala-viva .lx-frente--2 { left: calc(var(--a2c, 0) * 100%); opacity: var(--f2c, 0); }
-  html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3c, 0); }
-  html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
-  html.sala-viva .lx-fotos::after {
-    background: linear-gradient(to top, rgba(14,12,10,.92), rgba(14,12,10,.55) 38%, rgba(14,12,10,0) 62%);
+  /* No celular a foto fica na parte de cima do cartão (a foto deitada não
+     cabe inteira em pé) e o texto embaixo, no fundo escuro.
+     --x escolhe que parte da sala aparece em cada etapa. */
+  html.sala-viva .lx-cartao { --alto-foto: 58%; }
+  html.sala-viva .lx-cartao[data-etapa="1"] { --alto-foto: 48%; }
+  html.sala-viva .lx-foto { bottom: auto; height: var(--alto-foto); object-position: var(--x, 50%) 50%; transform-origin: 50% 0; }
+  html.sala-viva .lx-foto[data-etapa="0"] { --x: 30%; }
+  html.sala-viva .lx-foto[data-etapa="1"] { --x: 15%; }
+  html.sala-viva .lx-foto[data-etapa="2"] { --x: 50%; }
+  html.sala-viva .lx-foto[data-etapa="3"] { --x: 80%; }
+  html.sala-viva .lx-cartao::before,
+  html.sala-viva .lx-cartao[data-etapa="4"]::before {
+    background: linear-gradient(to top, var(--lx-noite) calc(100% - var(--alto-foto)), rgba(14,12,10,0) calc(100% - var(--alto-foto) + 16%));
   }
   html.sala-viva .lx-etapa,
   html.sala-viva .lx-etapa[data-etapa="4"] {
-    left: 1.25rem; right: 1.25rem; width: auto; top: auto; bottom: 2.2rem;
+    left: 1.25rem; right: 1.25rem; width: auto; top: auto; bottom: 1.8rem; text-align: left;
     transform: translateY(1.5rem);
   }
-  html.sala-viva .lx-etapa.ativa,
-  html.sala-viva .lx-etapa[data-etapa="4"].ativa { transform: none; }
-  /* No celular os cartões ficam no mesmo lugar (embaixo): o que sai some
-     rápido e o novo só entra depois, para os textos não se misturarem. */
-  html.sala-viva .lx-etapa { transition: opacity .2s ease, transform .25s ease; }
-  html.sala-viva .lx-etapa.ativa { transition: opacity .5s var(--lx-suave) .18s, transform .7s var(--lx-suave) .18s; }
+  html.sala-viva .lx-etapa[data-etapa="4"] { text-align: center; }
+  html.sala-viva .lx-cartao.visto .lx-etapa,
+  html.sala-viva .lx-cartao.visto .lx-etapa[data-etapa="4"] { transform: none; }
   html.sala-viva .lx-etapa h3 { font-size: 2rem; }
   html.sala-viva .lx-etapa p { font-size: .95rem; }
-  html.sala-viva .lx-lupa { right: 1.25rem; top: 5.5rem; width: 9.5rem; transform: scale(calc(.92 + var(--lupa, 0) * .08)); }
+  html.sala-viva .lx-lupa { right: 1rem; top: 1rem; width: 7.5rem; transform: scale(.92); }
+  html.sala-viva .lx-cartao.visto .lx-lupa { transform: scale(1); }
   .lx-lupa figcaption { margin-top: .7rem; font-size: .62rem; }
-  html.sala-viva .lx-trilho {
-    flex-direction: row; top: 5.6rem; left: 1.25rem; right: auto; transform: none;
-    gap: 1rem; padding: 0; font-size: .6rem; letter-spacing: .16em;
-  }
-  html.sala-viva .lx-trilho::before, html.sala-viva .lx-trilho::after { display: none; }
   html.sala-viva .lx-dica { display: none; }
   .lx-acab { gap: .7rem; }
   .lx-acab img { width: 2.9rem; height: 2.9rem; }
 }
-/* No celular, o botão flutuante do WhatsApp sai enquanto a obra está
-   presa na tela, para não cobrir o texto (o cartão final tem o botão). */
+/* No celular, o botão flutuante do WhatsApp sai enquanto a obra ocupa
+   a tela, para não cobrir o texto (o cartão final tem o botão). */
 @media (max-width: 760px) {
   html.na-sala .zap-flutuante { opacity: 0; visibility: hidden; pointer-events: none; }
 }

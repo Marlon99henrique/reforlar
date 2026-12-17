@@ -400,11 +400,12 @@ function preencherAno() {
 
 /* =====================================================================
    A OBRA, ETAPA POR ETAPA (seção #obra-parede)
-   A tela fica presa e a rolagem reforma a sala: a foto do "antes" vira
-   a da pintura (a tinta desce do teto), depois a do gesso (o teto entra
-   da esquerda), a da luz acesa e, no "Pronto", a sala terminada. Esta função só calcula o quanto
-   a pessoa já rolou (--p, de 0 a 1) e passa os números para o CSS
-   (css/home.css). Os botões de acabamento trocam o close e a foto da parede.
+   Cinco cartões (antes, pintura, gesso, elétrica, pronto), cada um com a
+   sua foto e o seu texto. Ao rolar, cada cartão ocupa a tela e o seguinte
+   sobe por cima dele, como uma pilha de fotos. A página rola normal; esta
+   função só diz ao CSS (css/home.css) o quanto cada cartão já chegou
+   (--chega) e o quanto já foi coberto (--cobre). Os botões de acabamento
+   trocam o close e a foto da parede.
    - Sem JavaScript ou com "reduzir movimento": as etapas ficam uma
      embaixo da outra, paradas, e os botões de acabamento continuam
      funcionando (com JS).
@@ -450,7 +451,6 @@ function iniciarSala() {
       carregarFotosTinta(); prepararFotos();
     }
   }
-  let escolheu = false;   // a pessoa tocou num botão: a troca automática para
   let atual = '';
 
   function mostrarAcabamento(chave) {
@@ -475,124 +475,36 @@ function iniciarSala() {
       else if (nova.complete) trocar(); else nova.addEventListener('load', trocar, { once: true });
     }
   }
-  botoes.forEach((b) => b.addEventListener('click', () => {
-    escolheu = true;
-    mostrarAcabamento(b.dataset.acabamento);
-  }));
+  botoes.forEach((b) => b.addEventListener('click', () => mostrarAcabamento(b.dataset.acabamento)));
 
   if (menosMovimento() || !window.requestAnimationFrame) return;
   document.documentElement.classList.add('sala-viva');
 
-  const cabeca = secao.querySelector('.lx-cabeca');
+  // Com movimento: cada cartão (foto + texto) ocupa a tela e fica parado no
+  // alto; o cartão seguinte sobe por cima dele no ritmo do dedo. A rolagem
+  // é a da própria página, então anda exatamente como a pessoa rola.
   const palco = secao.querySelector('.lx-palco');
-  const fotos = Array.from(secao.querySelectorAll('.lx-foto'));
-  const etapas = Array.from(secao.querySelectorAll('.lx-etapa'));
-  const passos = Array.from(secao.querySelectorAll('.lx-trilho li'));
-  const dica = secao.querySelector('.lx-dica');
+  const cartoes = Array.from(secao.querySelectorAll('.lx-cartao'));
 
-  // Onde cada etapa começa (em fração da rolagem) e para onde a página
-  // rola quando alguém chega numa etapa pelo teclado.
-  const COMECO = [0, 0.1, 0.39, 0.63, 0.87];
-  const ALVO = [0.04, 0.32, 0.55, 0.8, 0.96];
-
-  // A rolagem real (0 a 1) não anda no mesmo ritmo da obra: cada pedaço
-  // da obra ganha o seu trecho de rolagem. [rolagem, obra] em pares.
-  // - antes e a tinta descendo: 0 a 15% da rolagem;
-  // - os 4 acabamentos (lisa, grafiato, marmorato, textura): 15% a 61%,
-  //   mais ou menos uma tela de rolagem para cada um, para dar tempo de ver cada cor;
-  // - gesso, elétrica e pronto: o resto.
-  const RITMO = [[0, 0], [0.15, 0.27], [0.61, 0.39], [1, 1]];
-  function linha(v, de, para) {
-    for (let k = 1; k < RITMO.length; k++) {
-      const [a0, b0] = [RITMO[k - 1][de], RITMO[k - 1][para]];
-      const [a1, b1] = [RITMO[k][de], RITMO[k][para]];
-      if (v <= a1 || k === RITMO.length - 1) return b0 + (b1 - b0) * limita((v - a0) / (a1 - a0), 0, 1);
-    }
-    return v;
-  }
-  const obraDe = (rolou) => linha(rolou, 0, 1);
-  const rolagemDe = (obra) => linha(obra, 1, 0);
-
-  const entre = (v, a, b) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const ponta = (t) => Math.sin(Math.PI * t);   // 0 no começo e no fim, 1 no meio
-
-  function medidas() {
-    const caixa = secao.getBoundingClientRect();
-    const alto = cabeca ? cabeca.offsetHeight : 0;
-    const topo = caixa.top + alto;                          // onde a tela presa começa
-    // Usa a altura da própria tela presa (100svh), e não a da janela: no
-    // celular a barra do navegador some e volta durante a rolagem, a janela
-    // muda de altura e a conta pulava (a foto dava um salto de lado).
-    const telaPresa = palco ? palco.offsetHeight : window.innerHeight;
-    const percurso = caixa.height - alto - telaPresa;
-    return { topo, percurso };
-  }
-
-  let ultimo = -1;
   let pedido = false;
   function atualizar() {
     pedido = false;
-    const { topo, percurso } = medidas();
-    const rolou = percurso > 0 ? limita(-topo / percurso, 0, 1) : 0;
-    const p = obraDe(rolou);
-    if (p === ultimo) return;
-    ultimo = p;
-
-    const a1 = entre(p, 0.12, 0.27);
-    const a2 = entre(p, 0.42, 0.56);
-    const a3 = entre(p, 0.66, 0.78);
-    const a2c = entre(p, 0.41, 0.6);
-    const v = {
-      '--p': p, '--a1': a1, '--a2': a2, '--a3': a3,
-      '--f1': ponta(a1), '--f2': ponta(a2),
-      '--b3': ponta(entre(p, 0.64, 0.84)) * 0.8,
-      '--fim': entre(p, 0.85, 0.9),
-      // No "Pronto" a foto da sala terminada aparece por cima da elétrica
-      '--a4': entre(p, 0.86, 0.92),
-      '--lupa': entre(p, 0.2, 0.27) * (1 - entre(p, 0.36, 0.39)),
-      // Câmera do celular (o CSS só usa em tela estreita). Mesmo caminho de
-      // antes (centro → parede da esquerda → segue o teto do gesso até a
-      // direita → tour da sala na elétrica → centro), mas mais devagar e com
-      // menos vai e vem, para a foto não correr de lado mais rápido que o dedo.
-      '--cx': 0.5 - 0.5 * entre(p, 0.02, 0.14) + 0.85 * a2c
-        - 0.65 * entre(p, 0.64, 0.8) + 0.3 * entre(p, 0.8, 0.9),
-      // No celular o teto do gesso entra um pouco mais devagar, junto com a câmera
-      '--a2c': a2c, '--f2c': ponta(a2c),
-      // No celular a foto da elétrica entra quando o texto da elétrica começa
-      '--a3c': entre(p, 0.63, 0.68),
-      // No computador a câmera chega perto da parede da esquerda na pintura
-      '--foco': entre(p, 0.03, 0.12) * (1 - entre(p, 0.36, 0.43)),
-      '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.58, 0.64)),
-    };
-    for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
-
-    // Foto que já ficou toda coberta pela seguinte sai da tela (visibility),
-    // para o celular não ter que desenhar fotos grandes que ninguém vê.
-    // As que ainda vão aparecer continuam na tela, já prontas.
-    const ve = [
-      a1 < 1,                       // antes: some quando a tinta cobre tudo
-      Math.min(a2, a2c) < 1,        // pintura: some quando o gesso cobre tudo
-      p < 0.78,                     // gesso: some quando a luz acende de vez
-      v['--a4'] < 1,                // elétrica: some quando a sala pronta aparece toda
-      true,                         // pronto
-    ];
-    fotos.forEach((f) => {
-      const i = Number(f.dataset.etapa);
-      f.style.visibility = ve[i] === false ? 'hidden' : '';
+    const alto = palco.offsetHeight / cartoes.length || window.innerHeight;  // um cartão = uma tela
+    const caixa = palco.getBoundingClientRect();
+    if (caixa.bottom < -alto || caixa.top > window.innerHeight + alto) return;  // longe da tela
+    cartoes.forEach((cartao, i) => {
+      // onde o cartão estaria sem o "sticky": i telas abaixo do começo
+      const topo = caixa.top + i * alto;
+      const chega = limita(1 - topo / alto, 0, 1);
+      const proximo = cartoes[i + 1] ? limita(1 - (topo + alto) / alto, 0, 1) : 0;
+      cartao.style.setProperty('--chega', chega.toFixed(4));
+      cartao.style.setProperty('--cobre', proximo.toFixed(4));
+      // o texto entra quando o cartão já mostrou mais da metade
+      if (chega > 0.45) cartao.classList.add('visto');
+      // cartão todo coberto sai da tela, para o celular não desenhar à toa
+      cartao.style.visibility = proximo >= 1 && i < cartoes.length - 1 ? 'hidden' : '';
     });
-
-    // Durante a pintura, o close troca sozinho de acabamento
-    if (!escolheu) {
-      const i = limita(Math.floor((p - 0.27) / 0.1 * botoes.length), 0, botoes.length - 1);
-      if (botoes[i]) mostrarAcabamento(botoes[i].dataset.acabamento);
-    }
-
-    let ativa = 0;
-    COMECO.forEach((c, i) => { if (p >= c) ativa = i; });
-    etapas.forEach((e, i) => e.classList.toggle('ativa', i === ativa));
-    passos.forEach((li, i) => li.classList.toggle('ativa', i === Math.min(ativa, 3) - 1));
-    if (dica) dica.classList.toggle('some', rolou > 0.02);
-    document.documentElement.classList.toggle('na-sala', topo <= 0 && p < 1);
+    document.documentElement.classList.toggle('na-sala', caixa.top <= 0 && caixa.bottom > window.innerHeight);
   }
   function pedir() {
     if (pedido) return;
@@ -600,17 +512,7 @@ function iniciarSala() {
     requestAnimationFrame(atualizar);
   }
   window.addEventListener('scroll', pedir, { passive: true });
-  window.addEventListener('resize', () => { ultimo = -1; pedir(); });
-
-  // Quem navega pelo teclado: leva a rolagem até a etapa do botão focado
-  secao.addEventListener('focusin', (evento) => {
-    const etapa = evento.target.closest('.lx-etapa');
-    const i = etapas.indexOf(etapa);
-    if (i < 0 || etapa.classList.contains('ativa')) return;
-    const { topo, percurso } = medidas();
-    window.scrollTo(0, window.scrollY + topo + rolagemDe(ALVO[i]) * percurso);
-  });
-
+  window.addEventListener('resize', pedir);
   atualizar();
 }
 
