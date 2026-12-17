@@ -261,7 +261,8 @@ html.sala-viva .lx-dica {
   }
   html.sala-viva .lx-etapa,
   html.sala-viva .lx-etapa[data-etapa="4"] {
-    left: 1.25rem; right: 1.25rem; width: auto; top: auto; bottom: 1.8rem; text-align: left;
+    /* o texto fica logo embaixo da foto: sobe junto com ela */
+    left: 1.25rem; right: 1.25rem; width: auto; top: calc(var(--alto-foto) - 3rem); bottom: auto; text-align: left;
     transform: translateY(1.5rem);
   }
   html.sala-viva .lx-etapa[data-etapa="4"] { text-align: center; }

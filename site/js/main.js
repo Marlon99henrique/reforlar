@@ -436,7 +436,7 @@ function iniciarSala() {
   // As fotos grandes da obra são preparadas (baixadas e decodificadas) antes
   // de a pessoa chegar, para nenhuma piscar na primeira vez que aparece.
   function prepararFotos() {
-    secao.querySelectorAll('.lx-foto').forEach((f) => {
+    secao.querySelectorAll('.lx-foto, .lx-lupa img').forEach((f) => {
       f.loading = 'eager';
       if (f.decode) f.decode().catch(() => {});
     });
