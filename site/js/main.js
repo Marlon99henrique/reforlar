@@ -432,14 +432,22 @@ function iniciarSala() {
       fotosTinta[chave] = img;
     });
   }
+  // As fotos grandes da obra são preparadas (baixadas e decodificadas) antes
+  // de a pessoa chegar, para nenhuma piscar na primeira vez que aparece.
+  function prepararFotos() {
+    secao.querySelectorAll('.lx-foto').forEach((f) => {
+      f.loading = 'eager';
+      if (f.decode) f.decode().catch(() => {});
+    });
+  }
   if (fotoTinta) {
     if ('IntersectionObserver' in window) {
       const olho = new IntersectionObserver((itens) => {
-        if (itens.some((i) => i.isIntersecting)) { carregarFotosTinta(); olho.disconnect(); }
+        if (itens.some((i) => i.isIntersecting)) { carregarFotosTinta(); prepararFotos(); olho.disconnect(); }
       }, { rootMargin: '600px 0px' });
       olho.observe(secao);
     } else {
-      carregarFotosTinta();
+      carregarFotosTinta(); prepararFotos();
     }
   }
   let escolheu = false;   // a pessoa tocou num botão: a troca automática para
@@ -462,7 +470,9 @@ function iniciarSala() {
       carregarFotosTinta();
       const nova = fotosTinta[chave];
       const trocar = () => { if (atual === chave) fotoTinta.src = nova.src; };
-      if (nova.complete) trocar(); else nova.addEventListener('load', trocar, { once: true });
+      // decode() espera a foto estar pronta para a troca não piscar
+      if (nova.decode) nova.decode().then(trocar, trocar);
+      else if (nova.complete) trocar(); else nova.addEventListener('load', trocar, { once: true });
     }
   }
   botoes.forEach((b) => b.addEventListener('click', () => {
@@ -537,15 +547,15 @@ function iniciarSala() {
     };
     for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
 
-    // Foto que está toda coberta ou ainda apagada sai da tela (visibility),
-    // para o celular não ter que desenhar 5 fotos grandes a cada quadro.
-    const a4 = v['--a4'];
+    // Foto que já ficou toda coberta pela seguinte sai da tela (visibility),
+    // para o celular não ter que desenhar fotos grandes que ninguém vê.
+    // As que ainda vão aparecer continuam na tela, já prontas.
     const ve = [
-      a1 < 1,                                        // antes: some quando a tinta cobre tudo
-      a1 > 0 && Math.min(a2, a2c) < 1,                // pintura
-      Math.max(a2, a2c) > 0 && p < 0.78 && a4 < 1,    // gesso: some quando a luz acende de vez
-      Math.max(a3, v['--a3c']) > 0 && a4 < 1,         // elétrica
-      a4 > 0,                                         // pronto
+      a1 < 1,                       // antes: some quando a tinta cobre tudo
+      Math.min(a2, a2c) < 1,        // pintura: some quando o gesso cobre tudo
+      p < 0.78,                     // gesso: some quando a luz acende de vez
+      v['--a4'] < 1,                // elétrica: some quando a sala pronta aparece toda
+      true,                         // pronto
     ];
     fotos.forEach((f) => {
       const i = Number(f.dataset.etapa);
