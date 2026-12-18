@@ -178,7 +178,9 @@
    ===================================================================== */
 html.sala-viva .lx-obra { height: 560vh; }
 html.sala-viva .lx-palco {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip;
+  /* lvh = altura da tela com a barra do navegador escondida. Assim, quando
+     a barra some no celular, não sobra faixa preta embaixo da foto. */
+  position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip;
   display: block; padding: 0;
 }
 html.sala-viva .lx-fotos {
@@ -286,7 +288,7 @@ html.sala-viva .lx-dica.some { opacity: 0; }
      --cx (0 = esquerda, 1 = direita) e --zoom vêm do main.js. */
   html.sala-viva .lx-fotos {
     inset: 0 auto 0 0; height: 100%;
-    width: max(100%, 100vh * 16 / 9); width: max(100%, 100svh * 16 / 9);
+    width: max(100%, 100vh * 16 / 9); width: max(100%, 100lvh * 16 / 9);
     transform: translateX(calc((100vw - 100%) * var(--cx, .5))) scale(var(--zoom, 1));
     transform-origin: calc(var(--cx, .5) * 100%) 0;
   }
@@ -312,6 +314,9 @@ html.sala-viva .lx-dica.some { opacity: 0; }
   }
   html.sala-viva .lx-trilho::before, html.sala-viva .lx-trilho::after { display: none; }
   html.sala-viva .lx-dica { display: none; }
+  /* Os textos ficam na parte da tela que aparece de verdade (dvh), para a
+     barra do navegador não cobrir o botão quando ela está à mostra. */
+  html.sala-viva .lx-textos { bottom: auto; height: 100svh; height: 100dvh; }
   .lx-acab { gap: .7rem; }
   .lx-acab img { width: 2.9rem; height: 2.9rem; }
 }

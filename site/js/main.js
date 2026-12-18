@@ -480,6 +480,7 @@ function iniciarSala() {
   const etapas = Array.from(secao.querySelectorAll('.lx-etapa'));
   const passos = Array.from(secao.querySelectorAll('.lx-trilho li'));
   const dica = secao.querySelector('.lx-dica');
+  const palco = secao.querySelector('.lx-palco');
 
   // Onde cada etapa começa (em fração da rolagem) e para onde a página
   // rola quando alguém chega numa etapa pelo teclado.
@@ -514,7 +515,9 @@ function iniciarSala() {
     const caixa = secao.getBoundingClientRect();
     const alto = cabeca ? cabeca.offsetHeight : 0;
     const topo = caixa.top + alto;                          // onde a tela presa começa
-    const percurso = caixa.height - alto - window.innerHeight;
+    // Usa a altura da tela presa (fixa), não a da janela: no celular a janela
+    // muda quando a barra do navegador some e a rolagem dava um tranco.
+    const percurso = caixa.height - alto - (palco ? palco.offsetHeight : window.innerHeight);
     return { topo, percurso };
   }
 
