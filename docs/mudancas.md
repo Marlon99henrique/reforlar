@@ -13,3 +13,4 @@
 - 2026-12-17: Obra: a foto da pintura agora troca com o botão de acabamento (lisa, grafiato, marmorato, textura), usando as fotos novas da sala.
 - 2026-12-17: Obra: fotos novas do gesso (gesso.jpg) e da elétrica (eletrica.jpg). O início continua com luxo.jpg.
 - 2026-12-17: Obra: no "Pronto", depois da elétrica, aparece a foto da sala terminada (pronta.jpg).
+- 2026-12-17: Obra: rolagem mais leve do início para a pintura (a câmera não recalcula o ponto de apoio a cada quadro e a tinta começa a descer antes). Na pintura cada acabamento ganha mais espaço de rolagem e há uma pausa mínima entre as trocas, então um giro da roda não passa por várias tintas de uma vez.

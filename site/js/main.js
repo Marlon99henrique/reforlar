@@ -461,8 +461,11 @@ function iniciarSala() {
     if (fotoTinta) {
       carregarFotosTinta();
       const nova = fotosTinta[chave];
+      // Só troca depois que a foto nova já está pronta para desenhar
+      // (decode), assim a rolagem não engasga na hora da troca.
       const trocar = () => { if (atual === chave) fotoTinta.src = nova.src; };
-      if (nova.complete) trocar(); else nova.addEventListener('load', trocar, { once: true });
+      const preparar = () => { if (nova.decode) nova.decode().then(trocar, trocar); else trocar(); };
+      if (nova.complete) preparar(); else nova.addEventListener('load', preparar, { once: true });
     }
   }
   botoes.forEach((b) => b.addEventListener('click', () => {
@@ -480,8 +483,29 @@ function iniciarSala() {
 
   // Onde cada etapa começa (em fração da rolagem) e para onde a página
   // rola quando alguém chega numa etapa pelo teclado.
-  const COMECO = [0, 0.1, 0.39, 0.63, 0.87];
-  const ALVO = [0.04, 0.32, 0.55, 0.8, 0.96];
+  const COMECO = [0, 0.07, 0.39, 0.63, 0.87];
+  const ALVO = [0.04, 0.2, 0.55, 0.8, 0.96];
+
+  // Troca automática dos acabamentos na pintura. Cada um ganha uma faixa
+  // larga da rolagem (de 0.18 a 0.38, uns 23% da altura da tela cada) e
+  // entre uma troca e outra há uma pausa mínima: um giro rápido da roda
+  // não passa por várias tintas de uma vez, vai direto para a da posição.
+  const ACAB_INICIO = 0.18;
+  const ACAB_FIM = 0.38;
+  const PAUSA = 450;   // milissegundos entre duas trocas automáticas
+  let alvoAcab = -1;
+  let ultimaTroca = 0;
+  let relogio = null;
+  function seguirAcabamento() {
+    relogio = null;
+    if (escolheu || !botoes[alvoAcab]) return;
+    const falta = PAUSA - (performance.now() - ultimaTroca);
+    if (falta > 0) { relogio = setTimeout(seguirAcabamento, falta); return; }
+    const chave = botoes[alvoAcab].dataset.acabamento;
+    if (chave === atual) return;
+    mostrarAcabamento(chave);
+    ultimaTroca = performance.now();
+  }
 
   const entre = (v, a, b) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const ponta = (t) => Math.sin(Math.PI * t);   // 0 no começo e no fim, 1 no meio
@@ -503,7 +527,7 @@ function iniciarSala() {
     if (p === ultimo) return;
     ultimo = p;
 
-    const a1 = entre(p, 0.12, 0.27);
+    const a1 = entre(p, 0.08, 0.18);
     const a2 = entre(p, 0.42, 0.56);
     const a3 = entre(p, 0.66, 0.78);
     const v = {
@@ -513,24 +537,25 @@ function iniciarSala() {
       '--fim': entre(p, 0.85, 0.9),
       // No "Pronto" a foto da sala terminada aparece por cima da elétrica
       '--a4': entre(p, 0.86, 0.92),
-      '--lupa': entre(p, 0.2, 0.27) * (1 - entre(p, 0.36, 0.39)),
+      '--lupa': entre(p, 0.13, 0.18) * (1 - entre(p, 0.37, 0.4)),
       // Câmera do celular (o CSS só usa em tela estreita): centro → parede
       // da esquerda → acompanha o gesso pelo teto até a direita → na elétrica
       // volta devagar ao centro enquanto as luzes acendem
       // Elétrica = tour da sala pronta: da direita vai até a esquerda e volta ao meio
-      '--cx': 0.5 - 0.5 * entre(p, 0.04, 0.12) + a2 - entre(p, 0.64, 0.76) + 0.5 * entre(p, 0.77, 0.87),
+      '--cx': 0.5 - 0.5 * entre(p, 0.02, 0.09) + a2 - entre(p, 0.64, 0.76) + 0.5 * entre(p, 0.77, 0.87),
       // No celular a foto da elétrica entra logo que o texto da elétrica começa
       '--a3c': entre(p, 0.59, 0.64),
       // No computador a câmera chega perto da parede da esquerda na pintura
-      '--foco': entre(p, 0.03, 0.12) * (1 - entre(p, 0.36, 0.43)),
+      '--foco': entre(p, 0.02, 0.09) * (1 - entre(p, 0.36, 0.43)),
       '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.58, 0.64)),
     };
     for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
 
     // Durante a pintura, o close troca sozinho de acabamento
-    if (!escolheu) {
-      const i = limita(Math.floor((p - 0.27) / 0.1 * botoes.length), 0, botoes.length - 1);
-      if (botoes[i]) mostrarAcabamento(botoes[i].dataset.acabamento);
+    if (!escolheu && botoes.length) {
+      const fatia = (ACAB_FIM - ACAB_INICIO) / botoes.length;
+      alvoAcab = limita(Math.floor((p - ACAB_INICIO) / fatia), 0, botoes.length - 1);
+      if (!relogio) seguirAcabamento();   // se já tem uma troca esperando, ela pega o alvo novo
     }
 
     let ativa = 0;

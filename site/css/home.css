@@ -184,8 +184,12 @@ html.sala-viva .lx-palco {
 html.sala-viva .lx-fotos {
   display: block; position: absolute; inset: 0; overflow: hidden;
   /* --foco (main.js): na pintura a câmera chega perto da parede da esquerda */
-  transform: scale(calc(1.07 - var(--p, 0) * .07 + var(--foco, 0) * .28));
-  transform-origin: calc(50% - var(--foco, 0) * 45%) 45%; will-change: transform;
+  /* O ponto de apoio fica parado (mexer nele a cada quadro deixava a rolagem
+     pesada); o deslocamento para a esquerda vem do translateX, que dá o
+     mesmo resultado. */
+  transform: translateX(calc(var(--foco, 0) * 45% * (.07 - var(--p, 0) * .07 + var(--foco, 0) * .28)))
+             scale(calc(1.07 - var(--p, 0) * .07 + var(--foco, 0) * .28));
+  transform-origin: 50% 45%; will-change: transform;
 }
 html.sala-viva .lx-foto { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 /* pintura: a tinta nova desce do teto para o chão */
