@@ -15,3 +15,4 @@
 - 2026-12-17: Obra: no "Pronto", depois da elétrica, aparece a foto da sala terminada (pronta.jpg).
 - 2026-12-17: Obra: rolagem mais leve do início para a pintura (a câmera não recalcula o ponto de apoio a cada quadro e a tinta começa a descer antes). Na pintura cada acabamento ganha mais espaço de rolagem e há uma pausa mínima entre as trocas, então um giro da roda não passa por várias tintas de uma vez.
 - 2026-12-17: Obra no celular: a tela presa agora ocupa a altura da tela com a barra do navegador escondida (lvh), então não sobra faixa preta embaixo. A rolagem passou a medir a altura dessa tela (fixa) e não a da janela, que muda quando a barra some; isso tirava o "tranco". Os textos ficam na parte visível (dvh) para o botão não sumir atrás da barra.
+- 2026-12-22: barra de rolagem dourada nas duas páginas (só no computador), no css/estilo.css.

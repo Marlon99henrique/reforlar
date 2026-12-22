@@ -14,6 +14,23 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 88px; }
+
+/* Barra de rolagem dourada. Só aparece no computador: no celular quem
+   manda é o aparelho. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #0E0C0A; }
+  ::-webkit-scrollbar-thumb {
+    min-height: 56px;
+    border: 3px solid #0E0C0A;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, #DDC39B, #A8834C) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #F3EEE6 padding-box; }
+}
+@supports not selector(::-webkit-scrollbar) { /* Firefox */
+  html { scrollbar-color: #C9A876 #0E0C0A; scrollbar-width: thin; }
+}
 body { background: var(--cor-noite); color: var(--cor-texto); font: 400 17px/1.65 var(--fonte-texto); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
