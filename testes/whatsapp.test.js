@@ -118,7 +118,7 @@ test('CONFIG: forma, número e chaves', () => {
   assert.equal(CONFIG.geral.nomeEmpresa, 'Reforlar');
   assert.equal(CONFIG.geral.whatsapp, '61981964972');
   assert.deepEqual(Object.keys(CONFIG.mensagens).sort(),
-    ['contato', 'eletrica', 'flutuante', 'gesso', 'hero', 'padrao', 'pintura']);
+    ['ambiente', 'contato', 'eletrica', 'flutuante', 'gesso', 'hero', 'padrao', 'pintura']);
   assert.deepEqual(Object.keys(CONFIG.mostrar).sort(), ['obras', 'opinioes', 'perguntas', 'quemFaz']);
   for (const valor of Object.values(CONFIG.mostrar)) assert.equal(typeof valor, 'boolean');
 });
@@ -127,8 +127,8 @@ test('toda mensagem do config começa com "Olá! Vi o site da Reforlar"', () => 
   for (const [chave, texto] of Object.entries(CONFIG.mensagens)) assert.ok(texto.startsWith(PREFIXO), chave);
 });
 
-test('a reserva da pintura é a mensagem do Verde sálvia', () => {
-  assert.equal(CONFIG.mensagens.pintura, mensagemDaCor('Verde sálvia'));
+test('modo: prototipo (versão prévia) ou real', () => {
+  assert.ok(['prototipo', 'real'].includes(CONFIG.modo));
 });
 
 test('toda chave data-wa do index.html existe em CONFIG.mensagens', () => {

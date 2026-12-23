@@ -4,6 +4,38 @@ Este guia explica como o site da Reforlar funciona, como trocar cada coisa e com
 
 O site está na **prévia**: no ar, mas fora do Google, até o seu irmão confirmar os textos. O que falta está em "O que ainda falta preencher". O passo a passo para lançar está em "Como publicar e como lançar".
 
+## Versão prévia e site real
+
+No começo de `site/js/config.js` há a linha `modo: 'prototipo'`.
+
+- **`'prototipo'`** é a versão prévia. Uma faixa dourada no alto avisa que o site está em desenvolvimento, e "Ver o que falta" abre a lista do que o seu irmão precisa mandar. Aparecem também as partes inventadas (obras, quem faz, opiniões e respostas), todas com a etiqueta "Exemplo".
+- **`'real'`** é o site de verdade. A faixa e todo exemplo somem sozinhos. Só aparecem as seções com a chave ligada em `mostrar`.
+
+O que é exemplo hoje e precisa ser trocado:
+
+| Parte | O que está lá | O que pedir |
+|---|---|---|
+| Obras | 2 casas criadas por IA (`site/img/obras/`), com bairros inventados | Fotos de antes e depois, do mesmo ângulo |
+| Quem vai na sua casa | Imagem do banco Coverr (`site/img/exemplo/`) e texto inventado | Foto, nome e história dele |
+| Opiniões | 3 opiniões inventadas | Opiniões reais, com o OK do cliente |
+| Perguntas | 6 respostas inventadas (visita grátis, garantia, pagamento) | As respostas dele |
+
+As fotos da sala, os dois vídeos e a parede com a luz são ilustrações. Podem ficar no site real, mas fotos e vídeos das obras dele valem mais.
+
+## As cenas "de perto" (Serviços)
+
+- **Pintura:** a parede é desenhada na hora pelo site (`site/js/perto.js`). A pessoa move a luz com o dedo, o mouse ou as setas do teclado. Se o aparelho não conseguir desenhar, aparece a foto `site/img/luz-parede.webp`.
+- **Gesso e elétrica:** são dois vídeos de 3 segundos que andam com a rolagem, `site/video/sanca.mp4` e `site/video/quadro.mp4`. Cada um tem uma foto com o mesmo nome (`.jpg`), que aparece antes de o vídeo carregar.
+
+**Para trocar por um vídeo seu:** filme deitado, de 3 a 6 segundos, com a câmera andando devagar e sem cortes. O melhor momento fica no fim, um pouco para a direita no gesso e para a esquerda na elétrica, porque o texto cobre o outro lado. Depois rode, na pasta do projeto (precisa do `imageio-ffmpeg`: `python -m pip install --user imageio-ffmpeg`):
+
+```
+python scripts/preparar_video.py meu-video.mp4 sanca
+python scripts/preparar_video.py meu-video.mp4 quadro
+```
+
+Ele troca o vídeo e a foto, já no tamanho certo. Os vídeos de hoje foram criados no computador por `scripts/cenas/gerar.py`.
+
 ## Como o projeto está organizado
 
 ```
@@ -13,11 +45,14 @@ site/                      ← o site. SÓ ESTA PASTA vai para a internet.
   css/cores-e-fontes.css   ← cores e letras (a "cara" do site)
   css/estilo.css           ← o resto do visual
   css/home.css             ← o visual do topo, da primeira tela e de "A obra, etapa por etapa"
+  css/perto.css            ← a faixa de prévia, o topo e as seções "de perto"
   js/config.js             ← número do WhatsApp, mensagens e chaves liga/desliga
   js/whatsapp.js           ← monta os links e a mensagem do formulário
+  js/perto.js              ← a luz na parede, os vídeos e a lista de conferência
   js/main.js               ← faz as luzes, as obras e o formulário funcionarem
   fonts/                   ← as letras Fraunces e Manrope (vão junto com o site)
   img/                     ← ícones e a imagem que aparece quando alguém manda o link
+  video/                   ← os vídeos do gesso e da elétrica
   img/sala/                ← as 4 fotos da sala (início e obra)
   img/acabamentos/         ← os closes dos acabamentos da pintura
   robots.txt, sitemap.xml  ← ajudam o Google a achar as páginas
@@ -29,7 +64,7 @@ docs/                      ← design e plano do site (não vão para o site, ma
 
 Cada seção do `index.html` começa com `<!-- ===== SEÇÃO: NOME ===== -->` e termina com `<!-- ===== FIM: NOME ===== -->`. Para achar uma parte, procure o nome com Ctrl+F.
 
-As seções, de cima para baixo: TOPO, INICIO, SERVICOS, OBRAS, COMO_FUNCIONA, QUEM_FAZ, OPINIOES, PERGUNTAS, CONTATO e RODAPE. Quatro delas (OBRAS, QUEM_FAZ, OPINIOES e PERGUNTAS) já estão prontas, mas escondidas: esperam o material do seu irmão.
+As seções, de cima para baixo: TOPO, INICIO, OBRA, SERVICOS, CONJUNTO, OBRAS, COMO_FUNCIONA, CONFERENCIA, QUEM_FAZ, OPINIOES, PERGUNTAS, CONTATO e RODAPE. Quatro delas (OBRAS, QUEM_FAZ, OPINIOES e PERGUNTAS) mostram exemplos na versão prévia e, no site real, ficam escondidas até chegar o material do seu irmão.
 
 ## Como ver o site no seu computador
 
@@ -231,13 +266,18 @@ As perguntas que ficam mantêm o texto e a ordem de hoje (o teste `test_textos_d
 
 ## Como mudar os serviços
 
-Os 3 serviços ficam na seção SERVICOS (`<!-- ===== SEÇÃO: SERVICOS ===== -->` no `index.html`). Cada serviço é um `<article class="lx-servico">` com: o número e o nome, o título `<h3>`, a pergunta em itálico (`lx-servico__dor`), um texto curto, a lista `<ul class="lx-selos lx-servico__lista">` (um `<li>` por item) e o botão do WhatsApp (`data-wa`; a mensagem fica em `js/config.js`). Na Elétrica há também a lista `lx-sintomas` (`<dt>` é o problema, `<dd>` a explicação).
+Os 3 serviços ficam na seção SERVICOS (`<!-- ===== SEÇÃO: SERVICOS ===== -->` no `index.html`). Cada serviço é um `<article class="servico-perto">` com duas partes:
 
-Para tirar um serviço, apague o `<article>` inteiro dele. O link "Serviços" do menu leva para esta seção.
+- a **cena** (`cena`): o nome, o título e a frase que ficam por cima da imagem;
+- a **ficha** (`ficha`): a pergunta em itálico, o texto, a lista do que é feito e o botão do WhatsApp (`data-wa`; a mensagem fica em `js/config.js`).
 
-As cores e as letras dessas seções ficam no fim do `css/home.css` (bloco "Seções depois da obra").
+Na Elétrica há também os problemas comuns (`sintomas`), que abrem com um toque. O visual fica em `css/perto.css`.
 
-**Como funciona** (seção COMO_FUNCIONA): são 3 passos na lista `lx-passos`. Cada passo é um `<li>`, com o número em `lx-passos__n` (01, 02, 03), o título no `<h3>` e o texto no `<p>`. Para pôr ou tirar um passo, copie ou apague um `<li>` inteiro e acerte os números.
+**Ambiente completo** (seção CONJUNTO): é a oferta dos três serviços juntos, com o botão `data-wa="ambiente"`.
+
+**Como funciona** (seção COMO_FUNCIONA): são 4 passos na lista `lx-passos`, um `<li>` para cada um.
+
+**Conferência** (seção CONFERENCIA): a lista do que é olhado antes de entregar. Cada item é um `<li>`. Só deixe o que o seu irmão faz de verdade.
 
 ## O rolo de tinta (3D)
 
@@ -281,10 +321,11 @@ O início abre normal: texto à esquerda, quadro da sala à direita. Ao rolar, o
 
 1. O seu irmão confirma os itens que travam o lançamento (veja "O que ainda falta preencher").
 2. Ajuste os textos com o que ele disser. O que ele não confirmar sai ou muda.
-3. Apague a linha `<meta name="robots" content="noindex">` e o comentário `<!-- PRÉVIA ... -->` logo embaixo dela, no `index.html` **e** no `privacidade.html`.
-4. Em `testes/test_site.py`, troque `FASE = "previa"` por `FASE = "lancamento"`. A partir daí, os testes exigem que o site esteja liberado para o Google.
-5. Na ficha para o Google (o `<script type="application/ld+json">` no começo do `index.html`), acrescente a região que ele confirmou. Por exemplo: `"areaServed": "Brasília e região",`.
-6. Rode os testes, faça o commit e publique.
+3. Em `site/js/config.js`, troque `modo: 'prototipo'` por `modo: 'real'`.
+4. Apague a linha `<meta name="robots" content="noindex">` e o comentário `<!-- PRÉVIA ... -->` logo embaixo dela, no `index.html` **e** no `privacidade.html`.
+5. Em `testes/test_site.py`, troque `FASE = "previa"` por `FASE = "lancamento"`. A partir daí, os testes exigem que o site esteja liberado para o Google.
+6. Na ficha para o Google (o `<script type="application/ld+json">` no começo do `index.html`), acrescente a região que ele confirmou. Por exemplo: `"areaServed": "Brasília e região",`.
+7. Rode os testes, faça o commit e publique.
 
 Antes de divulgar o link, confira:
 
@@ -296,12 +337,12 @@ Depois do lançamento, ponha o cartão da Reforlar na seção Projetos do site d
 
 ## O que ainda falta preencher
 
-Hoje nada aparece vazio para o visitante: o que ainda não existe está escondido ou com um texto neutro. Peça ao seu irmão:
+Hoje nada aparece vazio para o visitante: na versão prévia, o que falta tem a etiqueta "Exemplo"; no site real, fica escondido ou com um texto neutro. Peça ao seu irmão:
 
 | O que pedir | Onde trocar | Sem isso |
 |---|---|---|
-| Confirmar as promessas: visita para medir, orçamento por escrito, data para começar e terminar, casa entregue limpa, móveis protegidos e limpeza no fim | `index.html`: INICIO (frase e selos), as listas `lx-servico__lista` de SERVICOS, COMO_FUNCIONA, e a `description` e a `og:description` no começo do arquivo | O site não é lançado (pode ficar na prévia). O que ele não confirmar sai ou muda. |
-| O que ele faz e não faz em cada serviço | As listas `<ul class="lx-selos lx-servico__lista">` de cada serviço, em SERVICOS (veja "Como mudar os serviços") | O site não é lançado |
+| Confirmar as promessas: visita para medir, orçamento por escrito, prazo combinado, conferência junto com o cliente (e refazer o que não ficou bom), móveis protegidos e limpeza no fim, e os 8 itens da lista de conferência | `index.html`: INICIO (frase e selos), as listas `lx-servico__lista` de SERVICOS, COMO_FUNCIONA, e a `description` e a `og:description` no começo do arquivo | O site não é lançado (pode ficar na prévia). O que ele não confirmar sai ou muda. |
+| O que ele faz e não faz em cada serviço | As listas da `ficha` de cada serviço, em SERVICOS (veja "Como mudar os serviços") | O site não é lançado |
 | A região que atende | O `<title>` e o `og:title` do `index.html`, o rodapé das duas páginas ("Brasília e região"), o `areaServed` da ficha do Google e a resposta da pergunta dos bairros | O site não é lançado |
 | As respostas das seis perguntas | PERGUNTAS (veja "Como colocar o material do seu irmão") | A seção fica escondida |
 | As fotos de antes e depois, do mesmo ângulo | OBRAS | A seção fica escondida |

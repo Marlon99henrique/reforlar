@@ -256,14 +256,14 @@ class TestIndexBase(unittest.TestCase):
     def test_um_h1(self):
         h1 = re.findall(r"<h1>(.*?)</h1>", self.html, re.S)
         self.assertEqual(len(h1), 1)
-        self.assertEqual(re.sub(r"<[^>]+>", "", h1[0]), "Casa nova, sem mudar de casa.")
+        self.assertEqual(re.sub(r"<[^>]+>", "", h1[0]), "O capricho está no detalhe.")
 
     def test_head_seo(self):
         titulo = re.search(r"<title>(.*?)</title>", self.html, re.S).group(1)
         self.assertEqual(titulo, "Reforlar | Pintura, elétrica e gesso em Brasília")
         self.assertEqual(self.meta(name="description"),
-            "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa. "
-            "Peça seu orçamento pelo WhatsApp.")
+            "Pintura, gesso e elétrica para quem repara em tudo. Visita para medir, orçamento por escrito e "
+            "conferência com você no fim.")
         for prop in ("og:title", "og:description"):
             self.assertTrue(self.meta(property=prop), prop)
         self.assertEqual(self.meta(property="og:url"), self.URL)
@@ -303,7 +303,7 @@ class TestIndexBase(unittest.TestCase):
         scripts = [a for a in self.p.todas("script") if "src" in a]
         self.assertFalse([a for a in self.p.todas("script") if a.get("type") == "module"])
         self.assertEqual(
-            [sem_versao(a["src"]) for a in scripts], ["js/config.js", "js/whatsapp.js", "js/main.js"]
+            [sem_versao(a["src"]) for a in scripts], ["js/config.js", "js/whatsapp.js", "js/perto.js", "js/main.js"]
         )
         for a in scripts:
             self.assertIn("defer", a)
@@ -333,11 +333,11 @@ class TestInicio(unittest.TestCase):
 
     def test_textos_e_botoes(self):
         s = trecho("inicio")
-        for t in ("Pintura · Elétrica · Gesso", "Casa nova, sem mudar de casa."):
+        for t in ("Pintura · Elétrica · Gesso", "O capricho está no detalhe."):
             self.assertIn(t, s.texto_limpo)
         selos = re.search(r'<ul class="lx-selos">(.*?)</ul>', ler("index.html"), re.S).group(1)
         self.assertEqual(re.findall(r"<li>(.*?)</li>", selos),
-                         ["Visita para medir", "Orçamento por escrito", "Obra limpa"])
+                         ["Visita para medir", "Orçamento por escrito", "Conferência com você"])
         # O botão do começo leva a mensagem "hero". (O botão flutuante só
         # aparece depois que ele sai da tela.)
         self.assertEqual([a.get("data-wa") for a in s.todas("a") if "data-wa" in a], ["hero"])
@@ -462,18 +462,66 @@ class TestServicos(unittest.TestCase):
 
     def test_secao_servicos_esta_de_volta(self):
         # 2026-12-16: saiu e voltou a pedido do Marlon.
-        for parte in ('id="servicos"', "Três serviços", "<!-- ===== SEÇÃO: SERVICOS ===== -->", '<a href="#servicos">Serviços</a>'):
+        for parte in ('id="servicos"', "chegue perto.", "<!-- ===== SEÇÃO: SERVICOS ===== -->", '<a href="#servicos">Serviços</a>'):
             self.assertIn(parte, self.html)
-        self.assertEqual(self.html.count('class="lx-servico"'), 3)
+        self.assertEqual(self.html.count('class="servico-perto"'), 3)
         for nome in ("pintura", "eletrica", "gesso"):
             self.assertIn(f'id="servico-{nome}"', self.html)
             self.assertIn(f'data-wa="{nome}"', self.html)
 
     def test_segue_o_padrao_do_inicio(self):
-        for id_ in ("servicos", "como-funciona", "obras", "quem-faz", "opinioes", "perguntas", "contato"):
+        for id_ in ("como-funciona", "obras", "quem-faz", "opinioes", "perguntas", "contato"):
             classes = trecho(id_).tags[0][1].get("class", "").split()
             self.assertIn("lx-parte", classes, id_)
         self.assertIn(".lx-parte", ler("css/home.css"))
+
+
+class TestDePerto(unittest.TestCase):
+    """As cenas de Serviços, a versão prévia e a lista de conferência."""
+    @classmethod
+    def setUpClass(cls):
+        cls.html, cls.js, cls.css = ler("index.html"), ler("js/perto.js"), ler("css/perto.css")
+
+    def test_cada_servico_tem_cena_com_foto_e_texto(self):
+        for nome in ("pintura", "gesso", "eletrica"):
+            s = trecho(f"servico-{nome}")
+            self.assertEqual(len(s.com_classe("cena")), 1, nome)
+            foto = s.com_classe("cena__foto")[0]
+            self.assertTrue((SITE / foto["src"]).is_file() and foto["alt"], nome)
+
+    def test_videos_existem_e_sao_leves(self):
+        videos = re.findall(r'data-video="([^"]+)"', self.html)
+        self.assertEqual(len(videos), 2)
+        for v in videos:
+            self.assertTrue((SITE / v).is_file(), v)
+            self.assertLess((SITE / v).stat().st_size, 4_000_000, f"{v} pesado demais para o celular")
+
+    def test_menos_movimento_deixa_as_cenas_paradas(self):
+        for nome in ("iniciarVideos", "iniciarConferencia"):
+            corpo = corpo_da_funcao(self.js, nome)
+            self.assertLess(corpo.index("menosMovimento()"), corpo.index("classList.add("), nome)
+        self.assertNotIn("innerHTML", self.js)
+
+    def test_luz_da_parede_funciona_pelo_teclado(self):
+        faixa = [a for a in trecho("servico-pintura").todas("input") if a.get("type") == "range"]
+        self.assertEqual(faixa[0].get("aria-label"), "Mova a luz pela parede")
+
+    def test_aviso_de_versao_previa_so_no_prototipo(self):
+        """No HTML o aviso nasce escondido: quem mostra é o modo 'prototipo'."""
+        avisos = [a for _, a in analisar("index.html").tags if "data-previa" in a]
+        self.assertGreaterEqual(len(avisos), 1)
+        for a in avisos:
+            self.assertIn("hidden", a)
+        corpo = corpo_da_funcao(ler("js/main.js"), "aplicarChaves")
+        for t in ("modoPrototipo()", "[data-previa]", "if (!prototipo) document.querySelectorAll('[data-exemplo]')"):
+            self.assertIn(t, corpo)
+
+    def test_lancamento_exige_modo_real(self):
+        if FASE != "previa":
+            self.assertRegex(ler("js/config.js"), r"modo: 'real'")
+
+    def test_conferencia(self):
+        self.assertEqual(len(trecho("conferencia").todas("li")), 8)
 
 
 # ---------------------------------------------------------------- Obras, Como funciona e seções que esperam material
@@ -519,12 +567,12 @@ def texto_visivel(pagina="index.html"):
 
 
 class TestComoFunciona(unittest.TestCase):
-    def test_tres_passos_com_a_voz_a_gente(self):
+    def test_quatro_passos_com_a_voz_a_gente(self):
         s = trecho("como-funciona")
         self.assertIn("Do primeiro oi à casa pronta", s.texto_limpo)
-        self.assertEqual(len(s.todas("li")), 3)
+        self.assertEqual(len(s.todas("li")), 4)
         self.assertEqual(re.findall(r"<h3>(.*?)</h3>", entre_marcadores("COMO_FUNCIONA")),
-            ["Você chama no WhatsApp", "Visita e orçamento", "Obra com data"])
+            ["Você chama no WhatsApp", "Visita e orçamento", "Obra com prazo combinado", "Conferência com você"])
         self.assertIn("A gente mede tudo", s.texto_limpo)
         self.assertNotIn("Ele vai até", ler("index.html"))
 

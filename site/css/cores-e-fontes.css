@@ -13,14 +13,14 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/fraunces-600.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/fraunces-600.woff2?v=20261223a") format("woff2");
 }
 @font-face {
   font-family: "Fraunces";
   font-weight: 500;
   font-style: italic;
   font-display: swap;
-  src: url("../fonts/fraunces-500-italico.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/fraunces-500-italico.woff2?v=20261223a") format("woff2");
 }
 /* A Manrope vem num arquivo só, que cobre do peso 400 ao 700. */
 @font-face {
@@ -28,7 +28,7 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/manrope.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/manrope.woff2?v=20261223a") format("woff2");
 }
 
 /* Letras do início e da obra (visual de alto padrão): a Fraunces fina
@@ -38,21 +38,21 @@
   font-weight: 300 400;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/fraunces-light.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/fraunces-light.woff2?v=20261223a") format("woff2");
 }
 @font-face {
   font-family: "Fraunces Light";
   font-weight: 300 400;
   font-style: italic;
   font-display: swap;
-  src: url("../fonts/fraunces-light-italico.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/fraunces-light-italico.woff2?v=20261223a") format("woff2");
 }
 @font-face {
   font-family: "DM Sans";
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/dmsans.woff2?v=20261216b") format("woff2");
+  src: url("../fonts/dmsans.woff2?v=20261223a") format("woff2");
 }
 
 :root {

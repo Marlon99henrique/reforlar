@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reforlar | Pintura, elétrica e gesso em Brasília</title>
-  <meta name="description" content="Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa. Peça seu orçamento pelo WhatsApp.">
+  <meta name="description" content="Pintura, gesso e elétrica para quem repara em tudo. Visita para medir, orçamento por escrito e conferência com você no fim.">
   <meta name="robots" content="noindex">
   <!-- PRÉVIA: apague a linha acima no lançamento (LEIAME, "Como publicar e como lançar") -->
   <link rel="canonical" href="https://marlon99henrique.github.io/reforlar/">
@@ -15,7 +15,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Reforlar">
   <meta property="og:title" content="Reforlar | Pintura, elétrica e gesso em Brasília">
-  <meta property="og:description" content="Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa. Peça seu orçamento pelo WhatsApp.">
+  <meta property="og:description" content="Pintura, gesso e elétrica para quem repara em tudo. Visita para medir, orçamento por escrito e conferência com você no fim.">
   <meta property="og:url" content="https://marlon99henrique.github.io/reforlar/">
   <meta property="og:image" content="https://marlon99henrique.github.io/reforlar/img/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -25,12 +25,13 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
-  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261217j" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/dmsans.woff2?v=20261217j" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-light.woff2?v=20261223a" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dmsans.woff2?v=20261223a" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/sala/luxo.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261217j">
-  <link rel="stylesheet" href="css/estilo.css?v=20261222a">
-  <link rel="stylesheet" href="css/home.css?v=20261217j">
+  <link rel="stylesheet" href="css/cores-e-fontes.css?v=20261223a">
+  <link rel="stylesheet" href="css/estilo.css?v=20261223a">
+  <link rel="stylesheet" href="css/home.css?v=20261223a">
+  <link rel="stylesheet" href="css/perto.css?v=20261223a">
 
 
 
@@ -43,27 +44,55 @@
     "name": "Reforlar",
     "url": "https://marlon99henrique.github.io/reforlar/",
     "telephone": "+5561981964972",
-    "description": "Pintura, elétrica e gesso com visita para medir, orçamento por escrito e a casa entregue limpa.",
+    "description": "Pintura, gesso e elétrica para quem repara em tudo. Visita para medir, orçamento por escrito e conferência com você no fim.",
     "image": "https://marlon99henrique.github.io/reforlar/img/og-image.png"
   }
   </script>
 
-  <script src="js/config.js?v=20261217j" defer></script>
-  <script src="js/whatsapp.js?v=20261217j" defer></script>
-  <script src="js/main.js?v=20261217j" defer></script>
+  <script src="js/config.js?v=20261223a" defer></script>
+  <script src="js/whatsapp.js?v=20261223a" defer></script>
+  <script src="js/perto.js?v=20261223a" defer></script>
+  <script src="js/main.js?v=20261223a" defer></script>
 </head>
 <body>
   <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <!-- ===== SEÇÃO: TOPO ===== -->
+  <!-- Aviso de versão prévia: só aparece com modo: 'prototipo' no config.js -->
+  <aside class="previa" data-previa hidden aria-label="Aviso de versão prévia">
+    <details>
+      <summary><strong>Versão prévia</strong><span>Site em desenvolvimento</span><i>Ver o que falta</i></summary>
+      <div class="previa__falta">
+        <p>O site já está montado do jeito que vai ficar. O que tem a etiqueta “Exemplo” foi criado só para mostrar o lugar de cada coisa. Falta trocar por:</p>
+        <ul>
+          <li>Fotos das obras, de antes e de depois</li>
+          <li>Foto, nome e história de quem faz</li>
+          <li>Opiniões de clientes, com a permissão deles</li>
+          <li>Respostas das perguntas frequentes</li>
+          <li>Conferência dos textos, das promessas e da região atendida</li>
+        </ul>
+      </div>
+    </details>
+  </aside>
+
   <header class="lx-topo" id="topo">
-    <nav aria-label="Menu principal">
+    <nav class="lx-nav" aria-label="Menu principal">
       <a href="#servicos">Serviços</a>
       <a href="#obras" data-link="obras" hidden>Obras</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#perguntas" data-link="perguntas" hidden>Perguntas</a>
     </nav>
+    <details class="lx-menu">
+      <summary aria-label="Menu"><i aria-hidden="true"></i><i aria-hidden="true"></i></summary>
+      <nav aria-label="Menu do celular">
+        <a href="#servicos">Serviços</a>
+        <a href="#obras" data-link="obras" hidden>Obras</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#perguntas" data-link="perguntas" hidden>Perguntas</a>
+        <a href="#contato">Pedir orçamento</a>
+      </nav>
+    </details>
     <a class="lx-marca" href="#inicio" aria-label="Reforlar, voltar ao início">REFORLAR</a>
     <a class="lx-dir" href="#contato">Orçamento</a>
   </header>
@@ -78,7 +107,7 @@
            alt="Sala de estar à noite, com parede de acabamento especial, sanca de gesso e luz embutida acesa" fetchpriority="high">
       <div class="lx-hero__centro">
         <p class="lx-olho">Reforlar · Brasília</p>
-        <h1>Casa nova, <em>sem mudar de casa.</em></h1>
+        <h1>O capricho está <em>no detalhe.</em></h1>
         <p class="lx-hero__servicos">Pintura · Elétrica · Gesso</p>
       </div>
       <div class="lx-hero__rodape">
@@ -86,7 +115,7 @@
           <a class="lx-botao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
           <p class="lx-legenda">Orçamento sem custo, pelo WhatsApp.</p>
         </div>
-        <ul class="lx-selos"><li>Visita para medir</li><li>Orçamento por escrito</li><li>Obra limpa</li></ul>
+        <ul class="lx-selos"><li>Visita para medir</li><li>Orçamento por escrito</li><li>Conferência com você</li></ul>
         <a class="lx-rolar" href="#obra-parede">Ver a obra<i aria-hidden="true"></i></a>
       </div>
     </section>
@@ -168,7 +197,7 @@
           <article class="lx-etapa" data-etapa="4" id="pronto">
             <p class="lx-olho lx-num">Pronto</p>
             <h3>Essa pode ser <em>a sua sala.</em></h3>
-            <p>Uma visita para medir, o orçamento por escrito e a casa entregue limpa.</p>
+            <p>Pintura, gesso e luz pensados juntos, do primeiro risco à última conferência.</p>
             <a class="lx-botao" data-wa="hero" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
           </article>
         </div>
@@ -177,130 +206,195 @@
     <!-- ===== FIM: OBRA ===== -->
 
     <!-- ===== SEÇÃO: SERVICOS ===== -->
-    <section class="secao lx lx-parte" id="servicos" aria-labelledby="servicos-titulo">
-      <header class="lx-cabeca">
-        <p class="lx-olho">Serviços</p>
-        <h2 id="servicos-titulo">Três serviços, <em>uma casa nova.</em></h2>
+    <!-- "De perto": cada serviço tem uma cena em tela cheia e, embaixo, a ficha
+         com o que é feito. Pintura: a parede com a luz de lado (js/perto.js).
+         Gesso e elétrica: vídeos que andam com a rolagem (site/video/). -->
+    <section class="perto lx" id="servicos" aria-labelledby="servicos-titulo">
+      <header class="perto__abre">
+        <h2 id="servicos-titulo">Agora, <em>chegue perto.</em></h2>
+        <p>De longe, toda obra nova parece boa. O capricho aparece a um palmo da parede.</p>
       </header>
-      <div class="lx-servicos">
-        <article class="lx-servico" id="servico-pintura">
-          <p class="lx-olho">01 · Pintura</p>
-          <h3>Pintura</h3>
-          <p class="lx-servico__dor">Parede manchada, descascando ou com uma cor que você já cansou de ver?</p>
-          <p>Paredes e tetos, por dentro e por fora. A parede é preparada antes de pintar, para o acabamento durar.</p>
-          <ul class="lx-selos lx-servico__lista"><li>Móveis e piso protegidos</li><li>Massa e correção de trincas</li><li>Acabamento sem marca de rolo</li><li>Limpeza no fim</li></ul>
-          <a class="lx-botao lx-botao--linha" data-wa="pintura" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20pintar%20com%20a%20cor%20Verde%20s%C3%A1lvia." target="_blank" rel="noopener">Orçar pintura <span aria-hidden="true">&rarr;</span></a>
-        </article>
-        <article class="lx-servico" id="servico-eletrica">
-          <p class="lx-olho">02 · Elétrica</p>
-          <h3>Elétrica</h3>
-          <p class="lx-servico__dor">Disjuntor caindo, tomada esquentando ou luz piscando?</p>
-          <p>Fiação, tomadas, interruptores, iluminação e quadro de luz, feitos com segurança e com tudo identificado.</p>
-          <ul class="lx-selos lx-servico__lista"><li>Fiação nova ou revisada</li><li>Tomadas e interruptores</li><li>Iluminação de LED</li><li>Quadro de luz organizado</li></ul>
-          <dl class="lx-sintomas"><div><dt>O disjuntor cai</dt><dd>Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa.</dd></div><div><dt>A tomada esquenta</dt><dd>Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar.</dd></div><div><dt>A luz pisca</dt><dd>Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual.</dd></div><div><dt>Quero luz nova</dt><dd>Dá para trocar por LED, colocar spots ou fita de luz na sanca. A escolha é feita junto com você.</dd></div></dl>
-          <a class="lx-botao lx-botao--linha" data-wa="eletrica" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20preciso%20de%20um%20eletricista." target="_blank" rel="noopener">Chamar um eletricista <span aria-hidden="true">&rarr;</span></a>
-        </article>
-        <article class="lx-servico" id="servico-gesso">
-          <p class="lx-olho">03 · Gesso</p>
-          <h3>Gesso</h3>
-          <p class="lx-servico__dor">Teto sem graça, com fio aparente ou luz fraca?</p>
-          <p>Forro, sanca, rebaixo e paredes de drywall, com acabamento liso e a luz pensada junto.</p>
-          <ul class="lx-selos lx-servico__lista"><li>Forro e rebaixo de teto</li><li>Sanca com luz embutida</li><li>Spots e cortineiro</li><li>Paredes de drywall</li></ul>
-          <a class="lx-botao lx-botao--linha" data-wa="gesso" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20teto%20com%20sanca%20e%20luz%20embutida." target="_blank" rel="noopener">Orçar gesso <span aria-hidden="true">&rarr;</span></a>
-        </article>
-      </div>
+
+      <article class="servico-perto" id="servico-pintura">
+        <div class="cena cena--luz" data-luz>
+          <img class="cena__foto" src="img/luz-parede.webp" width="1280" height="720" loading="lazy"
+               alt="Parede iluminada de lado: na metade esquerda aparecem marcas de rolo, ondas e escorridos; a metade direita está lisa">
+          <canvas class="cena__tela" aria-hidden="true"></canvas>
+          <div class="cena__texto">
+            <p class="cena__nome">Pintura</p>
+            <h3>Passe a luz <em>na parede.</em></h3>
+            <p>Com a luz de lado, toda marca aparece. É&nbsp;assim que se confere uma pintura.</p>
+          </div>
+          <p class="cena__lado cena__lado--a">Feita com pressa</p>
+          <p class="cena__lado cena__lado--b">Feita com capricho</p>
+          <label class="cena__controle"><span>Mova a luz</span><input type="range" min="0" max="100" value="50" aria-label="Mova a luz pela parede"></label>
+        </div>
+        <div class="ficha">
+          <p class="ficha__dor">Parede manchada, descascando ou com uma cor que você já cansou de ver?</p>
+          <div class="ficha__oque">
+            <p>Paredes e tetos, por dentro e por fora. A parede é limpa, corrigida e lixada antes da primeira demão.</p>
+            <ul><li>Móveis e piso protegidos</li><li>Massa e correção de trincas</li><li>Lisa, grafiato, marmorato ou textura</li><li>Limpeza no fim</li></ul>
+          </div>
+          <a class="lx-botao lx-botao--linha" data-wa="pintura" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20or%C3%A7amento%20de%20pintura." target="_blank" rel="noopener">Orçar pintura <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <article class="servico-perto" id="servico-gesso">
+        <div class="cena cena--video" data-video="video/sanca.mp4">
+          <div class="cena__preso">
+            <img class="cena__foto" src="video/sanca.jpg" width="1280" height="720" loading="lazy"
+                 alt="Sanca de gesso acesa, com a luz correndo lisa pelo teto até o canto da sala">
+            <div class="cena__texto">
+              <p class="cena__nome">Gesso</p>
+              <h3>A luz corre. <em>A emenda não aparece.</em></h3>
+              <p>A luz da sanca denuncia qualquer onda no teto. Por isso o gesso é lixado até ela passar lisa, de canto a canto.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ficha">
+          <p class="ficha__dor">Teto sem graça, com fio aparente ou luz fraca?</p>
+          <div class="ficha__oque">
+            <p>Forro, sanca, rebaixo e paredes de drywall, com a luz pensada junto.</p>
+            <ul><li>Forro e rebaixo de teto</li><li>Sanca com luz embutida</li><li>Spots e cortineiro</li><li>Paredes de drywall</li></ul>
+          </div>
+          <a class="lx-botao lx-botao--linha" data-wa="gesso" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20teto%20com%20sanca%20e%20luz%20embutida." target="_blank" rel="noopener">Orçar gesso <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <article class="servico-perto" id="servico-eletrica">
+        <div class="cena cena--video cena--direita" data-video="video/quadro.mp4">
+          <div class="cena__preso">
+            <img class="cena__foto" src="video/quadro.jpg" width="1280" height="720" loading="lazy"
+                 alt="Quadro de luz com os disjuntores alinhados, ligados e identificados por cômodo">
+            <div class="cena__texto">
+              <p class="cena__nome">Elétrica</p>
+              <h3>Cada disjuntor <em>com o seu nome.</em></h3>
+              <p>Quadro organizado e identificado. Se um dia algo desarmar, você sabe onde olhar.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ficha">
+          <p class="ficha__dor">Disjuntor caindo, tomada esquentando ou luz piscando?</p>
+          <div class="ficha__oque">
+            <p>Fiação, tomadas, interruptores, iluminação e quadro de luz, feitos com segurança.</p>
+            <ul><li>Fiação nova ou revisada</li><li>Tomadas e interruptores</li><li>Iluminação de LED</li><li>Quadro de luz identificado</li></ul>
+          </div>
+          <a class="lx-botao lx-botao--linha" data-wa="eletrica" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20preciso%20de%20um%20eletricista." target="_blank" rel="noopener">Chamar um eletricista <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="sintomas">
+          <h4>O que pode estar acontecendo</h4>
+          <div>
+            <details><summary>O disjuntor cai</summary><p>Pode ser sobrecarga ou fiação que já não aguenta. Não troque por um disjuntor maior por conta própria: primeiro é preciso achar a causa.</p></details>
+            <details><summary>A tomada esquenta</summary><p>Tomada quente costuma ser mau contato ou aparelho forte demais para ela. Evite usar até alguém olhar.</p></details>
+            <details><summary>A luz pisca</summary><p>Pode ser a lâmpada, um mau contato ou a fiação. Na visita dá para descobrir qual.</p></details>
+          </div>
+        </div>
+      </article>
     </section>
     <!-- ===== FIM: SERVICOS ===== -->
 
+    <!-- ===== SEÇÃO: CONJUNTO ===== -->
+    <section class="conjunto lx" id="conjunto" aria-labelledby="conjunto-titulo">
+      <img class="conjunto__foto" src="img/sala/dia.jpg" width="1344" height="756" loading="lazy" alt="Sala de estar pronta, de dia, com parede de acabamento especial, sanca e painel de madeira">
+      <div class="conjunto__texto">
+        <h2 id="conjunto-titulo">Um só responsável <em>pela sala inteira.</em></h2>
+        <p>Pintor, gesseiro e eletricista costumam ser três pessoas, três agendas e três versões de quem errou. Aqui é uma conversa só.</p>
+        <ul>
+          <li><strong>O teto já nasce com a luz no lugar.</strong> Quem faz a sanca é quem passa o fio.</li>
+          <li><strong>Nada de quebrar o que ficou pronto.</strong> Cada ponto é marcado antes de fechar.</li>
+          <li><strong>A pintura não vira remendo.</strong> A parede só recebe a última demão quando o resto acabou.</li>
+        </ul>
+        <a class="lx-botao" data-wa="ambiente" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20reformar%20um%20ambiente%20completo." target="_blank" rel="noopener">Reformar tudo junto <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <!-- ===== FIM: CONJUNTO ===== -->
+
     <!-- ===== SEÇÃO: OBRAS ===== -->
-    <!-- Escondida até chegarem as fotos. Como trocar o desenho pelas fotos
-         e ligar a seção: LEIAME, "Como colocar o material do seu irmão". -->
+    <!-- Aparece no modo protótipo ou com a chave "obras". Como trocar as fotos
+         de exemplo pelas do seu irmão: LEIAME, "Como colocar o material". -->
     <section class="secao lx lx-parte" id="obras" hidden>
       <div class="c">
-        <h2 class="revela">Obras <em>entregues</em></h2>
-        <p class="intro revela">Arraste a linha para ver o antes e o depois.</p>
+        <div class="cabeca-lado">
+          <h2 class="revela">Obras <em>entregues</em></h2>
+          <div>
+            <p class="intro revela">Arraste a linha para ver o antes e o depois.</p>
+            <p class="exemplo" data-exemplo>Exemplo: as fotos das obras entram aqui</p>
+          </div>
+        </div>
         <div class="opcoes obras__escolha" role="group" aria-label="Escolha a obra" hidden>
-          <button class="opcao opcao--texto" type="button" data-obra="1" aria-pressed="true" data-exemplo>Serviço · bairro</button>
+          <button class="opcao opcao--texto" type="button" data-obra="1" aria-pressed="true" data-exemplo>Casa inteira · Guará</button>
+          <button class="opcao opcao--texto" type="button" data-obra="2" aria-pressed="false" data-exemplo>Sala · Taguatinga</button>
         </div>
         <figure class="obra" data-obra-id="1" data-exemplo>
           <div class="ad">
-            <svg viewBox="0 0 600 340" aria-hidden="true">
-              <rect width="600" height="340" fill="#1A1511"/>
-              <rect x="0" y="0" width="600" height="36" fill="#221B16"/>
-              <rect x="0" y="36" width="600" height="250" fill="#4A4239"/>
-              <ellipse cx="150" cy="120" rx="92" ry="50" fill="#3B342C" opacity=".85"/>
-              <ellipse cx="430" cy="214" rx="112" ry="46" fill="#3B342C" opacity=".75"/>
-              <path d="M300 56 q20 40 -6 70 q-18 22 8 60" stroke="#2A241F" stroke-width="2.2" fill="none"/>
-              <path d="M462 84 l44 6 l-6 32 l-42 -5 z" fill="#6B6156" opacity=".75"/>
-              <path d="M220 36 C223 70 213 92 220 110" stroke="#0E0B09" stroke-width="2.5" fill="none"/>
-              <circle cx="220" cy="120" r="10" fill="#C9B48A" opacity=".55"/>
-              <rect x="520" y="200" width="22" height="30" rx="3" fill="#7A7064" transform="rotate(14 531 215)"/>
-              <path d="M531 230 q-10 22 6 36" stroke="#0E0B09" stroke-width="2" fill="none"/>
-              <rect x="0" y="286" width="600" height="54" fill="#231D18"/>
-              <rect x="92" y="250" width="40" height="40" rx="4" fill="#5A5048"/>
-              <ellipse cx="112" cy="250" rx="20" ry="5" fill="#6E645A"/>
-            </svg>
-            <div class="ad__depois">
-              <svg viewBox="0 0 600 340" aria-hidden="true">
-                <defs>
-                  <linearGradient id="ad-lavado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC27A" stop-opacity=".55"/><stop offset=".4" stop-color="#FFB45E" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-                  <filter id="ad-blur" filterUnits="userSpaceOnUse" x="-20" y="40" width="640" height="60"><feGaussianBlur stdDeviation="5"/></filter>
-                </defs>
-                <rect width="600" height="340" fill="#1A1511"/>
-                <rect x="0" y="0" width="600" height="36" fill="#1E1813"/>
-                <rect x="0" y="36" width="600" height="250" fill="#7E9886"/>
-                <rect x="0" y="58" width="600" height="228" fill="url(#ad-lavado)"/>
-                <rect x="0" y="36" width="600" height="22" fill="#E9DFD1"/>
-                <path d="M6 61 H594" stroke="#FFB45E" stroke-width="12" fill="none" filter="url(#ad-blur)"/>
-                <path d="M6 61 H594" stroke="#FFE7C2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-                <rect x="330" y="104" width="140" height="94" rx="2" fill="#F4EEE6"/>
-                <rect x="338" y="112" width="124" height="78" fill="#2F3B35"/>
-                <circle cx="380" cy="150" r="22" fill="#C8643B"/>
-                <rect x="408" y="138" width="40" height="36" fill="#F4EEE6" opacity=".2"/>
-                <rect x="520" y="204" width="22" height="30" rx="4" fill="#F4EEE6"/>
-                <rect x="70" y="236" width="250" height="46" rx="8" fill="#2A2019"/>
-                <rect x="112" y="200" width="34" height="36" rx="5" fill="#3A2F26"/>
-                <path d="M129 200 C117 180 107 174 101 156 M129 200 C131 176 141 166 153 150 M129 200 C124 184 127 170 123 154" stroke="#3E5A45" stroke-width="5" fill="none" stroke-linecap="round"/>
-                <rect x="0" y="286" width="600" height="54" fill="#2A2019"/>
-                <path d="M0 306 H600 M0 326 H600" stroke="#3A2D23" stroke-width="2"/>
-              </svg>
-            </div>
+            <img src="img/obras/casa-antes.webp" width="1344" height="756" alt="Fachada de casa antiga, com pintura gasta e manchada" loading="lazy">
+            <div class="ad__depois"><img src="img/obras/casa-depois.webp" width="1344" height="756" alt="A mesma casa reformada, pintada de branco e cinza, com a luz da varanda acesa" loading="lazy"></div>
             <span class="ad__linha" aria-hidden="true"></span>
             <span class="ad__rotulo ad__rotulo--antes" aria-hidden="true">Antes</span>
             <span class="ad__rotulo ad__rotulo--depois" aria-hidden="true">Depois</span>
             <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar o antes e o depois">
           </div>
-          <figcaption>Serviço · bairro. Uma frase sobre a obra.</figcaption>
+          <figcaption><strong>Casa inteira · Guará.</strong> Pintura externa, luz na varanda e na garagem.</figcaption>
+        </figure>
+        <figure class="obra" data-obra-id="2" data-exemplo>
+          <div class="ad">
+            <img src="img/obras/sala-antes.webp" width="1344" height="756" alt="Sala antiga com paredes manchadas e fio aparente no teto" loading="lazy">
+            <div class="ad__depois"><img src="img/obras/sala-depois.webp" width="1344" height="756" alt="A mesma sala com parede pintada, sanca de gesso iluminada e spots" loading="lazy"></div>
+            <span class="ad__linha" aria-hidden="true"></span>
+            <span class="ad__rotulo ad__rotulo--antes" aria-hidden="true">Antes</span>
+            <span class="ad__rotulo ad__rotulo--depois" aria-hidden="true">Depois</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar o antes e o depois">
+          </div>
+          <figcaption><strong>Sala · Taguatinga.</strong> Parede recuperada, sanca nova e luz embutida.</figcaption>
         </figure>
       </div>
     </section>
     <!-- ===== FIM: OBRAS ===== -->
 
     <!-- ===== SEÇÃO: COMO_FUNCIONA ===== -->
-    <section class="secao lx lx-parte" id="como-funciona" aria-labelledby="como-titulo">
-      <header class="lx-cabeca">
-        <p class="lx-olho">Como funciona</p>
-        <h2 id="como-titulo">Do primeiro oi <em>à casa pronta</em></h2>
-      </header>
-      <ol class="lx-passos">
-        <li><span class="lx-passos__n" aria-hidden="true">01</span><h3>Você chama no WhatsApp</h3><p>Conta o que precisa e, se puder, manda fotos do lugar.</p></li>
-        <li><span class="lx-passos__n" aria-hidden="true">02</span><h3>Visita e orçamento</h3><p>A gente mede tudo e manda o valor por escrito. Sem surpresa no fim.</p></li>
-        <li><span class="lx-passos__n" aria-hidden="true">03</span><h3>Obra com data</h3><p>Dia para começar e dia para terminar, combinados antes.</p></li>
-      </ol>
+    <section class="secao lx lx-parte como" id="como-funciona" aria-labelledby="como-titulo">
+      <div class="c">
+        <h2 id="como-titulo" class="revela">Do primeiro oi <em>à casa pronta</em></h2>
+        <ol class="lx-passos">
+          <li><h3>Você chama no WhatsApp</h3><p>Conta o que precisa e, se puder, manda fotos do lugar.</p></li>
+          <li><h3>Visita e orçamento</h3><p>A gente mede tudo e manda o valor por escrito. Sem surpresa no fim.</p></li>
+          <li><h3>Obra com prazo combinado</h3><p>Você sabe quando começa e a previsão para terminar. Sem pressa no acabamento.</p></li>
+          <li><h3>Conferência com você</h3><p>A gente percorre o ambiente junto. O que não estiver bom, é refeito.</p></li>
+        </ol>
+      </div>
     </section>
     <!-- ===== FIM: COMO_FUNCIONA ===== -->
 
+    <!-- ===== SEÇÃO: CONFERENCIA ===== -->
+    <section class="conferencia lx" id="conferencia" aria-labelledby="conferencia-titulo">
+      <div class="conferencia__lado">
+        <h2 id="conferencia-titulo">A última demão <em>é a conferência.</em></h2>
+        <p>O tempo da obra você esquece. O canto torto você vê todo dia. Por isso, antes de entregar, cada ambiente passa por esta lista.</p>
+      </div>
+      <ul class="conferencia__lista">
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Parede sem marca contra a luz</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Cantos e recortes retos</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Emendas do gesso escondidas</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Sanca com a luz por igual</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Tomadas alinhadas e firmes</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Circuitos testados e com nome</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Piso, vidro e rodapé sem respingo</li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 17.5 13 24 27 7.5"/></svg>Ambiente limpo, pronto para usar</li>
+      </ul>
+    </section>
+    <!-- ===== FIM: CONFERENCIA ===== -->
+
     <!-- ===== SEÇÃO: QUEM_FAZ ===== -->
-    <!-- Escondida até chegarem a foto, o nome e a história, e o OK dele
-         para aparecer. Como trocar: LEIAME. -->
+    <!-- Aparece no modo protótipo ou com a chave "quemFaz". Como trocar: LEIAME. -->
     <section class="secao lx lx-parte" id="quem-faz" hidden>
       <div class="c">
         <div class="quem revela">
-          <div class="foto-vazia" data-exemplo>Foto do seu irmão</div>
+          <img data-exemplo src="img/exemplo/profissional.webp" width="800" height="1000" loading="lazy" alt="Profissional de costas, trabalhando em uma reforma">
           <div>
+            <p class="exemplo" data-exemplo>Exemplo: aqui entram a foto, o nome e a história de quem faz</p>
             <h2>Quem vai <em>na sua casa</em></h2>
-            <h3 data-exemplo>[Nome do seu irmão]</h3>
-            <p data-exemplo>Aqui ele conta, em poucas linhas, há quanto tempo trabalha com reforma e como cuida de cada obra. Com foto, para o cliente saber quem vai receber em casa.</p>
+            <blockquote data-exemplo><p>Ninguém lembra quantos dias a obra levou. Mas todo mundo repara no canto mal feito, toda vez que passa por ele.</p></blockquote>
+            <p data-exemplo>Sou pintor, gesseiro e eletricista. Eu mesmo visito, meço, faço e confiro. Só entrego o que eu deixaria na minha própria casa.</p>
           </div>
         </div>
       </div>
@@ -308,15 +402,26 @@
     <!-- ===== FIM: QUEM_FAZ ===== -->
 
     <!-- ===== SEÇÃO: OPINIOES ===== -->
-    <!-- Escondida até ter pelo menos uma opinião real, com o OK do cliente.
-         Sem estrelas. Como trocar: LEIAME. -->
+    <!-- Aparece no modo protótipo ou com a chave "opinioes". No site real, só
+         opinião verdadeira, com o OK do cliente e sem estrelas. LEIAME. -->
     <section class="secao lx lx-parte" id="opinioes" hidden>
       <div class="c">
-        <h2 class="revela">Quem já <em>reformou</em></h2>
+        <div class="cabeca-lado">
+          <h2 class="revela">Quem já <em>reformou</em></h2>
+          <p class="exemplo" data-exemplo>Exemplo: as opiniões dos clientes entram aqui</p>
+        </div>
         <div class="opinioes revela">
           <figure class="opiniao" data-exemplo>
-            <blockquote><p>Opinião real de um cliente, com a permissão dele.</p></blockquote>
-            <figcaption>Nome · bairro · serviço</figcaption>
+            <blockquote><p>Passei a mão na parede e não achei uma marca. Ele voltou em um cantinho que eu nem tinha visto.</p></blockquote>
+            <figcaption>Ana · Águas Claras · pintura</figcaption>
+          </figure>
+          <figure class="opiniao" data-exemplo>
+            <blockquote><p>Resolvi teto, luz e pintura com uma pessoa só. Não precisei ficar no meio de ninguém.</p></blockquote>
+            <figcaption>Marcos · Guará · ambiente completo</figcaption>
+          </figure>
+          <figure class="opiniao" data-exemplo>
+            <blockquote><p>O quadro de luz ficou todo com nome. Hoje eu sei o que cada disjuntor desliga.</p></blockquote>
+            <figcaption>Dona Célia · Taguatinga · elétrica</figcaption>
           </figure>
         </div>
       </div>
@@ -324,18 +429,23 @@
     <!-- ===== FIM: OPINIOES ===== -->
 
     <!-- ===== SEÇÃO: PERGUNTAS ===== -->
-    <!-- Escondida até chegarem as respostas do irmão. Pergunta sem resposta
-         sai da lista. Como trocar: LEIAME. -->
+    <!-- Aparece no modo protótipo ou com a chave "perguntas". Pergunta sem
+         resposta do irmão sai da lista. LEIAME. -->
     <section class="secao lx lx-parte" id="perguntas" hidden>
       <div class="c">
-        <h2 class="revela">Perguntas <em>frequentes</em></h2>
-        <div class="perguntas revela">
-          <details><summary>Vocês atendem em quais bairros?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
-          <details><summary>A visita para o orçamento é paga?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
-          <details><summary>O material está incluído no orçamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
-          <details><summary>Quanto tempo leva para pintar um apartamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
-          <details><summary>Vocês dão garantia do serviço?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
-          <details><summary>Como é o pagamento?</summary><p data-exemplo>Resposta a confirmar com o irmão.</p></details>
+        <div class="duas">
+          <div>
+            <h2 class="revela">Perguntas <em>frequentes</em></h2>
+            <p class="exemplo" data-exemplo>Exemplo: respostas a confirmar</p>
+          </div>
+          <div class="perguntas revela">
+            <details><summary>Vocês atendem em quais bairros?</summary><p data-exemplo>Atendemos Brasília e região. Mande o seu bairro no WhatsApp e a gente confirma na hora.</p></details>
+            <details><summary>A visita para o orçamento é paga?</summary><p data-exemplo>Não. A gente vai até o lugar, mede tudo e manda o valor por escrito, sem compromisso.</p></details>
+            <details><summary>O material está incluído no orçamento?</summary><p data-exemplo>Você escolhe. O orçamento pode vir com material ou só com a mão de obra. Se preferir comprar, a gente passa a lista.</p></details>
+            <details><summary>Quanto tempo leva para pintar um apartamento?</summary><p data-exemplo>Depende do estado das paredes. Depois da visita, você recebe a previsão junto com o orçamento.</p></details>
+            <details><summary>Vocês dão garantia do serviço?</summary><p data-exemplo>Sim. Se aparecer algum problema no que foi feito, a gente volta para resolver. O prazo vai escrito no orçamento.</p></details>
+            <details><summary>Como é o pagamento?</summary><p data-exemplo>Uma parte para começar e o restante conforme a obra anda. Tudo combinado antes, por escrito.</p></details>
+          </div>
         </div>
       </div>
     </section>
@@ -343,11 +453,17 @@
 
     <!-- ===== SEÇÃO: CONTATO ===== -->
     <section class="secao lx lx-parte" id="contato">
-      <div class="c">
+      <div class="c duas">
+        <div class="contato__lado">
         <h2 class="revela">Vamos ver a <em>sua casa?</em></h2>
         <p class="intro revela">Conte rapidinho o que você quer mudar. O formulário abre o WhatsApp com a mensagem pronta. Depois, se puder, mande fotos do lugar por lá.</p>
         <!-- Atalho direto (sem JavaScript, só esta linha fica) -->
         <p class="contato__direto revela">Se preferir chamar direto no WhatsApp, <a data-wa="contato" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">clique aqui</a>.</p>
+        <div class="ajuda">
+          <h3>Ajuda no orçamento</h3>
+          <ul><li>Fotos do lugar, de dia</li><li>As medidas, se você tiver</li><li>Quando você quer começar</li></ul>
+        </div>
+        </div>
         <div class="contato">
           <!-- O formulário não envia nada para servidor nenhum: ele só monta a
                mensagem aqui no aparelho e abre o WhatsApp com ela. -->
@@ -388,12 +504,14 @@
   <footer class="rodape lx-rodape" id="rodape">
     <div class="c">
       <a class="logo" href="#inicio" aria-label="Reforlar, voltar ao início">Reforlar</a>
+      <p class="rodape__lema">O capricho está no detalhe.</p>
       <p>Pintura, elétrica e gesso. Brasília e região.</p>
       <div class="rodape__links">
         <a data-wa="padrao" href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20falar%20sobre%20uma%20reforma." target="_blank" rel="noopener">WhatsApp: (61) 98196-4972</a>
         <a href="privacidade.html">Política de Privacidade</a>
       </div>
       <p class="credito">© <span data-ano>2026</span> Reforlar · Site feito pela <a href="https://marlon99henrique.github.io/upgrade-lab/" target="_blank" rel="noopener">Upgrade Lab</a></p>
+      <p class="credito" data-previa hidden>Imagem de exemplo em “Quem vai na sua casa”: Coverr.</p>
     </div>
   </footer>
   <!-- ===== FIM: RODAPE ===== -->

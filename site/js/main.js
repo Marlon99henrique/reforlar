@@ -20,7 +20,8 @@ function iniciar() {
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
                   iniciarPintura, iniciarEletrica, iniciarGesso,
                   iniciarObras, iniciarComoFunciona,
-                  iniciarFormulario, iniciarSala, iniciarCenaViva, iniciarRolo, preencherAno];
+                  iniciarFormulario, iniciarSala, iniciarCenaViva, iniciarRolo,
+                  iniciarTopo, iniciarLuz, iniciarVideos, iniciarConferencia, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
     try {
@@ -42,6 +43,11 @@ function iniciar() {
 /* Lê as chaves liga/desliga do config.js sem quebrar se elas faltarem. */
 function chaves() {
   return (typeof CONFIG !== 'undefined' && CONFIG.mostrar) || {};
+}
+
+/* true na versão prévia (modo: 'prototipo' no config.js). */
+function modoPrototipo() {
+  return typeof CONFIG !== 'undefined' && CONFIG.modo === 'prototipo';
 }
 
 /* true se a pessoa pediu "reduzir movimento" no aparelho. */
@@ -88,14 +94,21 @@ function aplicarLinksWhatsApp() {
   });
 }
 
-/* Chaves liga/desliga (CONFIG.mostrar): cada chave true mostra a sua
+/* Modo e chaves (CONFIG.modo e CONFIG.mostrar): na versão prévia aparecem
+   todas as seções, com os exemplos. No site real, cada chave true mostra a sua
    seção e o link dela no menu. Com as obras ligadas, o segundo botão do
    início vira "Ver obras". Sem JavaScript, essas seções não aparecem. */
 function aplicarChaves() {
   const mostrar = chaves();
+  const prototipo = modoPrototipo();
+  document.documentElement.classList.toggle('tem-previa', prototipo);
+  // Só na prévia: o aviso do alto e o crédito da imagem de exemplo
+  document.querySelectorAll('[data-previa]').forEach((el) => { el.hidden = !prototipo; });
+  // No site real, nada de exemplo aparece, nem por engano
+  if (!prototipo) document.querySelectorAll('[data-exemplo]').forEach((el) => { el.hidden = true; });
   const secoes = { obras: 'obras', quemFaz: 'quem-faz', opinioes: 'opinioes', perguntas: 'perguntas' };
   for (const [chave, id] of Object.entries(secoes)) {
-    if (mostrar[chave] !== true) continue;
+    if (mostrar[chave] !== true && !prototipo) continue;
     const secao = document.getElementById(id);
     if (secao) secao.hidden = false;
     document.querySelectorAll(`[data-link="${id}"]`).forEach((link) => {

@@ -4,6 +4,13 @@
    chaves que mostram as seções. Troque os valores entre aspas.
    ===================================================================== */
 const CONFIG = {
+  // ---------- Modo do site ----------
+  // 'prototipo': versão prévia. Mostra o aviso no alto e tudo que é exemplo
+  //              (obras, quem faz, opiniões e respostas inventadas).
+  // 'real':      o site de verdade. Todo exemplo some sozinho e só aparecem
+  //              as seções ligadas em "mostrar", mais abaixo.
+  modo: 'prototipo',
+
   // ---------- Geral ----------
   geral: {
     nomeEmpresa: 'Reforlar',
@@ -23,11 +30,10 @@ const CONFIG = {
     hero: 'Olá! Vi o site da Reforlar e quero pedir um orçamento.',
     flutuante: 'Olá! Vi o site da Reforlar e tenho uma dúvida.',
     contato: 'Olá! Vi o site da Reforlar e quero um orçamento.',
-    // As três de baixo são as reservas das demonstrações: a mensagem do
-    // resultado parado (o que aparece sem JavaScript).
-    pintura: 'Olá! Vi o site da Reforlar e quero pintar com a cor Verde sálvia.',
+    pintura: 'Olá! Vi o site da Reforlar e quero um orçamento de pintura.',
     eletrica: 'Olá! Vi o site da Reforlar e preciso de um eletricista.',
     gesso: 'Olá! Vi o site da Reforlar e quero um teto com sanca e luz embutida.',
+    ambiente: 'Olá! Vi o site da Reforlar e quero reformar um ambiente completo.',
   },
 
   // ---------- Chaves liga/desliga ----------
