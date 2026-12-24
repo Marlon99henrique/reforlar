@@ -45,3 +45,4 @@
 - 2026-12-25: foto nova da parede (parede-nova.jpg, Nano Banana, feita pelo Marlon): só defeitos que a luz de lado mostra, sem escorrido nem trinca.
 - 2026-12-25: "Passe a luz na parede": a luz passeia em loop (9 s por volta), a pedido do Marlon. Para quando a pessoa usa o controle e volta 1,5 s depois.
 - 2026-12-25: a faixa do topo diz só "Versão prévia", a pedido do Marlon. A lista do que falta saiu do site e fica no LEIAME: só ele e o cliente precisam saber.
+- 2026-12-25: página 404 com a foto da sala pronta (luxo.jpg), a pedido do Marlon. A da sala velha ficava feia.

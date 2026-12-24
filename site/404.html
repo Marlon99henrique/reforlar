@@ -18,7 +18,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; min-height: 100vh; min-height: 100svh; padding: 0 max(clamp(1.25rem, 4.5vw, 4rem), (100vw - 84rem) / 2); background: #0E0C0A; color: rgba(243, 238, 230, .88); font: 400 1.05rem/1.65 "DM Sans", system-ui, sans-serif; }
     .foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-    body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgba(14, 12, 10, .94), rgba(14, 12, 10, .78) 50%, rgba(14, 12, 10, .35)); }
+    body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgba(14, 12, 10, .9), rgba(14, 12, 10, .72) 34%, rgba(14, 12, 10, .12) 66%, rgba(14, 12, 10, 0)); }
     a { color: #F3EEE6; }
     a:focus-visible { outline: 2px solid #C9A876; outline-offset: 4px; }
     header { display: flex; align-items: center; min-height: 5.2rem; }
@@ -31,10 +31,15 @@
     .acoes a { display: inline-flex; align-items: center; min-height: 3.25rem; text-underline-offset: 4px; }
     .acoes .botao { padding: 0 1.7rem; border-radius: 999px; background: #F3EEE6; color: #16110D; font-weight: 500; text-decoration: none; }
     .acoes .botao:hover { background: #DDC39B; }
+    @media (max-width: 760px) { /* em pé: a sala aparece em cima e o texto fica embaixo */
+      .foto { object-position: 60% 50%; }
+      body::before { background: linear-gradient(to top, rgb(14, 12, 10) 12%, rgba(14, 12, 10, .86) 44%, rgba(14, 12, 10, .1) 72%, rgba(14, 12, 10, .35)); }
+      main { align-self: end; padding-bottom: 2.5rem; }
+    }
   </style>
 </head>
 <body>
-  <img class="foto" src="/reforlar/img/sala/antes.jpg" width="1344" height="756" alt="">
+  <img class="foto" src="/reforlar/img/sala/luxo.jpg" width="1344" height="756" alt="">
   <header><a href="/reforlar/" aria-label="Reforlar, ir para o início">REFORLAR</a></header>
   <main>
     <h1>Esta página <em>não está na planta.</em></h1>
