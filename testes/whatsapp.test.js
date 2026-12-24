@@ -11,7 +11,6 @@ const {
   limparNumero,
   montarLinkWhatsApp,
   juntarServicos,
-  mensagemDaCor,
   primeiroCampoFaltando,
   montarMensagemFormulario,
   partesDaPrevia,
@@ -55,10 +54,6 @@ test('juntarServicos: um, dois ou três serviços', () => {
   assert.equal(juntarServicos(['pintura']), 'pintura');
   assert.equal(juntarServicos(['pintura', 'gesso']), 'pintura e gesso');
   assert.equal(juntarServicos(['pintura', 'elétrica', 'gesso']), 'pintura, elétrica e gesso');
-});
-
-test('mensagemDaCor: mensagem da demonstração de pintura', () => {
-  assert.equal(mensagemDaCor('Azul petróleo'), 'Olá! Vi o site da Reforlar e quero pintar com a cor Azul petróleo.');
 });
 
 test('primeiroCampoFaltando: o primeiro campo vazio, na ordem da tela', () => {

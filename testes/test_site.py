@@ -199,13 +199,12 @@ class TestPublicacao(unittest.TestCase):
 # ---------------------------------------------------------------- Cores e letras
 class TestCoresEFontes(unittest.TestCase):
     CORES = {
-        "--cor-noite": "#15110e", "--cor-cartao": "#1f1914", "--cor-gesso": "#f4eee6",
+        "--cor-noite": "#0e0c0a", "--cor-cartao": "#1f1914", "--cor-gesso": "#f4eee6",
         "--cor-texto": "#cbbfb2", "--cor-apoio": "#9c8f82", "--cor-ambar": "#ffb45e",
         "--cor-ambar-claro": "#ffc27a", "--cor-argila": "#e39a72", "--cor-tinta-botao": "#1a120b",
         "--cor-whatsapp": "#25d366", "--cor-marcador": "#c2d0d6", "--cor-rodape": "#0f0c0a",
     }
-    FONTES = {"fraunces-600.woff2", "fraunces-500-italico.woff2", "manrope.woff2",
-              "fraunces-light.woff2", "fraunces-light-italico.woff2", "dmsans.woff2"}
+    FONTES = {"fraunces-light.woff2", "fraunces-light-italico.woff2", "dmsans.woff2"}
 
     def test_cores_exatas(self):
         css = ler("css/cores-e-fontes.css").lower()
@@ -217,7 +216,7 @@ class TestCoresEFontes(unittest.TestCase):
     def test_fontes_locais_existem(self):
         css = ler("css/cores-e-fontes.css")
         blocos = re.findall(r"@font-face\s*{([^}]*)}", css)
-        self.assertEqual(len(blocos), 6)
+        self.assertEqual(len(blocos), 3)
         usadas = set()
         for bloco in blocos:
             self.assertRegex(bloco, r"font-display\s*:\s*swap")
@@ -228,11 +227,6 @@ class TestCoresEFontes(unittest.TestCase):
                 self.assertEqual(arquivo.read_bytes()[:4], b"wOF2", f"{url} não é woff2")
                 usadas.add(arquivo.name)
         self.assertEqual(usadas, self.FONTES)
-
-    def test_manrope_variavel_cobre_400_a_700(self):
-        css = ler("css/cores-e-fontes.css")
-        bloco = [b for b in re.findall(r"@font-face\s*{([^}]*)}", css) if "manrope.woff2" in b][0]
-        self.assertRegex(bloco, r"font-weight:\s*400 700")
 
 
 # ---------------------------------------------------------------- Página base
@@ -267,9 +261,9 @@ class TestIndexBase(unittest.TestCase):
         for prop in ("og:title", "og:description"):
             self.assertTrue(self.meta(property=prop), prop)
         self.assertEqual(self.meta(property="og:url"), self.URL)
-        self.assertEqual(self.meta(property="og:image"), self.URL + "img/og-image.png")
+        self.assertEqual(self.meta(property="og:image"), self.URL + "img/og-image.jpg")
         self.assertEqual(self.meta(name="twitter:card"), "summary_large_image")
-        self.assertEqual(self.meta(name="theme-color"), "#15110E")
+        self.assertEqual(self.meta(name="theme-color"), "#0E0C0A")
         canon = [a for a in self.p.todas("link") if a.get("rel") == "canonical"]
         self.assertEqual(canon[0]["href"], self.URL)
 
@@ -287,7 +281,7 @@ class TestIndexBase(unittest.TestCase):
         self.assertEqual(dados["name"], "Reforlar")
         self.assertEqual(dados["url"], self.URL)
         self.assertEqual(dados["telephone"], "+5561981964972")
-        self.assertEqual(dados["image"], self.URL + "img/og-image.png")
+        self.assertEqual(dados["image"], self.URL + "img/og-image.jpg")
         self.assertNotIn("aggregateRating", dados)
 
     def test_links_whatsapp_tem_reserva(self):
@@ -321,7 +315,8 @@ class TestIndexBase(unittest.TestCase):
 
     def test_fontes_principais_pre_carregadas(self):
         pre = [sem_versao(a["href"]) for a in self.p.todas("link") if a.get("rel") == "preload"]
-        self.assertEqual(pre, ["fonts/fraunces-light.woff2", "fonts/dmsans.woff2", "img/sala/luxo.jpg"])
+        self.assertEqual(pre, ["fonts/fraunces-light.woff2", "fonts/fraunces-light-italico.woff2",
+                               "fonts/dmsans.woff2", "img/sala/luxo.jpg"])
 
     def test_pular_para_o_conteudo(self):
         pular = [a for a in self.p.todas("a") if "pular" in a.get("class", "").split()]
@@ -351,7 +346,7 @@ class TestInicio(unittest.TestCase):
         self.assertEqual(inicio, ["img/sala/luxo.jpg"])
         self.assertEqual(obra, ["img/sala/antes.jpg", "img/sala/pintura-lisa.jpg",
                                 "img/sala/gesso.jpg", "img/sala/eletrica.jpg",
-                                "img/sala/pronta.jpg"])
+                                "img/sala/luxo.jpg"])
 
     def test_etapas_da_obra(self):
         obra = trecho("obra-parede")
@@ -368,13 +363,32 @@ class TestInicio(unittest.TestCase):
     def test_quatro_acabamentos_com_close(self):
         obra = trecho("obra-parede")
         botoes = [a for a in obra.todas("button") if "data-acabamento" in a]
-        self.assertEqual([b["data-acabamento"] for b in botoes], ["lisa", "grafiato", "marmorato", "textura"])
+        self.assertEqual([b["data-acabamento"] for b in botoes], ["lisa", "grafiato", "textura", "marmorato"])
         self.assertEqual([b["aria-pressed"] for b in botoes], ["true", "false", "false", "false"])
         for b in botoes:
-            self.assertTrue(b.get("data-descricao"), b)
-            self.assertTrue((SITE / "img" / "acabamentos" / (b["data-acabamento"] + ".jpg")).is_file())
+            if b["data-acabamento"] == "marmorato":
+                continue   # os closes dele são os dos 4 tipos (teste abaixo)
+            self.assertIn(f'data-texto-tinta="{b["data-acabamento"]}"', ler("index.html"))   # texto de venda próprio
+            self.assertTrue((SITE / f"img/sala/pintura-{b['data-acabamento']}.jpg").is_file())
+            for pasta in ("", "mini/"):   # o close da lupa e a miniatura do botão
+                self.assertTrue((SITE / f"img/acabamentos/{pasta}{b['data-acabamento']}.jpg").is_file())
         for nome in ("Lisa", "Grafiato", "Marmorato", "Textura"):
             self.assertIn(nome, obra.texto_limpo)
+
+    def test_marmorato_em_destaque_com_quatro_tipos(self):
+        obra = trecho("obra-parede")
+        tipos = [a for a in obra.todas("button") if "data-marmorato" in a]
+        self.assertEqual([t["data-marmorato"] for t in tipos], ["classico", "veneziano", "travertino", "perolado"])
+        self.assertEqual([t["aria-pressed"] for t in tipos], ["false"] * 4)   # a pessoa é que escolhe
+        closes = [a.get("data-acabamento") for a in obra.todas("img")]
+        for t in tipos:
+            chave = "marmorato-" + t["data-marmorato"]
+            self.assertIn(f'data-estilo="{t["data-marmorato"]}"', ler("index.html"))
+            self.assertIn(chave, closes)
+            for foto in (f"sala/pintura-{chave}.jpg", f"acabamentos/{chave}.jpg"):
+                self.assertTrue((SITE / "img" / foto).is_file(), foto)
+        self.assertIn("A elegância do mármore, sem o custo da pedra.", obra.texto_limpo)
+        self.assertNotIn("R$", obra.texto_limpo)
 
     def test_sala_parada_sem_js_e_com_menos_movimento(self):
         """A obra só anda com JS e sem "reduzir movimento": a classe
@@ -428,6 +442,17 @@ class TestJavaScriptBase(unittest.TestCase):
         self.assertGreater(self.iniciar.index("remove('sem-js')"), self.iniciar.index("preencherAno"),
                            "a classe sem-js deve sair só no fim do iniciar()")
         self.assertIn("try", self.iniciar, "cada parte deve rodar protegida (try/catch)")
+    def test_toda_pagina_carrega_as_funcoes_que_o_main_usa(self):
+        """Em 2026-12-23 a Política ficou sem o perto.js e o main.js parava no meio."""
+        iniciais = re.search(r"const partes = \[(.*?)\]", self.js, re.S).group(1)
+        for pagina in SITE.glob("*.html"):
+            scripts = [sem_versao(a["src"]) for a in analisar(pagina.name).todas("script") if "src" in a]
+            if "js/main.js" not in scripts:
+                continue
+            codigo = "".join(ler(s) for s in scripts)
+            for nome in re.findall(r"\w+", iniciais):
+                self.assertIn(f"function {nome}(", codigo, f"{pagina.name} não carrega {nome}")
+
     def test_o_que_a_pessoa_digita_nunca_vira_html(self):
         self.assertNotIn("innerHTML", self.js)
         self.assertNotIn("insertAdjacentHTML", self.js)
@@ -441,17 +466,14 @@ class TestJavaScriptBase(unittest.TestCase):
     def test_secoes_acendem_quando_aparecem(self):
         self.assertIn("iniciarSecoes", self.iniciar)
         self.assertIn("acesa", corpo_da_funcao(self.js, "iniciarSecoes"))
-        self.assertIn("var(--cor-ambar)", regra(self.css, ".marco") or "", "marco aceso é o padrão")
         blocos = blocos_media(self.css, "@media (prefers-reduced-motion: no-preference)")
         for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", self.css):
             if ".revela" in m.group(1) and re.search(r"opacity:\s*0\s*;", m.group(2)):
                 self.assertTrue(any(a < m.start() < b for a, b in blocos), m.group(1))
                 self.assertIn(":not(.sem-js)", m.group(1))
 
-    def test_foco_visivel_e_fundo_vivo(self):
+    def test_foco_visivel(self):
         self.assertRegex(self.css, r":focus-visible\s*{[^}]*var\(--cor-ambar\)")
-        fundo = [a for a in analisar("index.html").todas("div") if a.get("class") == "fundo"]
-        self.assertEqual([a.get("aria-hidden") for a in fundo], ["true"])
 
 
 # ---------------------------------------------------------------- Serviços
@@ -596,10 +618,10 @@ class TestSecoesQueEsperamMaterial(unittest.TestCase):
         # Quando todo o material real chegar, não sobra exemplo: 0 == 0 vale.
         self.assertEqual(total, dentro)
 
-    def test_chaves_mostram_secao_link_e_botao(self):
+    def test_chaves_mostram_secao_e_link(self):
         js = ler("js/main.js")
         corpo = corpo_da_funcao(js, "aplicarChaves")
-        for t in ("'quem-faz'", "data-link", "data-botao-obras", "Ver obras", "#obras"):
+        for t in ("'quem-faz'", "data-link"):
             self.assertIn(t, corpo)
         iniciar = corpo_da_funcao(js, "iniciar")
         self.assertLess(iniciar.index("aplicarChaves"), iniciar.index("iniciarSecoes"))
@@ -722,7 +744,7 @@ class TestPrivacidade(unittest.TestCase):
         self.assertEqual(p.todas("html")[0].get("lang"), "pt-BR")
         self.assertEqual(len(p.todas("h1")), 1)
         self.assertEqual([sem_versao(a.get("href")) for a in p.todas("link") if a.get("rel") == "stylesheet"],
-                         ["css/cores-e-fontes.css", "css/estilo.css"])
+                         ["css/cores-e-fontes.css", "css/estilo.css", "css/home.css", "css/perto.css"])
         self.assertIn("index.html", [a.get("href") for a in p.todas("a")])
         texto = p.texto_limpo
         for t in ("LGPD", "Quem é o responsável", "Os seus direitos", "só abre o WhatsApp", "GitHub", "Reforlar"):
@@ -737,6 +759,26 @@ class TestPrivacidade(unittest.TestCase):
         self.assertEqual(robots, ["noindex"] if FASE == "previa" else [])
 
 
+class TestPagina404(unittest.TestCase):
+    """O GitHub mostra a 404.html em qualquer endereço que não existe."""
+    def test_volta_para_o_site_e_fica_fora_do_google(self):
+        p = analisar("404.html")
+        self.assertEqual(len(p.todas("h1")), 1)
+        self.assertIn("/reforlar/", [a.get("href") for a in p.todas("a")])
+        self.assertIn("noindex", [a.get("content") for a in p.todas("meta") if a.get("name") == "robots"])
+
+    def test_caminhos_funcionam_em_qualquer_endereco(self):
+        html = ler("404.html")
+        caminhos = re.findall(r'(?:href|src)="([^"]+)"', html) + re.findall(r'url\("([^"]+)"\)', html)
+        self.assertTrue(caminhos)
+        for c in caminhos:
+            self.assertTrue(c.startswith(("/reforlar/", "https://")), f"caminho curto quebra na 404: {c}")
+
+    def test_mesmo_whatsapp_do_rodape(self):
+        rodape = [a["href"] for a in analisar("index.html").todas("a") if a.get("data-wa") == "padrao"]
+        self.assertIn(rodape[0], [a.get("href") for a in analisar("404.html").todas("a")])
+
+
 class TestArquivos(unittest.TestCase):
     URL = "https://marlon99henrique.github.io/reforlar/"
     def test_referencias_locais_existem(self):
@@ -747,6 +789,9 @@ class TestArquivos(unittest.TestCase):
                     valor = a.get(attr)
                     if not valor or valor.startswith(externos):
                         continue
+                    # A 404 usa o caminho inteiro (/reforlar/...): ela aparece em qualquer endereço
+                    if valor.startswith("/reforlar/"):
+                        valor = valor[len("/reforlar/"):] or "index.html"
                     alvo = SITE / valor.split("#")[0].split("?")[0]
                     self.assertTrue(alvo.is_file(), f"{pagina.name}: {valor} não existe")
         for css in (SITE / "css").glob("*.css"):
@@ -764,13 +809,34 @@ class TestArquivos(unittest.TestCase):
                 self.assertIn("alt", img, f"{pagina.name}: {img}")
 
     def test_imagens_de_compartilhamento(self):
-        self.assertEqual(tamanho_png(SITE / "img" / "og-image.png"), (1200, 630))
-        self.assertEqual(tamanho_png(SITE / "img" / "apple-touch-icon.png"), (180, 180))
-        self.assertLess((SITE / "img" / "og-image.png").stat().st_size, 300_000)
+        """O WhatsApp não mostra imagem de link com mais de 300 KB."""
+        og = SITE / "img" / "og-image.jpg"
+        self.assertEqual(og.read_bytes()[:2], b"\xff\xd8", "não é JPG")
+        self.assertLess(og.stat().st_size, 300_000)
+        for nome, lado in (("apple-touch-icon", 180), ("icone-192", 192), ("icone-512", 512)):
+            self.assertEqual(tamanho_png(SITE / "img" / f"{nome}.png"), (lado, lado))
+
+    def test_manifesto(self):
+        dados = json.loads(ler("site.webmanifest"))
+        self.assertEqual(dados["name"], "Reforlar")
+        for icone in dados["icons"]:
+            self.assertTrue((SITE / icone["src"]).is_file(), icone["src"])
+
+    def test_nenhuma_imagem_pesada(self):
+        """No celular, foto pesada demora a abrir. Meta: até 400 KB cada."""
+        html = ler("index.html")
+        for src in set(re.findall(r'src="(img/[^"]+)"', html)):
+            self.assertLess((SITE / src).stat().st_size, 400_000, f"{src} pesada demais")
 
     def test_favicon(self):
         self.assertTrue(ET.parse(SITE / "img" / "favicon.svg").getroot().tag.endswith("svg"))
         self.assertNotIn("<text", ler("img/favicon.svg"), "favicon só com path, sem depender de fonte")
+
+    def test_versao_igual_em_todo_lugar(self):
+        """O ?v=... tem que ser o mesmo em todo arquivo, senão o navegador mistura velho e novo."""
+        arquivos = list(SITE.glob("*.html")) + list((SITE / "css").glob("*.css"))
+        versoes = {v for a in arquivos for v in re.findall(r"\?v=(\w+)", a.read_text(encoding="utf-8"))}
+        self.assertEqual(len(versoes), 1, versoes)
 
     def test_robots_sitemap(self):
         robots = ler("robots.txt")

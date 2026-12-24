@@ -35,11 +35,6 @@ function juntarServicos(lista) {
   return lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1];
 }
 
-/** Mensagem da demonstração de pintura, com a cor que a pessoa escolheu. */
-function mensagemDaCor(nome) {
-  return `${PREFIXO} e quero pintar com a cor ${nome}.`;
-}
-
 /* Nome e bairro: sem espaços nas pontas e sem pontuação no fim,
    porque a frase já põe a vírgula e o ponto ("Sou Ana, de Guará."). */
 function limparCampo(texto) {
@@ -108,7 +103,6 @@ if (typeof module !== 'undefined') {
     limparNumero,
     montarLinkWhatsApp,
     juntarServicos,
-    mensagemDaCor,
     primeiroCampoFaltando,
     montarMensagemFormulario,
     partesDaPrevia,

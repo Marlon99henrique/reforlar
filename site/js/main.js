@@ -18,9 +18,7 @@ function iniciar() {
   // Cada parte roda protegida: se uma der erro (ex.: algo errado no
   // config.js), as outras continuam funcionando.
   const partes = [aplicarLinksWhatsApp, aplicarChaves, iniciarBotaoFlutuante, iniciarSecoes,
-                  iniciarPintura, iniciarEletrica, iniciarGesso,
-                  iniciarObras, iniciarComoFunciona,
-                  iniciarFormulario, iniciarSala, iniciarCenaViva, iniciarRolo,
+                  iniciarObras, iniciarFormulario, iniciarSala,
                   iniciarTopo, iniciarLuz, iniciarVideos, iniciarConferencia, preencherAno];
   let tudoCerto = true;
   for (const parte of partes) {
@@ -39,6 +37,9 @@ function iniciar() {
 }
 
 /* ---------- Ajudantes (usados pelas partes abaixo) ---------- */
+
+/* Deixa um número entre o mínimo e o máximo. */
+function limita(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
 /* Lê as chaves liga/desliga do config.js sem quebrar se elas faltarem. */
 function chaves() {
@@ -96,8 +97,8 @@ function aplicarLinksWhatsApp() {
 
 /* Modo e chaves (CONFIG.modo e CONFIG.mostrar): na versão prévia aparecem
    todas as seções, com os exemplos. No site real, cada chave true mostra a sua
-   seção e o link dela no menu. Com as obras ligadas, o segundo botão do
-   início vira "Ver obras". Sem JavaScript, essas seções não aparecem. */
+   seção e o link dela no menu. Sem JavaScript, essas seções
+   não aparecem. */
 function aplicarChaves() {
   const mostrar = chaves();
   const prototipo = modoPrototipo();
@@ -114,11 +115,6 @@ function aplicarChaves() {
     document.querySelectorAll(`[data-link="${id}"]`).forEach((link) => {
       link.hidden = false;
     });
-  }
-  const botao = document.querySelector('[data-botao-obras]');
-  if (botao && mostrar.obras === true) {
-    botao.textContent = 'Ver obras';
-    botao.href = '#obras';
   }
 }
 
@@ -145,7 +141,7 @@ function iniciarBotaoFlutuante() {
   requestAnimationFrame(() => requestAnimationFrame(() => flutuante.classList.add('anima')));
 }
 
-/* Cada seção "acende" quando aparece: o marco fica âmbar e o título sobe.
+/* Cada seção "acende" quando aparece: o título sobe.
    Seção que já está na tela quando a página abre acende na hora. */
 function iniciarSecoes() {
   document.querySelectorAll('.secao').forEach((secao) => {
@@ -158,157 +154,6 @@ function iniciarSecoes() {
     // qualquer tamanho, até as mais altas que a tela no celular).
     quandoAparecer(secao, () => secao.classList.add('acesa'), 0, '0px 0px -20% 0px');
   });
-}
-
-/* ---------- Demonstrações dos serviços ---------- */
-
-/* Escreve a mensagem no balão verde da demonstração e faz o botão dela
-   mandar essa mesma mensagem. O `destaque` (ex.: o nome da cor) aparece
-   em negrito no balão; no WhatsApp vai como texto normal. */
-function mostrarMensagem(demo, mensagem, destaque = '') {
-  const bolha = demo.querySelector('[data-bolha]');
-  const botao = demo.querySelector('a[data-wa]');
-  const onde = destaque ? mensagem.lastIndexOf(destaque) : -1;
-  if (onde < 0) {
-    bolha.textContent = mensagem;
-  } else {
-    bolha.replaceChildren(
-      mensagem.slice(0, onde),
-      criar('b', '', destaque),
-      mensagem.slice(onde + destaque.length));
-  }
-  if (botao) botao.href = montarLinkWhatsApp(CONFIG.geral.whatsapp, mensagem);
-}
-
-/* Pintura: tocar numa cor faz o rolo descer e pintar a parede (1,1 s).
-   Toca sozinha uma vez: meio segundo depois de aparecer, pinta a cor que
-   vem marcada no HTML (aria-pressed="true", hoje o Verde sálvia), a não
-   ser que a pessoa já tenha escolhido uma cor. */
-function iniciarPintura() {
-  const demo = document.getElementById('demo-pintura');
-  if (!demo) return;
-  const parede = demo.querySelector('.p-parede');
-  const nova = demo.querySelector('.p-nova');
-  const rolo = demo.querySelector('.p-rolo');
-  const roloCor = demo.querySelector('.p-rolo-cor');
-  const botoes = demo.querySelectorAll('[data-cor]');
-  const corFinal = demo.querySelector('[data-cor][aria-pressed="true"]') || botoes[0];
-  let pintando = false;
-  let pendente = null; // toque que chegou com o rolo descendo: pinta em seguida
-  let pessoaEscolheu = false;
-
-  function pintar(botao) {
-    if (pintando) {
-      pendente = botao;
-      return;
-    }
-    const cor = botao.dataset.cor;
-    const nome = botao.dataset.nome;
-    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-    mostrarMensagem(demo, mensagemDaCor(nome), nome);
-    if (menosMovimento()) {
-      parede.setAttribute('fill', cor);
-      return;
-    }
-    pintando = true;
-    nova.setAttribute('fill', cor);
-    roloCor.setAttribute('fill', cor);
-    const inicio = performance.now();
-    requestAnimationFrame(function passo(agora) {
-      const k = Math.min(1, (agora - inicio) / 1100);
-      const suave = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      const altura = 290 * suave;
-      nova.setAttribute('height', altura.toFixed(1));
-      rolo.setAttribute('transform', 'translate(0 ' + (altura - 11).toFixed(1) + ')');
-      rolo.setAttribute('opacity', k < 1 ? '1' : '0');
-      if (k < 1) {
-        requestAnimationFrame(passo);
-        return;
-      }
-      parede.setAttribute('fill', cor);
-      nova.setAttribute('height', '0');
-      pintando = false;
-      if (pendente) {
-        const proximo = pendente;
-        pendente = null;
-        pintar(proximo);
-      }
-    });
-  }
-
-  botoes.forEach((botao) => botao.addEventListener('click', () => {
-    pessoaEscolheu = true;
-    pintar(botao);
-  }));
-
-  // Com menos movimento, fica o resultado parado que já está no HTML.
-  if (menosMovimento()) return;
-  // Volta ao começo: parede velha, nenhuma cor marcada.
-  parede.setAttribute('fill', '#6F665B');
-  botoes.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-  demo.querySelector('[data-bolha]').textContent = 'Escolha uma cor para montar a mensagem.';
-  quandoAparecer(demo, () => setTimeout(() => {
-    if (!pessoaEscolheu) pintar(corFinal);
-  }, 500), 0.35);
-}
-
-/* Elétrica: a lâmpada pisca até a pessoa tocar num problema. Aí aparece
-   uma orientação curta, a lâmpada pisca mais 1,5 s e firma acesa.
-   Não toca sozinha: escolheria um defeito que a pessoa não tem. */
-function iniciarEletrica() {
-  const demo = document.getElementById('demo-eletrica');
-  if (!demo) return;
-  const resposta = demo.querySelector('[data-resposta-texto]');
-  const botoes = demo.querySelectorAll('[data-sintoma]');
-  let espera;
-
-  // Começo: lâmpada piscando (ou apagada, com menos movimento).
-  demo.classList.remove('ok');
-  if (!menosMovimento()) demo.classList.add('pisca');
-
-  botoes.forEach((botao) => botao.addEventListener('click', () => {
-    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-    resposta.textContent = botao.dataset.resposta;
-    mostrarMensagem(demo, botao.dataset.msg);
-    demo.classList.remove('ok');
-    if (!menosMovimento()) demo.classList.add('pisca');
-    clearTimeout(espera);
-    espera = setTimeout(() => {
-      demo.classList.remove('pisca');
-      demo.classList.add('ok');
-    }, menosMovimento() ? 0 : 1500);
-  }));
-}
-
-/* Gesso: escolher o teto troca a cena. Começa no Liso e toca sozinha uma
-   vez: 0,9 s depois de aparecer, troca para o teto que vem marcado no HTML
-   (aria-pressed="true", hoje a Sanca com luz), a não ser que a pessoa já
-   tenha escolhido. */
-function iniciarGesso() {
-  const demo = document.getElementById('demo-gesso');
-  if (!demo) return;
-  const cena = demo.querySelector('[data-teto]');
-  const botoes = demo.querySelectorAll('[data-escolha-teto]');
-  const tetoFinal = demo.querySelector('[data-escolha-teto][aria-pressed="true"]') || botoes[0];
-  let pessoaEscolheu = false;
-
-  function escolher(botao) {
-    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-    cena.dataset.teto = botao.dataset.escolhaTeto;
-    mostrarMensagem(demo, botao.dataset.msg);
-  }
-
-  botoes.forEach((botao) => botao.addEventListener('click', () => {
-    pessoaEscolheu = true;
-    escolher(botao);
-  }));
-
-  // Com menos movimento, fica o resultado parado que já está no HTML.
-  if (menosMovimento()) return;
-  escolher(demo.querySelector('[data-escolha-teto="liso"]'));
-  quandoAparecer(demo, () => setTimeout(() => {
-    if (!pessoaEscolheu) escolher(tetoFinal);
-  }, 900), 0.35);
 }
 
 /* ---------- Obras e Como funciona ---------- */
@@ -339,14 +184,6 @@ function iniciarObras() {
   botoes.forEach((b) => b.addEventListener('click', () => mostrarObra(b.dataset.obra)));
   escolha.hidden = false;
   mostrarObra(obras[0].dataset.obraId);
-}
-
-/* Como funciona: quando a lista aparece, a linha âmbar corre pelas
-   lâmpadas e cada uma acende depois da anterior. Acontece uma vez só. */
-function iniciarComoFunciona() {
-  const lista = document.querySelector('.lampadas');
-  if (!lista) return;
-  quandoAparecer(lista, () => lista.classList.add('ligando'), 0.4);
 }
 
 /* ---------- Contato ---------- */
@@ -426,20 +263,27 @@ function iniciarSala() {
   const secao = document.getElementById('obra-parede');
   if (!secao) return;
 
-  // ---- Acabamentos da pintura (lisa, grafiato, marmorato, textura)
+  // ---- Acabamentos da pintura (lisa, grafiato, textura e marmorato)
   const botoes = Array.from(secao.querySelectorAll('[data-acabamento]')).filter((b) => b.tagName === 'BUTTON');
+  const tipos = Array.from(secao.querySelectorAll('[data-marmorato]'));
+  const estilos = Array.from(secao.querySelectorAll('[data-estilo]'));
+  const etapaPintura = secao.querySelector('#pintura');
+  // A rolagem mostra um de cada vez, nesta ordem. No marmorato, quem escolhe
+  // o estilo é a pessoa, tocando no botão.
+  const ordem = botoes.map((b) => b.dataset.acabamento);
+  // Ao chegar no marmorato, antes de escolher, a parede mostra o clássico
+  const daFoto = (chave) => (chave === 'marmorato' ? 'marmorato-classico' : chave);
   const closes = Array.from(secao.querySelectorAll('.lx-lupa img'));
   const nome = secao.querySelector('[data-acabamento-nome]');
-  const texto = secao.querySelector('[data-acabamento-texto]');
+  const textosTinta = Array.from(secao.querySelectorAll('[data-texto-tinta]'));
   // A foto grande da pintura também troca: img/sala/pintura-<acabamento>.jpg.
-  // As 4 fotos são baixadas antes (quando a seção chega perto), para a troca
-  // ser na hora, sem piscar.
+  // As fotos são baixadas antes (quando a seção entra na tela), para a troca
+  // ser na hora, sem piscar. As do marmorato vêm um pouco depois.
   const fotoTinta = secao.querySelector('[data-tinta]');
   const fotosTinta = {};
-  function carregarFotosTinta() {
-    botoes.forEach((b) => {
-      const chave = b.dataset.acabamento;
-      if (fotosTinta[chave]) return;
+  function carregarFotosTinta(comMarmorato) {
+    ordem.concat(tipos.map((t) => 'marmorato-' + t.dataset.marmorato)).map(daFoto).forEach((chave) => {
+      if (fotosTinta[chave] || (!comMarmorato && chave.startsWith('marmorato'))) return;
       const img = new Image();
       img.src = 'img/sala/pintura-' + chave + '.jpg';
       fotosTinta[chave] = img;
@@ -449,42 +293,51 @@ function iniciarSala() {
     if ('IntersectionObserver' in window) {
       const olho = new IntersectionObserver((itens) => {
         if (itens.some((i) => i.isIntersecting)) { carregarFotosTinta(); olho.disconnect(); }
-      }, { rootMargin: '600px 0px' });
+      }, { rootMargin: '0px 0px -12% 0px' });   // só depois que a pessoa começa a rolar
       olho.observe(secao);
     } else {
       carregarFotosTinta();
     }
   }
-  let escolheu = false;   // a pessoa tocou num botão: a troca automática para
-  let atual = '';
+  // O HTML já nasce com a parede lisa escolhida: não precisa baixar nada ainda
+  const marcado = botoes.find((b) => b.getAttribute('aria-pressed') === 'true');
+  let atual = marcado ? marcado.dataset.acabamento : '';
 
+  let fotoNaTela = true;   // a foto do acabamento atual já apareceu?
   function mostrarAcabamento(chave) {
     if (chave === atual) return;
     atual = chave;
-    botoes.forEach((b) => {
-      const este = b.dataset.acabamento === chave;
-      b.setAttribute('aria-pressed', este ? 'true' : 'false');
-      if (!este) return;
-      const rotulo = b.textContent.trim();
-      const desc = b.dataset.descricao || '';
-      if (nome) nome.textContent = rotulo;
-      if (texto) texto.textContent = rotulo + ': ' + desc.charAt(0).toLowerCase() + desc.slice(1);
-    });
-    closes.forEach((img) => img.classList.toggle('ativa', img.dataset.acabamento === chave));
+    fotoNaTela = false;
+    const foto = daFoto(chave);
+    const tipo = chave.startsWith('marmorato-') ? chave.slice(10) : '';
+    const marmorato = foto.startsWith('marmorato');
+    botoes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.acabamento === (marmorato ? 'marmorato' : chave) ? 'true' : 'false'));
+    tipos.forEach((t) => t.setAttribute('aria-pressed', t.dataset.marmorato === tipo ? 'true' : 'false'));
+    estilos.forEach((e) => e.classList.toggle('ativo', e.dataset.estilo === tipo));
+    if (etapaPintura) {
+      etapaPintura.classList.toggle('eh-marmorato', marmorato);
+      etapaPintura.classList.toggle('com-estilo', !!tipo);
+    }
+    const dono = tipo ? tipos.find((t) => t.dataset.marmorato === tipo) : botoes.find((b) => b.dataset.acabamento === chave);
+    const rotulo = dono.firstChild.nodeType === 3 ? dono.textContent.trim() : dono.childNodes[1].textContent.trim();
+    if (nome) nome.textContent = rotulo;
+    // Cada tinta tem o seu texto. No marmorato, os textos são os dos estilos.
+    if (!marmorato) textosTinta.forEach((t) => t.classList.toggle('ativo', t.dataset.textoTinta === chave));
+    closes.forEach((img) => img.classList.toggle('ativa', img.dataset.acabamento === foto));
     if (fotoTinta) {
-      carregarFotosTinta();
-      const nova = fotosTinta[chave];
+      carregarFotosTinta(marmorato);
+      const nova = fotosTinta[foto];
       // Só troca depois que a foto nova já está pronta para desenhar
       // (decode), assim a rolagem não engasga na hora da troca.
-      const trocar = () => { if (atual === chave) fotoTinta.src = nova.src; };
+      const trocar = () => { if (atual === chave) { fotoTinta.src = nova.src; fotoNaTela = true; } };
       const preparar = () => { if (nova.decode) nova.decode().then(trocar, trocar); else trocar(); };
       if (nova.complete) preparar(); else nova.addEventListener('load', preparar, { once: true });
     }
   }
-  botoes.forEach((b) => b.addEventListener('click', () => {
-    escolheu = true;
-    mostrarAcabamento(b.dataset.acabamento);
-  }));
+  // Tocar num botão troca na hora. A escolha fica até a rolagem chegar no
+  // próximo acabamento.
+  botoes.forEach((b) => b.addEventListener('click', () => mostrarAcabamento(b.dataset.acabamento)));
+  tipos.forEach((t) => t.addEventListener('click', () => mostrarAcabamento('marmorato-' + t.dataset.marmorato)));
 
   if (menosMovimento() || !window.requestAnimationFrame) return;
   document.documentElement.classList.add('sala-viva');
@@ -500,25 +353,78 @@ function iniciarSala() {
   const COMECO = [0, 0.07, 0.39, 0.63, 0.87];
   const ALVO = [0.04, 0.2, 0.55, 0.8, 0.96];
 
-  // Troca automática dos acabamentos na pintura. Cada um ganha uma faixa
-  // larga da rolagem (de 0.18 a 0.38, uns 23% da altura da tela cada) e
-  // entre uma troca e outra há uma pausa mínima: um giro rápido da roda
-  // não passa por várias tintas de uma vez, vai direto para a da posição.
+  // Troca automática dos acabamentos na pintura (de 0.18 a 0.38 da rolagem,
+  // esticada pela FOLGA logo abaixo). FIM_DE_CADA diz onde termina cada um:
+  // o marmorato tem mais espaço, para dar tempo de tocar nos estilos.
   const ACAB_INICIO = 0.18;
   const ACAB_FIM = 0.38;
-  const PAUSA = 450;   // milissegundos entre duas trocas automáticas
-  let alvoAcab = -1;
-  let ultimaTroca = 0;
-  let relogio = null;
-  function seguirAcabamento() {
-    relogio = null;
-    if (escolheu || !botoes[alvoAcab]) return;
-    const falta = PAUSA - (performance.now() - ultimaTroca);
-    if (falta > 0) { relogio = setTimeout(seguirAcabamento, falta); return; }
-    const chave = botoes[alvoAcab].dataset.acabamento;
-    if (chave === atual) return;
-    mostrarAcabamento(chave);
-    ultimaTroca = performance.now();
+  const FIM_DE_CADA = [0.21, 0.24, 0.27, ACAB_FIM];
+  // Nenhuma tinta é pulada: cada uma fica na parede pelo menos este tempo
+  // (em milissegundos). Se a pessoa rolar rápido demais, a obra vem atrás.
+  const TEMPO_MINIMO = 750;
+  // A FOLGA dá rolagem a mais só para este trecho, sem mexer no ritmo do
+  // resto da obra (a altura está em .lx-obra, no home.css).
+  const FOLGA = 0.25;
+  const LARGO = ACAB_FIM - ACAB_INICIO;
+  function daRolagem(r) {
+    const q = r * (1 + FOLGA);
+    if (q <= ACAB_INICIO) return q;
+    if (q >= ACAB_FIM + FOLGA) return q - FOLGA;
+    return ACAB_INICIO + (q - ACAB_INICIO) * LARGO / (LARGO + FOLGA);
+  }
+  function paraRolagem(p) {
+    const q = p <= ACAB_INICIO ? p : p >= ACAB_FIM ? p + FOLGA
+      : ACAB_INICIO + (p - ACAB_INICIO) * (LARGO + FOLGA) / LARGO;
+    return q / (1 + FOLGA);
+  }
+  const faixa = (p) => { const i = FIM_DE_CADA.findIndex((f) => p < f); return i < 0 ? ordem.length - 1 : i; };
+  let passo = 0;          // qual acabamento está na parede
+  let desde = 0;          // desde quando ele está à vista
+  let mostrado = 0;       // até onde a obra já andou na tela (0 a 1)
+  let pedidaEm = 0;       // quando a foto dele foi pedida
+  let relogioQuadro = 0;
+  let anterior = 0;
+  // Só vai direto (sem mostrar tinta por tinta) quem clicou num link, usou
+  // tecla ou acabou de abrir a página. Giro forte com o dedo não conta: num
+  // aparelho lento ele também dá saltos grandes e pulava as tintas.
+  let diretoAte = 0;
+  const irDireto = () => { diretoAte = performance.now() + 1000; };
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href*="#"]')) irDireto(); });
+  document.addEventListener('keydown', (e) => { if (['Home', 'End', 'Tab'].includes(e.key)) irDireto(); });
+  window.addEventListener('load', () => { diretoAte = performance.now() + 400; });
+  function irPara(novo, agora) {
+    passo = novo;
+    desde = pedidaEm = agora;
+    mostrarAcabamento(ordem[novo]);
+  }
+  /* Recebe onde a rolagem está e devolve onde a obra deve aparecer. Rolando
+     no ritmo normal as duas são iguais. Num giro rápido, a obra anda com
+     limite de velocidade até a última tinta e depois alcança a rolagem. */
+  function acompanhar(p, agora) {
+    const tempo = Math.min(50, agora - relogioQuadro) / 1000;
+    relogioQuadro = agora;
+    const podeSaltar = document.readyState !== 'complete' || agora < diretoAte;
+    const salto = podeSaltar && Math.abs(p - anterior) > 0.3;
+    anterior = p;
+    if (p <= mostrado || p >= 0.999 || salto) {
+      mostrado = p;
+      const i = faixa(p);
+      if (i !== passo) irPara(i, agora);
+      return p;
+    }
+    if (mostrado < ACAB_INICIO) desde = agora;      // a tinta ainda está descendo
+    if (!fotoNaTela && agora - pedidaEm < 2500) desde = agora;   // a foto ainda está baixando
+    let limite = p;
+    if (mostrado < ACAB_FIM) {
+      if (p > FIM_DE_CADA[passo]) {
+        if (agora - desde >= TEMPO_MINIMO && mostrado >= FIM_DE_CADA[passo] - 0.001 && passo < ordem.length - 1) irPara(passo + 1, agora);
+        else if (agora - desde < TEMPO_MINIMO || passo < ordem.length - 1) limite = FIM_DE_CADA[passo] - 0.0005;
+      }
+      mostrado = Math.min(limite, mostrado + 0.5 * tempo);
+    } else {
+      mostrado = Math.min(p, mostrado + 0.9 * tempo);
+    }
+    return mostrado;
   }
 
   const entre = (v, a, b) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -539,7 +445,9 @@ function iniciarSala() {
   function atualizar() {
     pedido = false;
     const { topo, percurso } = medidas();
-    const p = percurso > 0 ? limita(-topo / percurso, 0, 1) : 0;
+    const rolagem = percurso > 0 ? daRolagem(limita(-topo / percurso, 0, 1)) : 0;
+    const p = acompanhar(rolagem, performance.now());
+    if (p < rolagem) pedir();   // a obra ainda não alcançou a rolagem
     if (p === ultimo) return;
     ultimo = p;
 
@@ -554,31 +462,29 @@ function iniciarSala() {
       // No "Pronto" a foto da sala terminada aparece por cima da elétrica
       '--a4': entre(p, 0.86, 0.92),
       '--lupa': entre(p, 0.13, 0.18) * (1 - entre(p, 0.37, 0.4)),
-      // Câmera do celular (o CSS só usa em tela estreita): centro → parede
-      // da esquerda → acompanha o gesso pelo teto até a direita → na elétrica
-      // volta devagar ao centro enquanto as luzes acendem
-      // Elétrica = tour da sala pronta: da direita vai até a esquerda e volta ao meio
-      '--cx': 0.5 - 0.5 * entre(p, 0.02, 0.09) + a2 - entre(p, 0.64, 0.76) + 0.5 * entre(p, 0.77, 0.87),
-      // No celular a foto da elétrica entra logo que o texto da elétrica começa
-      '--a3c': entre(p, 0.59, 0.64),
+      // Celular (o CSS só usa em tela estreita). A câmera olha a parede da
+      // esquerda na pintura, acompanha o gesso sendo feito pelo teto até a
+      // direita e volta uma vez só para o meio, com as luzes acendendo.
+      '--cx': 0.5 - 0.5 * entre(p, 0.02, 0.09) + a2 - 0.5 * entre(p, 0.62, 0.76) - 0.08 * entre(p, 0.82, 0.92),
+      '--a3c': entre(p, 0.63, 0.73),
+      '--a4c': entre(p, 0.82, 0.9),
+      // No fim a imagem sobe um pouco, para os móveis saírem de trás do texto
+      '--sobe': entre(p, 0.81, 0.91),
       // No computador a câmera chega perto da parede da esquerda na pintura
       '--foco': entre(p, 0.02, 0.09) * (1 - entre(p, 0.36, 0.43)),
-      '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.58, 0.64)),
+      // Na pintura o texto vai para a direita: o escuro atrás dele vai junto
+      '--pint': entre(p, 0.05, 0.1) * (1 - entre(p, 0.37, 0.41)),
+      '--zoom': 1 + 0.14 * entre(p, 0.38, 0.45) * (1 - entre(p, 0.62, 0.76)),
     };
     for (const k in v) secao.style.setProperty(k, v[k].toFixed(4));
 
-    // Durante a pintura, o close troca sozinho de acabamento
-    if (!escolheu && botoes.length) {
-      const fatia = (ACAB_FIM - ACAB_INICIO) / botoes.length;
-      alvoAcab = limita(Math.floor((p - ACAB_INICIO) / fatia), 0, botoes.length - 1);
-      if (!relogio) seguirAcabamento();   // se já tem uma troca esperando, ela pega o alvo novo
-    }
-
+    if (p > 0.1) carregarFotosTinta(true);
     let ativa = 0;
     COMECO.forEach((c, i) => { if (p >= c) ativa = i; });
     etapas.forEach((e, i) => e.classList.toggle('ativa', i === ativa));
     passos.forEach((li, i) => li.classList.toggle('ativa', i === Math.min(ativa, 3) - 1));
     if (dica) dica.classList.toggle('some', p > 0.02);
+    secao.classList.toggle('no-fim', ativa === 4);   // mostra o convite para continuar
     document.documentElement.classList.toggle('na-sala', topo <= 0 && p < 1);
   }
   function pedir() {
@@ -595,416 +501,8 @@ function iniciarSala() {
     const i = etapas.indexOf(etapa);
     if (i < 0 || etapa.classList.contains('ativa')) return;
     const { topo, percurso } = medidas();
-    window.scrollTo(0, window.scrollY + topo + ALVO[i] * percurso);
+    window.scrollTo(0, window.scrollY + topo + paraRolagem(ALVO[i]) * percurso);
   });
 
   atualizar();
-}
-
-/* =====================================================================
-   O ROLO DE TINTA
-   Ao abrir a página, a tela começa coberta de reboco cru. Um rolo 3D
-   entra e pinta em faixas; onde ele passa, o reboco some e o site
-   aparece. Cada seção, ao chegar na tela, ganha a sua demão.
-   - Sem JavaScript ou com "reduzir movimento": nada disso acontece.
-   - Se o 3D não carregar (internet fraca, aparelho antigo), a tinta
-     some do mesmo jeito, só que sem o rolo.
-   - Rolar, tocar ou apertar uma tecla durante a abertura pula a pintura.
-   O Three.js (biblioteca gratuita, licença MIT) fica em js/three/.
-   ===================================================================== */
-
-const PINTA = { espera: 0.12, entra: 0.2, pinta: 0.78, sai: 0.88 };
-const TINTA = '#3a2d23';
-
-function suave(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-function mistura(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
-function limita(v, min, max) { return Math.min(max, Math.max(min, v)); }
-
-/* As contas da tinta numa área de W x H pixels, pintada em faixas
-   verticais (descendo uma, subindo a outra). */
-function tinta(W, H) {
-  const cols = W < 700 ? 2 : W < 1100 ? 3 : 4;
-  const colW = W / cols;
-
-  function geo(p) {
-    const total = p * cols;
-    const k = Math.min(Math.floor(total), cols - 1);
-    return { k, h: (total - k) * H, desce: k % 2 === 0, f: total - k };
-  }
-  // Ondinhas para a borda da tinta não ficar reta como régua
-  function torto(s, t, amp) {
-    return amp * (Math.sin(t * 0.031 + s * 12.9) * 0.5 + Math.sin(t * 0.087 + s * 4.1) * 0.3 + Math.sin(t * 0.19 + s * 7.7) * 0.2);
-  }
-  function borda(j, y, i) {
-    if (j <= 0) return -10;
-    if (j >= cols) return W + 30;
-    return j * colW + torto(j + i * 10, y, 5);
-  }
-  function frente(x, y, i) { return y + torto(99 + i, x, 3.5); }
-
-  function roloNaTinta(p) {
-    const { k, h, desce, f } = geo(p);
-    const faixa = 0.06;
-    let x = (k + 0.5) * colW;
-    if (f > 1 - faixa && k < cols - 1) x += suave((f - 1 + faixa) / faixa) * 0.5 * colW;
-    if (f < faixa && k > 0) x -= suave(1 - f / faixa) * 0.5 * colW;
-    return { x, y: desce ? h : H - h };
-  }
-
-  return {
-    cols,
-    colW,
-    // u vai de 0 a 1: onde está a tinta (p) e onde está o rolo
-    quadro(u) {
-      if (u < PINTA.espera) return { p: 0, rolo: null };
-      if (u < PINTA.entra) {
-        return { p: 0, rolo: mistura({ x: -colW * 0.6, y: -H * 0.25 }, roloNaTinta(0),
-          suave((u - PINTA.espera) / (PINTA.entra - PINTA.espera))) };
-      }
-      if (u < PINTA.pinta) {
-        const p = (u - PINTA.entra) / (PINTA.pinta - PINTA.entra);
-        return { p, rolo: roloNaTinta(p) };
-      }
-      if (u < PINTA.sai) {
-        const a = roloNaTinta(1);
-        return { p: 1, rolo: mistura(a, { x: W + colW * 0.8, y: a.y - H * 0.15 },
-          suave((u - PINTA.pinta) / (PINTA.sai - PINTA.pinta))) };
-      }
-      return { p: 1, rolo: null };
-    },
-    // O recorte do reboco que ainda falta pintar (clip-path)
-    falta(p, i) {
-      if (p <= 0) return 'none';
-      if (p >= 1) return 'polygon(0 0, 0 0, 0 0)';
-      const { k, h, desce } = geo(p);
-      const xk = k * colW;
-      const xr = k + 1 >= cols ? W + 30 : (k + 1) * colW;
-      const passo = 28;
-      const pts = [[W + 30, -10]];
-      if (desce) {
-        for (let y = -10; y < h; y += passo) pts.push([borda(k + 1, y, i), y]);
-        for (let x = xr; x > xk; x -= passo) pts.push([x, frente(x, h, i)]);
-        for (let y = h; y < H + 10; y += passo) pts.push([borda(k, y, i), y]);
-        pts.push([borda(k, H + 10, i), H + 10]);
-      } else {
-        const topo = H - h;
-        for (let y = -10; y < topo; y += passo) pts.push([borda(k, y, i), y]);
-        for (let x = xk; x < xr; x += passo) pts.push([x, frente(x, topo, i)]);
-        for (let y = topo; y < H + 10; y += passo) pts.push([borda(k + 1, y, i), y]);
-        pts.push([borda(k + 1, H + 10, i), H + 10]);
-      }
-      pts.push([W + 30, H + 10]);
-      return 'polygon(' + pts.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
-    },
-  };
-}
-
-function iniciarRolo() {
-  if (menosMovimento() || !window.requestAnimationFrame) return;
-  if (!window.CSS || !CSS.supports('clip-path', 'polygon(0 0, 1px 0, 0 1px)')) return;
-
-  const pinturas = [];   // as que estão pintando agora
-  const todas = [];      // todas que ainda não terminaram
-  let rolo = null;
-  let angulo = 0;
-  let ultimo = null;
-  let laco = 0;
-
-  function pararTudo() {
-    todas.slice().forEach((p) => p.reboco.remove());
-    todas.length = 0;
-    pinturas.length = 0;
-    document.documentElement.classList.remove('abrindo');
-    if (rolo) rolo.esconder();
-  }
-
-  function nova(reboco, largura, altura, duracao, topo, esquerda, fim, i) {
-    const p = { reboco, largura, altura, duracao, topo, esquerda, fim, i,
-      desenho: tinta(largura(), altura()), inicio: 0, acabou: false, clip: '' };
-    todas.push(p);
-    return p;
-  }
-
-  function comecar(p) {
-    if (p.acabou || p.inicio) return;
-    p.inicio = performance.now();
-    pinturas.push(p);
-    setTimeout(() => terminar(p), p.duracao + 2000);   // garantia
-    acordar();
-  }
-
-  function terminar(p) {
-    if (p.acabou) return;
-    p.acabou = true;
-    [pinturas, todas].forEach((lista) => {
-      const n = lista.indexOf(p);
-      if (n >= 0) lista.splice(n, 1);
-    });
-    p.reboco.remove();
-    if (p.fim) p.fim();
-    if (!pinturas.length) {
-      if (rolo) rolo.esconder();
-      ultimo = null;
-    }
-  }
-
-  function acordar() {
-    if (!laco) laco = requestAnimationFrame(quadro);
-  }
-
-  function quadro(agora) {
-    laco = 0;
-    try {
-      let ondeRolo = null;
-      pinturas.slice().forEach((p) => {
-        const t = limita((agora - p.inicio) / p.duracao, 0, 1);
-        const q = p.desenho.quadro(PINTA.espera + (PINTA.sai - PINTA.espera) * t);
-        const clip = p.desenho.falta(q.p, p.i);
-        if (clip !== p.clip) {
-          p.reboco.style.clipPath = clip;
-          p.clip = clip;
-        }
-        if (q.rolo) ondeRolo = { x: q.rolo.x + p.esquerda(), y: q.rolo.y + p.topo() };
-        if (t >= 1) terminar(p);
-      });
-      if (rolo) {
-        if (ondeRolo) {
-          if (ultimo) angulo += (ondeRolo.y - ultimo.y) / 30 + (ondeRolo.x - ultimo.x) / 90;
-          ultimo = ondeRolo;
-          rolo.mostrar(ondeRolo.x, ondeRolo.y, angulo, TINTA);
-        } else {
-          rolo.esconder();
-          ultimo = null;
-        }
-      }
-      if (pinturas.length) acordar();
-    } catch (erro) {
-      console.error('Erro no rolo:', erro);
-      pararTudo();
-    }
-  }
-
-  // 1) A abertura: a tela inteira, só se a página abriu no topo
-  let abertura = null;
-  if (document.querySelector('.hero') && window.scrollY <= 10) {
-    const reboco = criar('div', 'reboco reboco-tela');
-    reboco.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(reboco);
-    document.documentElement.classList.add('abrindo');
-    abertura = nova(reboco,
-      () => document.documentElement.clientWidth, () => window.innerHeight,
-      2400, () => 0, () => 0,
-      () => document.documentElement.classList.remove('abrindo'), 0);
-
-    const pular = () => terminar(abertura);
-    ['scroll', 'wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((evento) =>
-      window.addEventListener(evento, pular, { passive: true, once: true }));
-    setTimeout(() => comecar(abertura), 900);           // não espera o 3D para sempre
-    setTimeout(pular, 7000);                            // garantia
-  }
-
-  // (As seções não são pintadas: o rolo aparece só na entrada do site.)
-  if (!todas.length) return;
-
-  // Mudou o tamanho da tela: refaz as contas
-  window.addEventListener('resize', () => {
-    todas.forEach((p) => {
-      p.desenho = tinta(p.largura(), p.altura());
-      p.clip = '';
-    });
-    if (rolo) {
-      const W = document.documentElement.clientWidth;
-      rolo.tamanho(W, window.innerHeight, tinta(W, window.innerHeight).colW);
-    }
-  });
-
-  // 3) O rolo 3D. Não carrega no modo "economia de dados".
-  if (navigator.connection && navigator.connection.saveData) return;
-  const script = document.querySelector('script[src*="main.js"]');
-  const endereco = new URL('three/three.module.min.js', script ? script.src : location.href).href;
-  import(endereco).then((THREE) => {
-    try {
-      rolo = criarRolo(THREE);
-    } catch (erro) {
-      rolo = null;
-      return;
-    }
-    const W = document.documentElement.clientWidth;
-    rolo.tamanho(W, window.innerHeight, tinta(W, window.innerHeight).colW);
-    if (abertura) comecar(abertura);
-    acordar();
-  }).catch(() => {});
-}
-
-/* O rolo 3D (Three.js). A câmera é montada para que 1 unidade = 1 pixel
-   na parede, então o rolo vai exatamente onde a tinta está chegando. */
-function criarRolo(THREE) {
-  const L = 300, R = 30;                       // tamanho de referência (depois escala)
-  const celular = innerWidth < 700;
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !celular });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, celular ? 1.5 : 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.domElement.className = 'rolo';
-  renderer.domElement.setAttribute('aria-hidden', 'true');
-  renderer.domElement.style.visibility = 'hidden';
-  document.body.appendChild(renderer.domElement);
-
-  const cena = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 20000);
-  cena.add(new THREE.HemisphereLight(0xfff3e4, 0x3a2a20, 1.6));
-  const sol = new THREE.DirectionalLight(0xffffff, 2.4);
-  sol.position.set(-.6, .9, 1.2);
-  cena.add(sol);
-
-  // Textura da lã: fiapos claros e escuros (a cor vem da tinta)
-  const tela = document.createElement('canvas'); tela.width = 256; tela.height = 128;
-  const c = tela.getContext('2d');
-  c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, 256, 128);
-  for (let n = 0; n < 2600; n++) {
-    const v = 150 + Math.random() * 105 | 0;
-    c.fillStyle = `rgb(${v},${v},${v})`;
-    c.fillRect(Math.random() * 256, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 3);
-  }
-  const la = new THREE.CanvasTexture(tela);
-  la.colorSpace = THREE.SRGBColorSpace; la.wrapS = la.wrapT = THREE.RepeatWrapping; la.repeat.set(3, 2);
-
-  const grupo = new THREE.Group();
-  const eixo = new THREE.Group();             // a parte que gira
-  grupo.add(eixo);
-
-  const matLa = new THREE.MeshStandardMaterial({ map: la, bumpMap: la, bumpScale: 2.5, roughness: .75, color: 0xffffff });
-  const capa = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, celular ? 28 : 48, 1, true), matLa);
-  capa.rotation.z = Math.PI / 2; eixo.add(capa);
-  const matPonta = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: .5 });
-  [-1, 1].forEach(s => {
-    const ponta = new THREE.Mesh(new THREE.CylinderGeometry(R * .9, R * .9, 4, 32), matPonta);
-    ponta.rotation.z = Math.PI / 2; ponta.position.x = s * (L / 2 + 1); eixo.add(ponta);
-  });
-
-  // Armação de metal e cabo âmbar (a cor da Reforlar)
-  const metal = new THREE.MeshStandardMaterial({ color: 0xb8b2aa, metalness: .85, roughness: .3 });
-  const caminho = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(L / 2 - 4, 0, 0), new THREE.Vector3(L / 2 + 16, 0, 0),
-    new THREE.Vector3(L / 2 + 20, -R * 1.3, R * .9), new THREE.Vector3(L / 2 + 6, -R * 2.2, R * 1.7),
-    new THREE.Vector3(L * .14, -R * 3, R * 2.4), new THREE.Vector3(0, -R * 3.3, R * 2.7),
-  ]);
-  grupo.add(new THREE.Mesh(new THREE.TubeGeometry(caminho, 64, 2.6, 10), metal));
-  const dir = new THREE.Vector3(0, -1, .75).normalize();
-  const inicioCabo = new THREE.Vector3(0, -R * 3.3, R * 2.7);
-  const virar = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  const anel = new THREE.Mesh(new THREE.CylinderGeometry(R * .26, R * .3, R * .8, 20), metal);
-  anel.quaternion.copy(virar); anel.position.copy(inicioCabo).addScaledVector(dir, R * .4); grupo.add(anel);
-  const cabo = new THREE.Mesh(new THREE.CapsuleGeometry(R * .34, R * 4.2, 6, 18),
-    new THREE.MeshStandardMaterial({ color: 0xffb45e, roughness: .45 }));
-  cabo.quaternion.copy(virar); cabo.position.copy(inicioCabo).addScaledVector(dir, R * 3.2); grupo.add(cabo);
-
-  // Sombra macia do rolo na parede
-  const ts = document.createElement('canvas'); ts.width = ts.height = 128;
-  const cs = ts.getContext('2d');
-  const g = cs.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  cs.fillStyle = g; cs.fillRect(0, 0, 128, 128);
-  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.25, R * 3.4),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ts), transparent: true, depthWrite: false }));
-  sombra.position.set(10, -R * .9, -R + .5); grupo.add(sombra);
-
-  grupo.rotation.y = -.12;                     // de leve na diagonal, para mostrar o volume
-  cena.add(grupo);
-
-  const cor = new THREE.Color();
-  const branco = new THREE.Color(0xffffff);
-  let escala = 1;
-  return {
-    tamanho(W, H, colW) {
-      renderer.setSize(W, H, false);
-      camera.aspect = W / H;
-      const dist = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15));
-      camera.position.set(W / 2, -H / 2, dist);
-      camera.lookAt(W / 2, -H / 2, 0);
-      camera.updateProjectionMatrix();
-      escala = (colW * .98) / L;
-      grupo.scale.setScalar(escala);
-    },
-    mostrar(x, y, ang, corTinta) {
-      grupo.position.set(x, -y, R * escala);
-      eixo.rotation.x = ang;
-      cor.set(corTinta); matLa.color.copy(cor).lerp(branco, .08);
-      renderer.domElement.style.visibility = 'visible';
-      renderer.render(cena, camera);
-    },
-    esconder() { renderer.domElement.style.visibility = 'hidden'; },
-  };
-}
-
-/* =====================================================================
-   O quadro da sala cresce ao rolar e vira o fundo do site.
-   - O início fica parado atrás de tudo (position: fixed).
-   - Ao rolar, o texto do lado some e o quadro da sala cresce até
-     encher a tela. Quando enche, a sala escurece um pouco e as
-     próximas seções (Serviços em diante) passam por cima dela.
-   - Sem JavaScript ou com "reduzir movimento", nada disso acontece:
-     a página fica normal, uma seção depois da outra.
-   ===================================================================== */
-function iniciarCenaViva() {
-  const hero = document.querySelector('.hero');
-  if (!hero || menosMovimento() || !window.requestAnimationFrame) return;
-  const palco = hero.querySelector('.hero__palco');
-  const cena = hero.querySelector('.hero__cena');
-  if (!palco || !cena) return;
-  const texto = hero.querySelector('.c > div:first-child');
-  const rotulos = hero.querySelector('.h-rotulos');
-  const janela = hero.querySelector('.cena-janela');
-  const raiz = document.documentElement;
-  raiz.classList.add('cena-viva');
-
-  let alvo = null;          // o tamanho e o lugar do quadro na tela cheia
-  let pedido = 0;
-  let andou = false;
-
-  function medir() {
-    cena.style.transform = '';
-    const P = palco.getBoundingClientRect();
-    const r = cena.getBoundingClientRect();
-    // O quadro cresce até cobrir a tela toda, centrado.
-    const S = Math.max(1, P.width / r.width, P.height / r.height);
-    alvo = {
-      s: S,
-      x: P.width / 2 - r.width * S / 2 - (r.left - P.left),
-      y: P.height / 2 - r.height * S / 2 - (r.top - P.top),
-    };
-  }
-
-  function desenhar() {
-    pedido = 0;
-    const P = palco.getBoundingClientRect();
-    const H = hero.getBoundingClientRect();
-    const topo = P.top;
-    const p = limita((topo - H.top) / Math.max(1, H.height - P.height), 0, 1);
-
-    if (p > 0 && !andou) {
-      andou = true;
-      raiz.classList.add('cena-andando');   // para a animação de entrada
-    }
-    if (!andou) return;
-    if (!alvo) medir();
-
-    const e = suave(p);
-    const s = 1 + (alvo.s - 1) * e;
-    cena.style.transform = 'translate(' + (alvo.x * e).toFixed(1) + 'px,' + (alvo.y * e).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
-    if (janela) janela.style.borderRadius = (18 * (1 - e) / s).toFixed(2) + 'px';
-    // Os nomes desenhados na sala ficariam enormes: saem enquanto cresce.
-    if (rotulos) rotulos.style.opacity = (1 - limita(e * 3, 0, 1)).toFixed(3);
-    if (texto) {
-      texto.style.opacity = (1 - limita(e * 2.2, 0, 1)).toFixed(3);
-      texto.style.visibility = e > .5 ? 'hidden' : '';
-    }
-    // Na tela cheia a sala escurece um pouco, para o texto das seções ler bem.
-    palco.style.setProperty('--escuro', (limita((e - .55) / .45, 0, 1) * .72).toFixed(3));
-    raiz.classList.toggle('cena-cheia', e > .995);
-  }
-
-  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(desenhar); };
-  window.addEventListener('scroll', pedir, { passive: true });
-  window.addEventListener('resize', () => { alvo = null; pedir(); }, { passive: true });
-  pedir();
 }

@@ -4,8 +4,8 @@
    --fonte-...). Para mudar a identidade, troque lá, e não aqui.
 
    Regra da casa para o movimento:
-   - o estilo normal de cada parte é o ESTADO FINAL (luz acesa, título
-     à vista). É o que vê quem está sem JavaScript ou pediu menos movimento;
+   - o estilo normal de cada parte é o ESTADO FINAL (tudo à vista). É o
+     que vê quem está sem JavaScript ou pediu menos movimento;
    - o começo das animações só existe dentro dos blocos
      @media (prefers-reduced-motion: no-preference).
    ===================================================================== */
@@ -15,8 +15,8 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: 88px; }
 
-/* Barra de rolagem dourada. Só aparece no computador: no celular quem
-   manda é o aparelho. */
+/* Barra de rolagem dourada. No computador ela é desenhada aqui; no celular
+   o aparelho desenha a dele e só aceita a cor (última regra). */
 @supports selector(::-webkit-scrollbar) {
   ::-webkit-scrollbar { width: 14px; height: 14px; }
   ::-webkit-scrollbar-track { background: #0E0C0A; }
@@ -31,6 +31,10 @@ html { scroll-padding-top: 88px; }
 @supports not selector(::-webkit-scrollbar) { /* Firefox */
   html { scrollbar-color: #C9A876 #0E0C0A; scrollbar-width: thin; }
 }
+@media (hover: none) and (pointer: coarse) { /* celular e tablet */
+  html { scrollbar-color: #C9A876 transparent; }
+}
+h1 { font: 300 clamp(2.4rem, 5vw, 4rem)/1.04 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.015em; }
 body { background: var(--cor-noite); color: var(--cor-texto); font: 400 17px/1.65 var(--fonte-texto); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
@@ -45,191 +49,35 @@ a { color: var(--cor-gesso); }
 .pular { position: absolute; left: 16px; top: -100px; z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--cor-ambar); color: var(--cor-tinta-botao); font-weight: 700; text-decoration: none; }
 .pular:focus { top: 12px; }
 
-/* ---------- Fundo vivo: luzes quentes que andam devagar + grão de parede ---------- */
-.fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.fundo i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; }
-.fundo i:nth-child(1) { top: -30vmax; right: -20vmax; background: radial-gradient(circle, rgba(255,180,94,.17), transparent 62%); }
-.fundo i:nth-child(2) { bottom: -35vmax; left: -25vmax; background: radial-gradient(circle, rgba(200,100,59,.15), transparent 62%); }
-.fundo i:nth-child(3) { top: 20%; left: 25%; width: 50vmax; height: 50vmax; background: radial-gradient(circle, rgba(255,214,160,.08), transparent 62%); }
-.fundo::after { content: ""; position: absolute; inset: 0; opacity: .06; mix-blend-mode: screen;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
-@media (prefers-reduced-motion: no-preference) {
-  .fundo i:nth-child(1) { animation: luz-1 30s ease-in-out infinite alternate; }
-  .fundo i:nth-child(2) { animation: luz-2 38s ease-in-out infinite alternate; }
-  .fundo i:nth-child(3) { animation: luz-3 44s ease-in-out infinite alternate; }
-  @keyframes luz-1 { to { transform: translate(-22vmax, 26vmax); } }
-  @keyframes luz-2 { to { transform: translate(24vmax, -20vmax); } }
-  @keyframes luz-3 { to { transform: translate(-16vmax, -12vmax); } }
-}
-
-/* ---------- Topo ---------- */
-.topo { position: sticky; top: 0; z-index: 20; background: rgba(21,17,14,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--cor-linha); }
-.topo .c { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
-.logo { display: inline-flex; flex-direction: column; gap: 5px; font: 600 24px/1 var(--fonte-titulo); color: var(--cor-gesso); text-decoration: none; }
-.logo::before { content: ""; width: 32px; height: 3px; border-radius: 2px; background: var(--cor-ambar); box-shadow: 0 0 10px 2px rgba(255,180,94,.7); }
-.menu { display: flex; align-items: center; gap: 26px; }
-.menu a { color: var(--cor-texto); text-decoration: none; font-size: 15px; }
-.menu a:hover { color: var(--cor-gesso); }
-.menu a.btn, .menu a.btn:hover { color: var(--cor-tinta-botao); }
-/* No celular ficam só o logo e o botão: a página é uma só e se percorre rolando */
-@media (max-width: 860px) { .menu a:not(.btn) { display: none; } }
+.logo { display: inline-flex; flex-direction: column; gap: 5px; font: 300 24px/1 var(--fonte-titulo); color: var(--cor-gesso); text-decoration: none; }
 
 /* ---------- Botões ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 14px 22px; border-radius: 999px; background: var(--cor-ambar); color: var(--cor-tinta-botao); font-weight: 700; font-size: 15.5px; line-height: 1.3; text-align: center; text-decoration: none; border: 0; box-shadow: 0 12px 30px -12px rgba(255,180,94,.75); transition: transform .2s, box-shadow .2s; }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 16px 34px -12px rgba(255,180,94,.95); }
-.btn--pequeno { padding: 10px 16px; font-size: 14px; }
-.btn-2 { display: inline-flex; align-items: center; min-height: 44px; padding: 13px 21px; border-radius: 999px; border: 1px solid var(--cor-linha-forte); color: var(--cor-gesso); font-weight: 600; line-height: 1.3; text-decoration: none; transition: border-color .2s; }
-.btn-2:hover { border-color: rgba(255,180,94,.6); }
-
-/* ---------- Início ---------- */
-/* O brilho da cena passa da borda: a seção corta o que sobra dos lados,
-   para a página não arrastar para o lado no celular. */
-.hero { padding: 64px 0 104px; overflow-x: clip; }
-.hero .c { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
-@media (max-width: 920px) { .hero .c { grid-template-columns: 1fr; } }
-.olho { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--cor-ambar); }
-h1 { margin-top: 16px; font: 600 clamp(40px, 5vw, 66px)/1.02 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.015em; }
-h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--cor-ambar-claro); }
-.hero__sub { margin-top: 20px; font-size: 18px; max-width: 40ch; }
-.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.selos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 14.5px; color: #D9CBB9; }
-.selos li::before { content: "✓"; color: var(--cor-ambar); font-weight: 700; margin-right: 8px; }
-.hero__cena { position: relative; }
-.cena-janela { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px rgba(244,238,230,.08), 0 50px 100px -40px rgba(0,0,0,.85); }
-.hero__cena svg { display: block; width: 100%; height: auto; }
-.hero-brilho { position: absolute; top: -18%; right: -12%; width: 90%; height: 90%; background: radial-gradient(circle at 60% 30%, rgba(255,180,94,.24), transparent 62%); pointer-events: none; z-index: -1; }
-
-/* A cena, já acesa (estado final): interruptor apertado, fita de LED
-   acesa, parede lavada de luz e os três rótulos à vista. */
-.h-led, .h-led-luz { stroke-dasharray: 100; stroke-dashoffset: 0; }
-.h-led-luz { opacity: .9; }
-.h-lavado, .h-rotulos { opacity: 1; }
-.h-sanca { opacity: .32; }
-.h-tecla { transform-box: fill-box; transform-origin: center; transform: translateY(-4px); }
-
-/* A luz acende uma vez quando a página abre (cerca de 3,5 segundos):
-   1. o interruptor desce; 2. a fita de LED acende da esquerda para a direita;
-   3. a luz lava a parede; 4. aparecem os rótulos. Cada passo começa
-   apagado ("from") e termina no estado final, que fica. A classe que
-   dispara tudo é posta no <html> pelo script curto do <head>. */
-@media (prefers-reduced-motion: no-preference) {
-  .tocar .h-tecla { animation: h-tecla .15s .6s both; }
-  .tocar .h-led { animation: h-led .9s .75s ease-out both; }
-  .tocar .h-led-luz { animation: h-led-luz 1.2s .85s ease-out both; }
-  .tocar .h-lavado, .tocar .hero-brilho { animation: h-acende 1.3s 1.4s ease-out both; }
-  .tocar .h-sanca { animation: h-sanca 1.3s 1.4s ease-out both; }
-  .tocar .h-rotulos { animation: h-acende .7s 2.7s ease-out both; }
-  @keyframes h-tecla { from { transform: translateY(4px); } to { transform: translateY(-4px); } }
-  @keyframes h-led { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-  @keyframes h-led-luz { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: .9; } }
-  @keyframes h-acende { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes h-sanca { from { opacity: .06; } to { opacity: .32; } }
-  /* Quando a cena começa a andar com a rolagem, quem manda é o script:
-     a animação de abertura para de segurar os valores. */
-  html.cena-andando .hero * { animation: none !important; }
-}
-
-/* A tinta nova da parede: fica guardada para a próxima versão da cena. */
-.h-tinta { opacity: 0; transform-box: fill-box; transform-origin: left center; }
-
-/* ----- O quadro que vira o fundo (só com JS e movimento ligado) -----
-   O início fica parado atrás de tudo. Ao rolar, o texto some e o quadro
-   da sala cresce até encher a tela; depois as seções passam por cima
-   dela. A altura do .hero é só o caminho da rolagem do zoom. O script
-   põe a classe cena-viva no <html> e mexe no tamanho do quadro. */
-html.cena-viva .hero { height: calc(200vh - 144px); height: calc(200svh - 144px); padding: 0; }
-html.cena-viva .hero__palco { position: fixed; top: 72px; left: 0; right: 0; z-index: 0; height: calc(100vh - 72px); height: calc(100svh - 72px); display: flex; align-items: center; overflow: clip; }
-html.cena-viva .hero__palco > .c { flex: none; }
-html.cena-viva .hero__cena { transform-origin: 0 0; will-change: transform; z-index: 1; }
-/* A sombra escura que deixa o texto das seções legível sobre a sala. */
-html.cena-viva .hero__palco::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--cor-noite); opacity: var(--escuro, 0); pointer-events: none; }
-/* As seções e o rodapé passam por cima da sala. */
-html.cena-viva main > .secao, html.cena-viva .rodape { position: relative; z-index: 1; }
-@media (max-width: 920px) {
-  html.cena-viva .hero__palco { align-items: flex-start; padding-top: 24px; }
-  html.cena-viva .hero .c { gap: 28px; }
-}
 
 /* ---------- Seções ---------- */
 .secao { padding: 104px 0; }
-/* Marco de seção: o tracinho acima do título. Aceso por padrão. */
-.marco { width: 46px; height: 3px; border-radius: 2px; margin-bottom: 24px; background: var(--cor-ambar); box-shadow: 0 0 14px 2px rgba(255,180,94,.65); }
-h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.01em; }
+h2 { font: 300 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor-gesso); letter-spacing: -.01em; }
 .intro { margin-top: 16px; max-width: 58ch; font-size: 18px; }
-/* Com JavaScript e sem pedido de menos movimento: o marco começa apagado
-   e o título escondido; os dois acendem quando a seção aparece (.acesa). */
+/* Com JavaScript e sem pedido de menos movimento: o título
+   começa escondido e sobe quando a seção aparece (.acesa). */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .marco { transition: background .8s, box-shadow .8s; }
   .revela { transition: opacity .8s ease, transform .8s ease; }
-  html:not(.sem-js) .secao:not(.acesa) .marco { background: #4A3D31; box-shadow: none; }
   html:not(.sem-js) .secao:not(.acesa) .revela { opacity: 0; transform: translateY(18px); }
 }
 @media (max-width: 600px) {
-  .hero { padding: 40px 0 80px; }
   .secao { padding: 80px 0; }
 }
 
-/* ---------- Serviços ----------
-   Cada serviço é uma faixa: o texto de um lado e a demonstração do outro.
-   No computador os lados alternam; no celular o texto vem primeiro. */
-.servicos__lista { margin-top: 36px; }
-.servico { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0; border-top: 1px solid var(--cor-linha); }
-.servico:nth-child(even) .servico__texto { order: 2; }
-@media (max-width: 920px) { .servico { grid-template-columns: 1fr; gap: 32px; } .servico:nth-child(even) .servico__texto { order: 0; } }
-.servico h3 { font: 600 36px/1.1 var(--fonte-titulo); color: var(--cor-gesso); }
-.dor { margin-top: 12px; font: italic 500 21px/1.38 var(--fonte-titulo); color: var(--cor-argila); }
-.servico__oque { margin-top: 14px; }
-.checks { list-style: none; margin-top: 18px; display: grid; gap: 8px; }
-.checks li { display: flex; gap: 10px; }
-.checks li::before { content: "✓"; color: var(--cor-ambar); font-weight: 700; }
-
-/* Demonstração: dica, cena, botões de escolha, balão do WhatsApp e botão */
-.demo { background: linear-gradient(180deg, #221B16, #19140F); border: 1px solid var(--cor-linha); border-radius: 22px; padding: 20px; box-shadow: 0 40px 90px -40px rgba(0,0,0,.75); }
-.demo__dica { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-ambar); margin-bottom: 14px; }
-.demo__cena { border-radius: 14px; overflow: hidden; background: #120E0B; }
-.demo__cena svg { width: 100%; height: auto; }
+/* ---------- Botões de escolha (obras) ---------- */
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 14px 7px 7px; border-radius: 999px; border: 1px solid var(--cor-linha-forte); background: rgba(244,238,230,.04); color: var(--cor-gesso); font-size: 14.5px; font-weight: 600; line-height: 1.3; text-align: left; transition: border-color .2s, background .2s; }
 .opcao:hover { border-color: rgba(255,180,94,.6); }
 .opcao[aria-pressed="true"] { border-color: var(--cor-ambar); background: rgba(255,180,94,.12); box-shadow: inset 0 0 0 1px var(--cor-ambar); }
 .opcao i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .opcao--texto { padding: 9px 15px; }
-.zap { margin-top: 16px; }
-.zap__rotulo { font-size: 12.5px; color: var(--cor-apoio); margin-bottom: 6px; }
-.zap__bolha { display: inline-block; max-width: 100%; background: #005C4B; color: #E9EDEF; padding: 9px 12px; border-radius: 10px 10px 2px 10px; font-size: 14.5px; line-height: 1.45; }
-.zap__bolha b { color: #fff; }
-.demo .btn { margin-top: 14px; }
-
-/* Pintura: a parede troca de cor (o rolo é animado pelo main.js) */
-.p-parede { transition: fill .2s; }
-
-/* Elétrica: a lâmpada pisca até a pessoa escolher e firma acesa (.ok) */
-.eletrica { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 560px) { .eletrica { grid-template-columns: 1fr; } }
-.lampada { height: 236px; border-radius: 14px; background: #120E0B; display: grid; place-items: center; }
-.lampada svg { width: 130px; }
-.bulbo { fill: #3A3027; transition: fill .4s; }
-.brilho { opacity: .05; transition: opacity .5s; }
-.ok .bulbo { fill: #FFE7C2; }
-.ok .brilho { opacity: 1; }
-.resposta { min-height: 76px; margin-top: 12px; background: rgba(244,238,230,.04); border: 1px solid var(--cor-linha); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--cor-gesso); }
-.eletrica .opcoes { margin-top: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .pisca .bulbo { animation: pisca 1.7s steps(1) infinite; }
-  .pisca .brilho { animation: pisca-brilho 1.7s steps(1) infinite; }
-  @keyframes pisca { 0%, 18%, 27%, 58%, 63%, 100% { fill: #FFD9A6; } 20%, 25%, 60% { fill: #3A3027; } }
-  @keyframes pisca-brilho { 0%, 18%, 27%, 58%, 63%, 100% { opacity: .75; } 20%, 25%, 60% { opacity: .05; } }
-}
-
-/* Gesso: os três tetos trocam esmaecendo de leve */
-.g-var { opacity: 0; transition: opacity .9s ease; }
-.gesso[data-teto="liso"] .g-liso, .gesso[data-teto="sanca"] .g-sanca, .gesso[data-teto="spots"] .g-spots { opacity: 1; }
-
-/* Sem JavaScript: some o que não funciona sem ele (escolhas, dicas e a
-   orientação da elétrica). Fica o resultado parado, com o botão do WhatsApp. */
-.sem-js .opcoes, .sem-js .demo__dica, .sem-js .resposta { display: none; }
-.sem-js .eletrica { grid-template-columns: 1fr; }
+.sem-js .opcoes { display: none; }
 
 /* ---------- Obras: antes e depois ----------
    A foto de depois fica por cima da de antes, cortada na linha (--corte).
@@ -251,44 +99,11 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .ad__rotulo--antes { left: 16px; }
 .ad__rotulo--depois { right: 16px; }
 
-/* ---------- Como funciona: uma lâmpada por passo ----------
-   Acesas por padrão. Com JavaScript e movimento, começam apagadas e uma
-   linha âmbar corre por elas quando a lista aparece (.ligando). */
-.lampadas { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 48px; position: relative; }
-.lampadas::before, .lampadas::after { content: ""; position: absolute; left: 15px; top: 14px; height: 2px; }
-.lampadas::before { right: 15px; background: #3B3027; }
-.lampadas::after { width: calc(100% - 30px); background: var(--cor-ambar); box-shadow: 0 0 8px rgba(255,180,94,.7); }
-.lampadas li { position: relative; }
-.lamp { position: relative; z-index: 1; display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--cor-ambar); border: 2px solid var(--cor-ambar-claro); box-shadow: 0 0 18px 5px rgba(255,180,94,.5); }
-.lampadas h3 { margin-top: 18px; font: 600 20px/1.22 var(--fonte-titulo); color: var(--cor-gesso); }
-.lampadas p { margin-top: 8px; font-size: 15.5px; }
-/* No celular a linha fica em pé */
-@media (max-width: 920px) {
-  .lampadas { grid-template-columns: 1fr; }
-  .lampadas::before, .lampadas::after { top: 15px; left: 14px; width: 2px; height: auto; }
-  .lampadas::before { bottom: 15px; right: auto; }
-  .lampadas::after { height: calc(100% - 30px); }
-  .lampadas li { padding-left: 52px; }
-  .lamp { position: absolute; left: 0; top: 0; }
-  .lampadas h3 { margin-top: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lampadas::after { transition: width 2.7s linear .3s; }
-  .lamp { transition: background .5s, border-color .5s, box-shadow .5s; transition-delay: calc(var(--i) * .62s); }
-  html:not(.sem-js) .lampadas:not(.ligando)::after { width: 0; }
-  html:not(.sem-js) .lampadas:not(.ligando) .lamp { background: #241D17; border-color: #4A3D31; box-shadow: none; }
-  @media (max-width: 920px) {
-    .lampadas::after { transition: height 2.7s linear .3s; }
-    html:not(.sem-js) .lampadas:not(.ligando)::after { width: 2px; height: 0; }
-  }
-}
-
 /* ---------- Quem vai na sua casa ---------- */
 .quem { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: center; }
 @media (max-width: 760px) { .quem { grid-template-columns: 1fr; } }
-.quem img, .foto-vazia { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
-.foto-vazia { border: 1px dashed rgba(255,180,94,.5); background: radial-gradient(circle at 50% 38%, #3A3027 0 17%, transparent 17.5%), radial-gradient(ellipse 46% 30% at 50% 96%, #3A3027 0 99%, transparent 100%), #1C1612; display: grid; place-items: end center; padding: 14px; color: var(--cor-apoio); font-size: 13px; }
-.quem h3 { margin-top: 22px; font: 600 30px/1.15 var(--fonte-titulo); color: var(--cor-gesso); }
+.quem img { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
+.quem h3 { margin-top: 22px; font: 300 30px/1.15 var(--fonte-titulo); color: var(--cor-gesso); }
 .quem p { margin-top: 12px; max-width: 54ch; }
 
 /* ---------- Opiniões (sem estrelas: mensagem de WhatsApp não vem com nota) ---------- */
@@ -300,7 +115,7 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 /* ---------- Perguntas ---------- */
 .perguntas { margin-top: 32px; max-width: 840px; }
 .perguntas details { border-bottom: 1px solid var(--cor-linha); }
-.perguntas summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 600 20px/1.3 var(--fonte-titulo); color: var(--cor-gesso); cursor: pointer; }
+.perguntas summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 300 20px/1.3 var(--fonte-titulo); color: var(--cor-gesso); cursor: pointer; }
 .perguntas summary::-webkit-details-marker { display: none; }
 .perguntas summary::after { content: "+"; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,180,94,.14); color: var(--cor-ambar); font: 700 20px/1 var(--fonte-texto); transition: transform .3s; }
 .perguntas details[open] summary::after { transform: rotate(45deg); }
@@ -330,14 +145,14 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .campo-erro { font-size: 14px; font-weight: 600; color: var(--cor-argila); }
 /* Linha "Se preferir chamar direto no WhatsApp, clique aqui" (sem JavaScript, só ela fica) */
 .contato__direto { margin-top: 4px; font-size: 16px; color: var(--cor-apoio); }
-.contato__direto a { display: inline-block; padding-block: 12px; color: var(--cor-ambar); text-decoration: underline; text-underline-offset: 3px; }
+.contato__direto a { padding-block: 10px; color: var(--cor-ambar); text-decoration: underline; text-underline-offset: 3px; }
 .sem-js .form { display: none; }
 
 /* ---------- Política de Privacidade ---------- */
-.legal { padding: 64px 0 96px; }
+.legal { padding: clamp(8.5rem, 16vw, 12rem) 0 clamp(5rem, 10vw, 8rem); }
 .legal .c { max-width: 46rem; }
-.legal h1 { margin-top: 0; font-size: clamp(36px, 5vw, 52px); line-height: 1.08; }
 .legal h2 { margin-top: 40px; font-size: clamp(24px, 3vw, 28px); }
+.legal h1 em { color: var(--lx-ouro-claro); }
 .legal p { margin-top: 14px; }
 .legal__data { color: var(--cor-apoio); }
 .legal a { color: var(--cor-gesso); text-decoration-color: var(--cor-ambar); text-underline-offset: 3px; }
@@ -350,7 +165,7 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .rodape__links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .rodape__links a { display: inline-flex; align-items: center; min-height: 44px; }
 .credito { margin-top: 8px; font-size: 13.5px; color: var(--cor-apoio); }
-.credito a { color: var(--cor-gesso); }
+.credito a { color: var(--cor-gesso); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Botão flutuante do WhatsApp ----------
    Escondido enquanto o botão do início está na tela; sobe quando a pessoa
@@ -364,28 +179,16 @@ h2 { font: 600 clamp(32px, 4vw, 50px)/1.08 var(--fonte-titulo); color: var(--cor
 .zap-flutuante.ver.anima { transition: transform .4s; }
 .zap-flutuante svg { width: 30px; height: 30px; }
 
-/* ---------- Rolo de tinta (3D) ----------
-   O main.js cobre a tela (e depois cada seção) com uma "parede de reboco"
-   e o rolo pinta por cima, abrindo o site. Sem JavaScript ou com menos
-   movimento, nada disso aparece. O Three.js fica em js/three/. */
-.reboco {
-  pointer-events: none;
-  background-color: #B9B1A5;
-  background-image:
-    radial-gradient(ellipse 40% 30% at 20% 30%, rgba(255,255,255,.18), transparent 70%),
-    radial-gradient(ellipse 35% 40% at 75% 70%, rgba(80,70,60,.14), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: auto, auto, 240px, 170px;
-}
-.reboco-tela { position: fixed; inset: 0; z-index: 45; }
-.rolo { position: fixed; inset: 0; z-index: 46; pointer-events: none; width: 100%; height: 100%; }
-html.abrindo .hero *,
-html.abrindo .hero *::before,
-html.abrindo .hero *::after { animation-play-state: paused !important; }
-@media print { .reboco, .rolo { display: none; } }
-
 /* ---------- Quem pediu menos movimento: nada anda ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Impressão: só o texto, em tinta escura ---------- */
+@media print {
+  .previa, .lx-topo, .zap-flutuante, .cena__controle, .lx-lupa, .lx-trilho, .lx-dica, .lx-continua, .form, .pular { display: none !important; }
+  body, section, .rodape, .conferencia { background: #fff !important; }
+  * { color: #1B1510 !important; text-shadow: none !important; }
+  .revela { opacity: 1 !important; transform: none !important; }
+  section { height: auto !important; min-height: 0 !important; }
 }

@@ -4,7 +4,7 @@
    Quem chama estas funções é o main.js. Elas usam menosMovimento(),
    quandoAparecer() e limita(), que ficam no main.js.
    Sem JavaScript ou com "reduzir movimento": as cenas viram fotos
-   paradas (e a luz da parede continua obedecendo ao dedo e ao teclado).
+   paradas (e o controle "Mova a luz" continua funcionando).
    ===================================================================== */
 
 /* ---------- Topo ----------
@@ -32,66 +32,52 @@ function iniciarTopo() {
 }
 
 /* ---------- Pintura: a luz de lado ----------
-   A parede é desenhada na placa de vídeo (WebGL): um relevo com defeitos na
-   metade esquerda e quase liso na direita. A luz anda rente à parede, então
-   qualquer relevo faz sombra. O relevo (pesado) é calculado uma vez só e
-   guardado numa imagem; a cada movimento, só a luz (leve) é refeita. */
+   A parede é uma foto (img/luz-parede.jpg) com a luz igualada: metade
+   esquerda com defeitos, metade direita lisa. Longe da luz, as duas metades
+   mostram a parede lisa e parecem iguais. Onde a luz passa, a metade esquerda
+   revela os defeitos; a direita continua lisa.
+   A foto é feita por scripts/parede_da_pintura.py. */
 const PAREDE_VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
-const PAREDE_RUIDO = `
+const PAREDE_LUZ = `
 precision highp float;
-uniform vec2 uTam;
-float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-  return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
-`;
-// 1ª parte: a inclinação de cada ponto da parede, guardada nas 4 cores
-const PAREDE_RELEVO = PAREDE_RUIDO + `
-float retalho(vec2 p, vec2 c, vec2 t){ vec2 q = abs(p - c) - t + (ruido(p*9.)-.5)*.05; return smoothstep(.02, -.02, max(q.x, q.y)); }
-float pressa(vec2 p){
-  float h = 0.;
-  h += (ruido(p*vec2(2.1,1.6)+3.) - .5) * .040;                       // ondas da massa
-  float f = p.x * 4.6 + ruido(vec2(p.x*2., p.y*1.3))*.35;             // faixas do rolo
-  h += smoothstep(.10, .0, abs(fract(f) - .5)) * .0021 * (.35 + ruido(vec2(floor(f)*7., p.y*2.5)));
-  h += (ruido(p*vec2(64.,40.)) - .5) * .0011 + (ruido(p*vec2(23.,17.)) - .5) * .0016; // casca de laranja
-  h += retalho(p, vec2(-.52,-.12), vec2(.15,.10)) * .0042;             // remendos de massa
-  h += retalho(p, vec2(-.24,.27), vec2(.08,.13)) * .0034;
-  float gx = -.36 + sin(p.y*14.)*.003;                                // escorrido
-  h += smoothstep(.013, .0, abs(p.x-gx)) * smoothstep(-.34,-.30,p.y) * smoothstep(.12,.02,p.y) * .0040;
-  h += smoothstep(.024, .0, length((p-vec2(gx,-.33))*vec2(1.,.8))) * .0055;
-  return h; }
-float capricho(vec2 p){ return (ruido(p*vec2(90.,90.)) - .5) * .00007 + (ruido(p*1.3+9.) - .5) * .003; }
-vec2 guarda(float v){ v = clamp(v*.25 + .5, 0., .9999) * 255.; return vec2(floor(v)/255., fract(v)); }
+uniform vec2 uTam, uLuz; uniform sampler2D uFoto;
+float grao(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
-  vec2 p = (gl_FragCoord.xy - .5*uTam) / uTam.y; float esc = min(1., uTam.x/uTam.y/1.25); p /= max(esc, .55);
-  float e = .0022; vec2 g;
-  if (p.x < 0.) { float a = pressa(p); g = vec2(pressa(p+vec2(e,0)) - a, pressa(p+vec2(0,e)) - a); }
-  else { float a = capricho(p); g = vec2(capricho(p+vec2(e,0)) - a, capricho(p+vec2(0,e)) - a); }
-  gl_FragColor = vec4(guarda(g.x/e), guarda(g.y/e));
-}`;
-// 2ª parte: a luz passando rente
-const PAREDE_LUZ = PAREDE_RUIDO + `
-uniform vec2 uLuz; uniform sampler2D uRelevo;
-float solta(vec2 c){ return ((c.x*255. + c.y) / 255. - .5) * 4.; }
-void main(){
-  vec2 p = (gl_FragCoord.xy - .5*uTam) / uTam.y; float esc = min(1., uTam.x/uTam.y/1.25); p /= max(esc, .55);
-  vec2 l = (uLuz - .5) * uTam / uTam.y / max(esc, .55);
-  vec4 r = texture2D(uRelevo, gl_FragCoord.xy / uTam);
-  vec3 n = normalize(vec3(-solta(r.xy), -solta(r.zw), 1.));
-  vec3 L = vec3(l - p, .17); float d2 = dot(L, L); L = normalize(L);
-  float luz = max(dot(n, L), 0.) * .42 / (.10 + d2*1.15);
-  float relevo = dot(n, L) / max(L.z, .05);                            // realça a sombra do relevo
-  luz *= clamp(mix(1., relevo, .55), .12, 1.9);
-  vec3 cor = vec3(.80,.72,.61) * (vec3(1.,.80,.56)*luz + vec3(.045,.041,.040));
-  cor += vec3(1.,.82,.55) * .035 / (.03 + d2*5.);                      // halo da lâmpada
-  float meio = abs(p.x) * uTam.y; cor = mix(cor, vec3(.95,.86,.70)*(.15+luz*.8), smoothstep(1.4, .4, meio)*.75);
-  cor = cor / (cor + .62) * 1.42; cor = pow(clamp(cor, 0., 1.), vec3(.4545*1.55));
-  cor += (h1(gl_FragCoord.xy) - .5) / 160.;
+  vec2 p = (gl_FragCoord.xy - .5*uTam) / uTam.y;                       // 0,0 = meio da cena
+  vec2 l = (uLuz - .5) * uTam / uTam.y;
+  float larg = uTam.x / uTam.y;
+  // Tela larga: a foto cobre tudo. Em pé (celular): ela fica menor, para os
+  // defeitos caberem, e se repete espelhada em cima e embaixo, no escuro.
+  float alt = max(larg * .5625, mix(.62, 1., smoothstep(.6, 1.5, larg)));
+  vec2 u = vec2(p.x * .5625 / alt + .4993, p.y / alt + .5);
+  u.y = 1. - abs(1. - mod(u.y, 2.));
+  float real = texture2D(uFoto, vec2(u.x, 1. - u.y)).g / .753 - 1.;    // 0 = parede plana
+  // A parede lisa: a metade boa, espelhada também para o lado ruim
+  float lisa = texture2D(uFoto, vec2(.507 + abs(u.x - .4993) * .98, 1. - u.y)).g / .753 - 1.;
+  vec2 d = l - p;
+  float perto = exp(-(d.x*d.x / (.0529 * larg*larg) + d.y*d.y / .42));  // 1 debaixo da luz, 0 longe
+  float ruim = step(u.x, .4993);
+  float relevo = mix(lisa, real * 2.5, ruim * smoothstep(.06, .75, perto));
+  float luz = .34 + .52 * exp(-(d.x*d.x / (.085 * larg*larg) + d.y*d.y / .5));
+  vec3 tom = mix(vec3(.96,.95,.95), vec3(1.,.91,.77), smoothstep(.34, .8, luz));
+  vec3 cor = vec3(.785,.753,.698) * tom * luz * clamp(1. + relevo, .08, 1.6);
+  cor = cor / (cor + .9) * 2.;
+  cor += (grao(gl_FragCoord.xy) - .5) / 160.;
   gl_FragColor = vec4(cor, 1.);
 }`;
 
 function iniciarLuz() {
   const cena = document.querySelector('[data-luz]');
+  // Só prepara a parede quando ela está chegando, para não pesar na abertura
   if (!cena) return;
+  quandoAparecer(cena, () => {
+    const foto = new Image();
+    foto.onload = () => montarLuz(cena, foto);
+    foto.src = cena.querySelector('.cena__foto').src;
+  }, 0, '900px 0px');
+}
+
+function montarLuz(cena, foto) {
   const tela = cena.querySelector('canvas');
   const controle = cena.querySelector('input');
   const gl = tela.getContext('webgl', { antialias: false, premultipliedAlpha: false, powerPreference: 'low-power' });
@@ -108,23 +94,26 @@ function iniciarLuz() {
     gl.linkProgram(programa);
     return gl.getProgramParameter(programa, gl.LINK_STATUS) ? programa : null;
   }
-  const relevo = montar(PAREDE_RELEVO);
   const claro = montar(PAREDE_LUZ);
-  if (!relevo || !claro) return;
+  if (!claro) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const uLuz = gl.getUniformLocation(claro, 'uLuz');
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
     .forEach(([nome, valor]) => gl.texParameteri(gl.TEXTURE_2D, nome, valor));
+  // Site aberto direto do arquivo, sem servidor: o navegador recusa e fica a foto
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, foto); } catch (erro) { return; }
+  gl.useProgram(claro);
 
-  const luz = { x: 0.5, y: 0.42 };       // onde a luz está (0 a 1; y de baixo para cima)
-  const alvo = { x: 0.5, y: 0.42 };      // para onde ela vai
+  const luz = { x: 0.9, y: 0.42 };       // onde a luz está (0 a 1; y de baixo para cima)
+  const alvo = { x: 0.9, y: 0.42 };      // para onde ela vai
   let pedido = 0;
-  let mexeu = false;
+  let mexeuEm = -1e9;    // quando a pessoa usou o controle pela última vez
+  let segurando = false;
   let perdeu = false;
 
   function medir() {
@@ -136,12 +125,6 @@ function iniciarLuz() {
     tela.width = W;
     tela.height = H;
     gl.viewport(0, 0, W, H);
-    // Desenha o relevo e guarda na imagem que a luz vai consultar
-    gl.useProgram(relevo);
-    gl.uniform2f(gl.getUniformLocation(relevo, 'uTam'), W, H);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, W, H, 0);
-    gl.useProgram(claro);
     gl.uniform2f(gl.getUniformLocation(claro, 'uTam'), W, H);
     pedir();
   }
@@ -156,46 +139,54 @@ function iniciarLuz() {
     if (Math.abs(alvo.x - luz.x) + Math.abs(alvo.y - luz.y) > 0.0008) pedir();
   }
   function pedir() { if (!pedido) pedido = requestAnimationFrame(desenhar); }
-  function mover(x, y) {
+  function mover(x) {
     alvo.x = limita(x, 0.03, 0.97);
-    if (y !== undefined) alvo.y = limita(y, 0.12, 0.88);
     pedir();
   }
 
-  // Mouse e dedo: a luz segue. O dedo na vertical continua rolando a página
-  // (touch-action: pan-y no CSS).
-  function seguir(evento) {
-    if (evento.target === controle) return;
-    mexeu = true;
-    const caixa = cena.getBoundingClientRect();
-    mover((evento.clientX - caixa.left) / caixa.width, 1 - (evento.clientY - caixa.top) / caixa.height);
-    controle.value = Math.round(alvo.x * 100);
-  }
-  cena.addEventListener('pointermove', seguir, { passive: true });
-  cena.addEventListener('pointerdown', seguir, { passive: true });
-  controle.addEventListener('input', () => { mexeu = true; mover(controle.value / 100); });
+  // Só o controle "Mova a luz" mexe na luz (mouse, dedo ou setas do teclado).
+  // Passar o mouse pela parede não faz nada, para não distrair quem rola.
+  const agoraMexeu = () => { mexeuEm = performance.now(); };
+  controle.addEventListener('pointerdown', () => { segurando = true; agoraMexeu(); });
+  ['pointerup', 'pointercancel'].forEach((nome) => window.addEventListener(nome, () => {
+    if (segurando) { segurando = false; agoraMexeu(); }
+  }));
+  controle.addEventListener('input', () => { agoraMexeu(); mover(controle.value / 100); });
 
   tela.addEventListener('webglcontextlost', () => { perdeu = true; cena.classList.remove('ligada'); });
   window.addEventListener('resize', medir);
-  // Só prepara a parede quando ela está chegando, para não pesar na abertura
-  quandoAparecer(cena, () => {
-    medir();
-    requestAnimationFrame(() => cena.classList.add('ligada'));
-  }, 0, '900px 0px');
+  medir();
+  requestAnimationFrame(() => cena.classList.add('ligada'));
 
-  // Um passeio da luz, da parede ruim para a boa, até a pessoa mexer
+  // A luz passeia sem parar: sai da parede boa, revela a ruim e volta.
+  // Para enquanto a pessoa usa o controle e recomeça, de onde ficou, depois
+  // de ESPERA. Fora da tela ela descansa, para não gastar bateria.
   if (menosMovimento()) return;
-  quandoAparecer(cena, () => {
-    const inicio = performance.now();
-    (function passear(agora) {
-      const t = (agora - inicio) / 5200;
-      if (mexeu || t >= 1) return;
-      const x = 0.5 - 0.34 * Math.sin(t * Math.PI * 2);
-      mover(x, 0.42);
+  const VOLTA = 9000;    // tempo de uma ida e volta, em milissegundos
+  const ESPERA = 1500;   // quanto espera depois que a pessoa solta o controle
+  let fase = 0;          // 0 = na parede boa, 0.5 = na ruim
+  let antes = 0;
+  let andando = false;
+  let naTela = false;
+  function passear(agora) {
+    if (!naTela || perdeu) { andando = false; return; }
+    const tempo = Math.min(50, agora - antes);
+    antes = agora;
+    if (!segurando && agora - mexeuEm > ESPERA && !controle.matches(':focus-visible')) {
+      fase = (fase + tempo / VOLTA) % 1;
+      const x = 0.5 + 0.4 * Math.cos(fase * Math.PI * 2);
+      mover(x);
       controle.value = Math.round(x * 100);
-      requestAnimationFrame(passear);
-    })(inicio);
-  }, 0.5);
+    } else {
+      const volta = Math.acos(limita((alvo.x - 0.5) / 0.4, -1, 1)) / (Math.PI * 2);
+      fase = fase > 0.5 ? 1 - volta : volta;   // recomeça de onde a pessoa deixou
+    }
+    requestAnimationFrame(passear);
+  }
+  new IntersectionObserver(([item]) => {
+    naTela = item.isIntersecting;
+    if (naTela && !andando) { andando = true; antes = performance.now(); requestAnimationFrame(passear); }
+  }, { threshold: 0.35 }).observe(cena);
 }
 
 /* ---------- Gesso e elétrica: o vídeo anda com a rolagem ----------
@@ -237,11 +228,14 @@ function iniciarVideos() {
       }).catch(() => {});
     }
     const fim = () => Math.max(0, video ? video.duration - 0.05 : 0);
-    // 0 quando a cena está chegando, 1 pouco antes de ela soltar
+    // 0 quando a cena está chegando, 1 pouco antes de ela soltar.
+    // data-comeca: quanto da tela ainda falta quando o vídeo começa a andar
+    // (0.08 = só anda quando a cena já ocupou quase a tela toda).
+    const comeca = Number(cena.dataset.comeca || 0.35);
     function onde() {
       const caixa = cena.getBoundingClientRect();
       const alto = preso.offsetHeight;
-      return limita((alto * 0.35 - caixa.top) / (caixa.height - alto * 0.85), 0, 1);
+      return limita((alto * comeca - caixa.top) / (caixa.height - alto * (1.2 - comeca)), 0, 1);
     }
     function quadro() {
       laco = 0;

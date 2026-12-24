@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página não encontrada | Reforlar</title>
+  <!-- Esta página fica SEMPRE fora do Google, mesmo depois do lançamento -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E0C0A">
+  <!-- O GitHub mostra esta página em qualquer endereço que não existe. Por isso
+       os caminhos começam com /reforlar/ (com domínio próprio, viram só "/")
+       e o visual está todo aqui dentro. -->
+  <link rel="icon" href="/reforlar/img/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Fraunces Light"; font-weight: 300 400; font-display: swap; src: url("/reforlar/fonts/fraunces-light.woff2?v=20261225f") format("woff2"); }
+    @font-face { font-family: "Fraunces Light"; font-weight: 300 400; font-style: italic; font-display: swap; src: url("/reforlar/fonts/fraunces-light-italico.woff2?v=20261225f") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-weight: 400 600; font-display: swap; src: url("/reforlar/fonts/dmsans.woff2?v=20261225f") format("woff2"); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; min-height: 100vh; min-height: 100svh; padding: 0 max(clamp(1.25rem, 4.5vw, 4rem), (100vw - 84rem) / 2); background: #0E0C0A; color: rgba(243, 238, 230, .88); font: 400 1.05rem/1.65 "DM Sans", system-ui, sans-serif; }
+    .foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgba(14, 12, 10, .94), rgba(14, 12, 10, .78) 50%, rgba(14, 12, 10, .35)); }
+    a { color: #F3EEE6; }
+    a:focus-visible { outline: 2px solid #C9A876; outline-offset: 4px; }
+    header { display: flex; align-items: center; min-height: 5.2rem; }
+    header a { display: inline-flex; align-items: center; min-height: 44px; font: 300 1.05rem/1 "Fraunces Light", Georgia, serif; letter-spacing: .5em; text-decoration: none; }
+    main { align-self: center; max-width: 40rem; padding: 2rem 0 5rem; }
+    h1 { font: 300 clamp(2.6rem, 7vw, 5.4rem)/1.02 "Fraunces Light", Georgia, serif; letter-spacing: -.02em; color: #F3EEE6; }
+    h1 em { display: block; color: #DDC39B; }
+    main p { margin-top: 1.5rem; max-width: 31em; }
+    .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.25rem; }
+    .acoes a { display: inline-flex; align-items: center; min-height: 3.25rem; text-underline-offset: 4px; }
+    .acoes .botao { padding: 0 1.7rem; border-radius: 999px; background: #F3EEE6; color: #16110D; font-weight: 500; text-decoration: none; }
+    .acoes .botao:hover { background: #DDC39B; }
+  </style>
+</head>
+<body>
+  <img class="foto" src="/reforlar/img/sala/antes.jpg" width="1344" height="756" alt="">
+  <header><a href="/reforlar/" aria-label="Reforlar, ir para o início">REFORLAR</a></header>
+  <main>
+    <h1>Esta página <em>não está na planta.</em></h1>
+    <p>O endereço mudou ou foi digitado errado. O resto da casa está no lugar.</p>
+    <div class="acoes">
+      <a class="botao" href="/reforlar/">Voltar ao início</a>
+      <a href="https://wa.me/5561981964972?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Reforlar%20e%20quero%20falar%20sobre%20uma%20reforma." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,7 +1,9 @@
-"""Gera os vídeos das cenas "sanca" e "quadro" (computação gráfica).
+"""Gera os vídeos das cenas "quadro" e "sanca" (computação gráfica).
 
-    python scripts/cenas/gerar.py teste PASTA    (3 quadros de cada, para olhar)
-    python scripts/cenas/gerar.py tudo PASTA     (os vídeos, em site/video/)
+    python scripts/cenas/gerar.py teste PASTA     (3 quadros da elétrica, para olhar)
+    python scripts/cenas/gerar.py tudo PASTA      (o vídeo da elétrica, em site/video/)
+    python scripts/cenas/gerar.py montar PASTA    (o vídeo do gesso, com os quadros
+                                                   que o gesso.py fez no Blender)
 
 Precisa do playwright e do imageio-ffmpeg. PASTA guarda os quadros soltos.
 """
@@ -19,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parents[2]
 QUADROS, L, A = 72, 1088, 612
-PASSADAS = {"sanca": 22, "quadro": 20}
+PASSADAS = {"quadro": 20}
 
 
 class Calado(http.server.SimpleHTTPRequestHandler):
@@ -75,4 +77,18 @@ def montar(cena, pasta):
                          "-q:v", "4", str(saida / f"{cena}.jpg")], check=True)
 
 
-main(sys.argv[1], sys.argv[2])
+def montar_gesso(pasta):
+    """Os quadros do Blender já vêm limpos: é só juntar."""
+    saida = RAIZ / "site" / "video"
+    ff = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error"]
+    quadros = sorted((pasta / "sanca").glob("*.png"))
+    subprocess.run(ff + ["-framerate", "24", "-i", str(pasta / "sanca" / "%03d.png"),
+                         "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-g", "4", "-bf", "0", "-aq-mode", "3",
+                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(saida / "sanca.mp4")], check=True)
+    subprocess.run(ff + ["-i", str(quadros[-1]), "-q:v", "3", str(saida / "sanca.jpg")], check=True)
+
+
+if sys.argv[1] == "montar":
+    montar_gesso(Path(sys.argv[2]))
+else:
+    main(sys.argv[1], sys.argv[2])

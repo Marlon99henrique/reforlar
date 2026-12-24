@@ -1,44 +1,45 @@
 """Gera as imagens PNG do site:
 
-- site/img/og-image.png (1200x630): a prévia que aparece quando alguém
+- site/img/og-image.jpg (1200x630): a prévia que aparece quando alguém
   manda o link do site no WhatsApp (e nas redes sociais).
 - site/img/apple-touch-icon.png (180x180): o ícone quando alguém salva o
   site na tela inicial do celular.
+- site/img/icone-192.png e icone-512.png: o mesmo ícone, para o Android.
 
 Como usar (da raiz do projeto):
     python -m pip install --user pillow   (só na primeira vez)
     python scripts/gerar_imagens.py
 
 Para mudar: troque as cores e os textos aqui embaixo e rode de novo.
-As letras (Fraunces e Manrope) são baixadas do repositório do Google Fonts
+As letras (Fraunces e DM Sans) são baixadas do repositório do Google Fonts
 para uma pasta temporária. Elas não vão para o site.
 """
 import tempfile
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 # ---------- Troque aqui ----------
 NOME = "Reforlar"
+TITULO = ("O capricho está", "no detalhe.")
 LINHA = "Pintura · Elétrica · Gesso"
-FRASE = "Casa nova, sem mudar de casa."
-NOITE = "#15110E"
-GESSO = "#F4EEE6"
-TEXTO = "#CBBFB2"
-AMBAR = "#FFB45E"
-AMBAR_LUZ = (255, 180, 94)
+NOITE = "#0E0C0A"
+GESSO = "#F3EEE6"
+OURO = "#DDC39B"
+OURO_LUZ = (221, 195, 155)
 
 RAIZ = Path(__file__).resolve().parent.parent
 IMG = RAIZ / "site" / "img"
 LETRAS = {
     "Fraunces.ttf": "https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf",
-    "Manrope.ttf": "https://github.com/google/fonts/raw/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+    "Fraunces-Italico.ttf": "https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces-Italic%5BSOFT,WONK,opsz,wght%5D.ttf",
+    "DMSans.ttf": "https://github.com/google/fonts/raw/main/ofl/dmsans/DMSans%5Bopsz,wght%5D.ttf",
 }
 
 
 def baixar_letras():
-    """Baixa as duas letras para uma pasta temporária só delas."""
+    """Baixa as letras para uma pasta temporária só delas."""
     pasta = Path(tempfile.gettempdir()) / "reforlar-letras"
     pasta.mkdir(exist_ok=True)
     caminhos = {}
@@ -77,37 +78,46 @@ def luz(img, desenhar, desfoque):
 
 
 def linha_de_luz(img, caixa, desfoque):
-    """A linha âmbar da sanca, com o brilho em volta."""
-    luz(img, lambda d: d.rounded_rectangle(caixa, radius=4, fill=AMBAR_LUZ + (235,)), desfoque)
-    ImageDraw.Draw(img).rounded_rectangle(caixa, radius=4, fill=AMBAR)
+    """A linha dourada da sanca, com o brilho em volta."""
+    luz(img, lambda d: d.rounded_rectangle(caixa, radius=4, fill=OURO_LUZ + (235,)), desfoque)
+    ImageDraw.Draw(img).rounded_rectangle(caixa, radius=4, fill=OURO)
 
 
-def gerar_og(fraunces, manrope):
-    img = Image.new("RGBA", (1200, 630), NOITE)
-    # Luz quente no canto, como no fundo do site
-    luz(img, lambda d: d.ellipse((700, -320, 1500, 420), fill=AMBAR_LUZ + (60,)), 150)
-    linha_de_luz(img, (80, 150, 220, 156), 10)
+def gerar_og(fraunces, italico, dmsans):
+    """A sala pronta, escurecida do lado esquerdo, com o nome e a frase."""
+    foto = Image.open(IMG / "sala" / "luxo.jpg").convert("RGBA")
+    img = ImageOps.fit(foto, (1200, 630), Image.LANCZOS)
+    sombra = Image.new("L", (1200, 1))
+    for x in range(1200):
+        sombra.putpixel((x, 0), int(235 - 175 * min(1, max(0, (x - 350) / 700))))
+    escuro = Image.new("RGBA", img.size, NOITE)
+    escuro.putalpha(sombra.resize(img.size))
+    img.alpha_composite(escuro)
     d = ImageDraw.Draw(img)
-    d.text((80, 185), NOME, font=letra(fraunces, 120, 600), fill=GESSO)
-    d.text((84, 350), LINHA, font=letra(manrope, 40, 600), fill=AMBAR)
-    d.text((84, 425), FRASE, font=letra(manrope, 36, 400), fill=TEXTO)
-    img.convert("RGB").save(IMG / "og-image.png", optimize=True)
+    d.text((80, 92), NOME, font=letra(fraunces, 54, 400), fill=GESSO)
+    d.text((76, 232), TITULO[0], font=letra(fraunces, 104, 300), fill=GESSO)
+    d.text((76, 342), TITULO[1], font=letra(italico, 104, 300), fill=OURO)
+    d.text((80, 512), LINHA, font=letra(dmsans, 36, 500), fill=GESSO)
+    img.convert("RGB").save(IMG / "og-image.jpg", quality=86, optimize=True, progressive=True)
 
 
-def gerar_icone(fraunces):
-    img = Image.new("RGBA", (180, 180), NOITE)
-    linha_de_luz(img, (52, 34, 128, 42), 8)
+def gerar_icones(fraunces):
+    # Desenha grande e diminui, para ficar nítido em todos os tamanhos
+    E = 512 / 180
+    img = Image.new("RGBA", (512, 512), NOITE)
+    linha_de_luz(img, tuple(int(v * E) for v in (58, 40, 122, 46)), 18)
     d = ImageDraw.Draw(img)
-    f = letra(fraunces, 104, 600)
+    f = letra(fraunces, int(92 * E), 500)
     esq, topo, dir_, baixo = d.textbbox((0, 0), "R", font=f)
-    x = (180 - (dir_ - esq)) / 2 - esq
-    y = 112 - (baixo - topo) / 2 - topo
+    x = (512 - (dir_ - esq)) / 2 - esq
+    y = 108 * E - (baixo - topo) / 2 - topo
     d.text((x, y), "R", font=f, fill=GESSO)
-    img.convert("RGB").save(IMG / "apple-touch-icon.png", optimize=True)
+    for nome, lado in (("apple-touch-icon", 180), ("icone-192", 192), ("icone-512", 512)):
+        img.convert("RGB").resize((lado, lado), Image.LANCZOS).save(IMG / f"{nome}.png", optimize=True)
 
 
 if __name__ == "__main__":
     caminhos = baixar_letras()
-    gerar_og(caminhos["Fraunces.ttf"], caminhos["Manrope.ttf"])
-    gerar_icone(caminhos["Fraunces.ttf"])
+    gerar_og(caminhos["Fraunces.ttf"], caminhos["Fraunces-Italico.ttf"], caminhos["DMSans.ttf"])
+    gerar_icones(caminhos["Fraunces.ttf"])
     print("Imagens geradas em", IMG)

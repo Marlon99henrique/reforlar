@@ -6,21 +6,10 @@
    ===================================================================== */
 
 /* ---------- Aviso de versão prévia (só no modo protótipo) ---------- */
-.previa { position: relative; z-index: 40; background: var(--lx-ouro); color: #16110D; font: 500 .88rem/1.4 var(--lx-sans); }
-.previa summary { display: flex; align-items: center; justify-content: center; gap: .4rem 1rem; min-height: 2.75rem; padding: .3rem 1.25rem; cursor: pointer; list-style: none; }
-.previa summary::-webkit-details-marker { display: none; }
-.previa summary strong { font-weight: 600; }
-.previa summary i { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
-.previa summary:focus-visible { outline: 2px solid #16110D; outline-offset: -4px; }
-.previa__falta { padding: .75rem var(--lx-margem) 1.75rem; width: min(64rem, 100%); margin-inline: auto; }
-.previa__falta p { max-width: 62ch; }
-.previa__falta ul { margin-top: .9rem; padding-left: 1.1rem; columns: 2; column-gap: 3rem; }
-.previa__falta li { break-inside: avoid; margin-bottom: .35rem; }
+.previa { position: relative; z-index: 40; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; background: var(--lx-ouro); color: #16110D; font: 500 .88rem/1.4 var(--lx-sans); }
+.previa[hidden] { display: none; }
+.previa strong { font-weight: 600; }
 html.tem-previa { --previa: 2.75rem; }
-@media (max-width: 600px) {
-  .previa summary span { display: none; }
-  .previa__falta ul { columns: 1; }
-}
 /* Etiqueta em cada parte inventada */
 .exemplo { display: inline-block; padding: .45rem .8rem; border: 1px dashed rgba(201, 168, 118, .6); border-radius: 4px; color: var(--lx-ouro-claro); font: 500 .82rem/1.35 var(--lx-sans); }
 
@@ -34,10 +23,12 @@ html.tem-previa { --previa: 2.75rem; }
 .lx-menu { display: none; }
 .lx-hero { height: calc(100vh - var(--previa, 0px)); height: calc(100svh - var(--previa, 0px)); }
 html { scroll-padding-top: 5.2rem; }
-@media (max-width: 760px) {
+/* Celular, tablet e celular deitado: o menu vira o botão de duas linhas */
+@media (max-width: 1023px) {
   .lx-topo { grid-template-columns: auto 1fr auto; column-gap: .75rem; height: 4.4rem; margin-bottom: -4.4rem; }
   .lx-topo .lx-nav { display: none; }
   .lx-menu { display: block; }
+  .lx-topo .lx-marca { justify-self: start; }
   .lx-menu summary { display: grid; place-content: center; gap: 7px; width: 44px; height: 44px; margin-left: -10px; cursor: pointer; list-style: none; }
   .lx-menu summary::-webkit-details-marker { display: none; }
   .lx-menu summary i { width: 24px; height: 1px; background: var(--lx-marfim); transition: transform .3s var(--lx-suave); }
@@ -48,6 +39,9 @@ html { scroll-padding-top: 5.2rem; }
   .lx-menu nav a:first-child { border-top: 0; }
   .lx-topo:has(.lx-menu[open]) { background: var(--lx-noite); }
 }
+
+/* Topo da Política de Privacidade: só o nome e o "Voltar ao site" */
+.lx-topo.lx-topo--simples { grid-template-columns: 1fr auto; }
 
 /* ---------- Abertura dos serviços ---------- */
 .perto__abre { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: end; padding: clamp(7rem, 16vw, 13rem) var(--lx-margem) clamp(3rem, 7vw, 6rem); }
@@ -67,16 +61,17 @@ html { scroll-padding-top: 5.2rem; }
 .cena__texto h3 + p { margin-top: 1.1rem; max-width: 31em; font-size: 1.05rem; line-height: 1.6; color: rgba(243, 238, 230, .88); }
 
 /* Pintura: a luz obedece ao dedo */
-.cena--luz { height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; touch-action: pan-y; cursor: crosshair; }
+.cena--luz { height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; }
 .cena--luz .cena__texto { top: clamp(5.5rem, 14vh, 8rem); bottom: auto; text-shadow: 0 1px 18px rgba(14, 12, 10, .85); }
 .cena--luz::before, .cena--luz::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none; }
-.cena--luz::before { top: 0; height: 62%; background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, .72) 45%, rgba(14, 12, 10, 0)); }
-.cena--luz::after { bottom: 0; height: 36%; background: linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, .74) 50%, rgba(14, 12, 10, 0)); }
+.cena--luz::before { top: 0; height: 56%; background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, .62) 45%, rgba(14, 12, 10, 0)); }
+.cena--luz::after { bottom: 0; height: 38%; background: linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, .78) 30%, rgba(14, 12, 10, .45) 58%, rgba(14, 12, 10, .14) 82%, rgba(14, 12, 10, 0)); }
 .cena__lado { position: absolute; z-index: 2; bottom: 6.6rem; width: 50%; padding-inline: 1rem; text-align: center; font: 300 italic clamp(1.1rem, 1.9vw, 1.6rem)/1.2 var(--lx-serifa); color: var(--lx-marfim); text-shadow: 0 1px 12px rgba(14, 12, 10, .9); pointer-events: none; }
 .cena__lado--a { left: 0; }
 .cena__lado--b { right: 0; }
 .cena__controle { position: absolute; z-index: 2; left: 50%; bottom: 1.4rem; transform: translateX(-50%); display: grid; justify-items: center; gap: .1rem; width: min(26rem, 62vw); color: var(--lx-marfim); font: 500 .9rem/1 var(--lx-sans); }
-.cena__controle input { width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: ew-resize; touch-action: none; }
+.cena__controle input { width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
+.cena__controle input:active { cursor: grabbing; }
 .cena__controle input::-webkit-slider-runnable-track { height: 1px; background: rgba(243, 238, 230, .55); }
 .cena__controle input::-moz-range-track { height: 1px; background: rgba(243, 238, 230, .55); }
 .cena__controle input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #FFE3B3; box-shadow: 0 0 22px 7px rgba(255, 205, 130, .5); }
@@ -89,7 +84,10 @@ html { scroll-padding-top: 5.2rem; }
 .cena__preso::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, 0) 16%), linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, .62) 30%, rgba(14, 12, 10, 0) 62%); }
 html.cenas-vivas .cena--video { height: 210vh; }
+html.cenas-vivas .cena--gesso { height: 270vh; }   /* a história do gesso tem mais passos */
 html.cenas-vivas .cena__preso { position: sticky; top: 0; }
+/* Gesso: sombra só atrás do texto, para a sanca e as paredes ficarem claras */
+.cena--gesso .cena__preso::after { background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, 0) 9%), linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, 0) 14%), radial-gradient(ellipse 58% 62% at 22% 84%, rgba(14, 12, 10, .74), rgba(14, 12, 10, .5) 45%, rgba(14, 12, 10, 0)); }
 .cena--direita .cena__preso::after { background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, 0) 12%), linear-gradient(to top, var(--lx-noite) 8%, rgba(14, 12, 10, .9) 38%, rgba(14, 12, 10, 0) 66%); }
 .cena--direita .cena__texto { left: auto; right: var(--lx-margem); }
 
@@ -192,6 +190,8 @@ html.cenas-vivas .cena__preso { position: sticky; top: 0; }
   .conjunto::before { background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, 0) 8svh, rgba(14, 12, 10, .1) 22svh, var(--lx-noite) 48svh); }
   .cena__preso .cena__texto { bottom: 5.5rem; }
   .cena__video, .cena__preso .cena__foto { object-position: 42% 50%; }
+  .cena--gesso .cena__video, .cena--gesso .cena__preso .cena__foto { object-position: 66% 50%; }   /* o canto da sanca */
+  .cena--gesso .cena__preso::after { background: linear-gradient(to bottom, var(--lx-noite), rgba(14, 12, 10, 0) 9%), linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, .66) 32%, rgba(14, 12, 10, 0) 58%); }
   .cena__lado { bottom: 6.4rem; }
   .cena__controle { width: 50vw; }
 }
@@ -202,4 +202,34 @@ html.cenas-vivas .cena__preso { position: sticky; top: 0; }
 @media (max-height: 640px) {
   .cena__texto h3 { font-size: clamp(1.9rem, 4vw, 3rem); }
   .cena--luz .cena__texto { top: 4.8rem; }
+}
+/* Tablet: a frase fica por cima da janela da foto, então o escuro vai mais longe */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .lx-hero__rodape { grid-template-columns: 1fr auto; }
+  .lx-hero__rodape .lx-rolar { display: none; }
+  .conjunto::before { background: linear-gradient(to right, rgba(14, 12, 10, .94), rgba(14, 12, 10, .82) 70%, rgba(14, 12, 10, .4)), linear-gradient(to top, var(--lx-noite), rgba(14, 12, 10, 0) 18%); }
+  html.sala-viva .lx-fotos::after { background: linear-gradient(to right, rgba(14, 12, 10, .86), rgba(14, 12, 10, .7) 42%, rgba(14, 12, 10, 0) 72%), linear-gradient(to top, rgba(14, 12, 10, .6), rgba(14, 12, 10, 0) 35%); }
+}
+/* Celular pequeno */
+@media (max-width: 380px) {
+  .lx-topo { column-gap: .4rem; }
+  .lx-topo .lx-marca { font-size: .92rem; letter-spacing: .3em; margin-right: -.3em; }
+  .lx-topo .lx-dir { padding-inline: .8rem; letter-spacing: .08em; }
+  .lx-acab { justify-content: space-between; gap: .3rem; }
+  .lx-tipos { gap: .35rem; }
+  .lx-tipos button { font-size: clamp(.64rem, 3.3vw, .74rem); }
+  .lx-acab button { font-size: .62rem; letter-spacing: .04em; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .lx-hero__centro { padding-bottom: 14rem; }
+  html.sala-viva .lx-lupa { display: none; }
+}
+/* Celular deitado */
+@media (max-height: 560px) and (min-width: 561px) {
+  .lx-hero { min-height: 21rem; }
+  .lx-hero__centro { padding: 4.5rem var(--lx-margem) 5.5rem; }
+  .lx-hero h1 { margin-top: .7rem; font-size: clamp(2.2rem, 5.6vw, 3.4rem); }
+  .lx-hero__servicos { margin-top: .9rem; }
+  .lx-hero__rodape { padding-bottom: 1.1rem; }
+  .lx-hero__rodape .lx-rolar, .lx-hero__rodape .lx-legenda, html.sala-viva .lx-trilho { display: none; }
 }

@@ -8,58 +8,35 @@
    font-display: swap = mostra o texto na hora com uma letra do sistema
    e troca quando a letra carregar. Assim ninguém fica olhando tela vazia.
    As duas letras têm licença livre (OFL) e só os caracteres latinos. */
-@font-face {
-  font-family: "Fraunces";
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url("../fonts/fraunces-600.woff2?v=20261223a") format("woff2");
-}
-@font-face {
-  font-family: "Fraunces";
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-  src: url("../fonts/fraunces-500-italico.woff2?v=20261223a") format("woff2");
-}
-/* A Manrope vem num arquivo só, que cobre do peso 400 ao 700. */
-@font-face {
-  font-family: "Manrope";
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-  src: url("../fonts/manrope.woff2?v=20261223a") format("woff2");
-}
-
-/* Letras do início e da obra (visual de alto padrão): a Fraunces fina
-   (peso 300 a 400, normal e itálico) e a DM Sans (peso 400 a 600). */
+/* Títulos: a Fraunces fina (peso 300 a 400, normal e itálico).
+   Textos: a DM Sans (peso 400 a 600). */
 @font-face {
   font-family: "Fraunces Light";
   font-weight: 300 400;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/fraunces-light.woff2?v=20261223a") format("woff2");
+  src: url("../fonts/fraunces-light.woff2?v=20261225f") format("woff2");
 }
 @font-face {
   font-family: "Fraunces Light";
   font-weight: 300 400;
   font-style: italic;
   font-display: swap;
-  src: url("../fonts/fraunces-light-italico.woff2?v=20261223a") format("woff2");
+  src: url("../fonts/fraunces-light-italico.woff2?v=20261225f") format("woff2");
 }
 @font-face {
   font-family: "DM Sans";
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
-  src: url("../fonts/dmsans.woff2?v=20261223a") format("woff2");
+  src: url("../fonts/dmsans.woff2?v=20261225f") format("woff2");
 }
 
 :root {
   /* ---------- Cores ----------
      As cores têm função: escuro é o "antes", âmbar é a luz acesa
      (o "feito" e a ação) e argila é o problema do cliente. */
-  --cor-noite: #15110E;        /* fundo da página */
+  --cor-noite: #0E0C0A;        /* fundo da página */
   --cor-cartao: #1F1914;       /* fundo de blocos e demonstrações */
   --cor-gesso: #F4EEE6;        /* títulos e texto forte */
   --cor-texto: #CBBFB2;        /* texto corrido */
@@ -75,8 +52,8 @@
   --cor-linha-forte: rgba(244, 238, 230, 0.20); /* bordas que precisam aparecer mais */
 
   /* ---------- Letras ---------- */
-  --fonte-titulo: "Fraunces", Georgia, serif;
-  --fonte-texto: "Manrope", system-ui, sans-serif;
+  --fonte-titulo: "Fraunces Light", Georgia, serif;
+  --fonte-texto: "DM Sans", system-ui, sans-serif;
 
   /* ---------- Medidas ---------- */
   --largura-max: 1180px;

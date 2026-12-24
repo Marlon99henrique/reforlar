@@ -23,7 +23,6 @@
   --lx-margem: max(clamp(1.25rem, 4.5vw, 4rem), (100vw - 84rem) / 2);
   --lx-suave: cubic-bezier(.22, .61, .36, 1);
 }
-.lx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .lx-olho {
   margin: 0; font: 500 .72rem/1.2 var(--lx-sans); letter-spacing: .26em; text-transform: uppercase;
   color: var(--lx-ouro);
@@ -87,7 +86,7 @@
 .lx-botao {
   display: inline-flex; align-items: center; gap: .9rem; min-height: 3.25rem; padding: 0 1.6rem;
   border-radius: 999px; background: var(--lx-marfim); color: #16110D;
-  font: 500 .82rem/1 var(--lx-sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+  font: 500 .82rem/1 var(--lx-sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
   transition: background-color .35s var(--lx-suave), transform .35s var(--lx-suave);
 }
 .lx-botao span { transition: transform .35s var(--lx-suave); }
@@ -132,7 +131,7 @@
 .lx-etapa[data-etapa="4"] { grid-row: 6; grid-column: 1 / -1; text-align: center; padding-top: 2rem; }
 .lx-foto { grid-column: 1; }
 .lx-etapa { grid-column: 2; }
-.lx-frente, .lx-lupa, .lx-trilho, .lx-dica, .lx-brilho { display: none; }
+.lx-frente, .lx-lupa, .lx-trilho, .lx-dica, .lx-continua, .lx-brilho { display: none; }
 
 .lx-etapa h3 { margin: .9rem 0 0; font: 300 clamp(1.8rem, 3vw, 2.7rem)/1.08 var(--lx-serifa); color: var(--lx-marfim); }
 .lx-etapa p { margin: 1rem 0 0; line-height: 1.7; max-width: 30em; }
@@ -157,7 +156,56 @@
 .lx-acab button[aria-pressed="true"] { color: var(--lx-marfim); }
 .lx-acab button[aria-pressed="true"] img { box-shadow: 0 0 0 1px var(--lx-noite), 0 0 0 2.5px var(--lx-ouro); }
 .lx-acab button:hover img { transform: scale(1.06); }
-.lx-acab-nota { font-size: .85rem; color: var(--lx-apoio); }
+.lx-etapa .lx-escolha { margin-top: 1.4rem; font-size: .9rem; font-weight: 500; color: var(--lx-marfim); }
+.lx-escolha + .lx-acab { margin-top: .9rem; }
+.lx-acab small { margin-top: -.15rem; font: 500 .62rem/1 var(--lx-sans); letter-spacing: .06em; text-transform: none; color: var(--lx-ouro-claro); }
+
+/* destaque do marmorato: troca o texto da pintura e mostra os 4 tipos.
+   Sem JavaScript, os dois textos aparecem, um embaixo do outro. */
+.lx-marm h3 em { white-space: nowrap; }
+html.sala-viva :is(.lx-troca, .lx-geral) h3 { font-size: clamp(2rem, 3vw, 2.95rem); }
+:is(.lx-estilo, .lx-tinta) h3 em { display: block; margin-top: .15em; font-size: .72em; }
+:is(.lx-estilo, .lx-tinta) strong { display: block; margin-top: .35rem; }
+:is(.lx-marm, .lx-estilo, .lx-tinta) strong { font-weight: 600; color: var(--lx-ouro-claro); }
+.lx-tipos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; max-width: 27rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.lx-tipos button {
+  display: block; width: 100%; padding: 0 0 .7rem; overflow: hidden; border: 1px solid rgba(243, 238, 230, .28); border-radius: 10px;
+  background: rgba(14, 12, 10, .6); color: var(--lx-texto); cursor: pointer;
+  font: 500 .78rem/1 var(--lx-sans); transition: color .3s, border-color .3s, transform .3s var(--lx-suave), box-shadow .3s;
+}
+.lx-tipos img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; margin-bottom: .65rem; }
+.lx-tipos button:hover { border-color: var(--lx-ouro); color: var(--lx-marfim); transform: translateY(-3px); }
+.lx-tipos button[aria-pressed="true"] { border-color: var(--lx-ouro-claro); color: var(--lx-ouro-claro); box-shadow: 0 0 0 1px var(--lx-ouro-claro); }
+.lx-segue { display: none; }
+.lx-etapa .lx-convite { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--lx-linha); font-weight: 500; color: var(--lx-marfim); }
+html:not(.sem-js) .lx-etapa:not(.eh-marmorato) :is(.lx-troca, .lx-tipos, .lx-convite),
+html:not(.sem-js) .eh-marmorato .lx-geral,
+html:not(.sem-js) .lx-tinta:not(.ativo),
+html.sala-viva .eh-marmorato .lx-escolha,
+html:not(.sem-js) .eh-marmorato > .lx-num,
+html.sala-viva .eh-marmorato .lx-acab,
+html:not(.sem-js) .com-estilo .lx-marm,
+html:not(.sem-js) .lx-estilo:not(.ativo) { display: none; }
+html.sala-viva .eh-marmorato .lx-segue { display: block; margin-top: .9rem; font-size: .82rem; color: var(--lx-apoio); }
+/* No computador os textos ocupam o mesmo espaço (o do maior), para os
+   botões não saírem do lugar quando a pessoa troca de estilo. */
+@media (min-width: 761px) {
+  html.sala-viva .eh-marmorato .lx-troca,
+  html.sala-viva .lx-etapa:not(.eh-marmorato) .lx-geral { display: grid; }
+  html.sala-viva .lx-geral .lx-tinta { display: block; grid-area: 1 / 1; align-self: end; }
+  html.sala-viva .lx-tinta:not(.ativo) { visibility: hidden; }
+  html.sala-viva .eh-marmorato :is(.lx-marm, .lx-estilo) { display: block; grid-area: 1 / 1; }
+  /* o texto curto encosta nos botões; a sobra fica em cima, sem aparecer */
+  html.sala-viva :is(.lx-troca, .lx-geral) p { max-width: 25rem; }
+  html.sala-viva .eh-marmorato .lx-estilo { align-self: end; }
+  html.sala-viva .com-estilo .lx-marm,
+  html.sala-viva .lx-estilo:not(.ativo) { visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.sem-js) :is(.eh-marmorato :is(.lx-marm, .lx-tipos, .lx-estilo.ativo), .lx-tinta.ativo) { animation: lx-sobe .6s var(--lx-suave) both; }
+  /* chama a atenção para os botões, até a pessoa escolher */
+  html.sala-viva .eh-marmorato:not(.com-estilo) .lx-tipos button { animation: lx-chama 1.8s .8s ease-in-out 3; }
+}
 
 @media (max-width: 760px) {
   .lx-topo { grid-template-columns: 1fr auto; padding-top: 1.2rem; }
@@ -179,7 +227,7 @@
    COM JS E MOVIMENTO (html.sala-viva): a tela fica presa e a rolagem
    reforma a sala. A JS só muda --p (0 a 1) e as variáveis de cada etapa.
    ===================================================================== */
-html.sala-viva .lx-obra { height: 560vh; }
+html.sala-viva .lx-obra { height: 667vh; }
 html.sala-viva .lx-palco {
   /* lvh = altura da tela com a barra do navegador escondida. Assim, quando
      a barra some no celular, não sobra faixa preta embaixo da foto. */
@@ -282,23 +330,73 @@ html.sala-viva .lx-dica {
   transition: opacity .5s;
 }
 html.sala-viva .lx-dica.some { opacity: 0; }
+/* no "Pronto": convite para seguir, porque a tela parecia o fim do site */
+html.sala-viva .lx-continua {
+  display: grid; justify-items: center; gap: .45rem; position: absolute; z-index: 5; left: 50%; bottom: 0;
+  transform: translate(-50%, 1rem); width: max-content; padding: .5rem 1rem 0; text-align: center; text-decoration: none;
+  font: 500 1.2rem/1.3 var(--lx-sans); color: var(--lx-marfim); text-shadow: 0 0 12px rgba(14, 12, 10, .9), 0 1px 3px rgba(14, 12, 10, .8);
+  opacity: 0; visibility: hidden; transition: opacity .6s .35s, transform .8s .35s var(--lx-suave), visibility 0s 1s;
+}
+html.sala-viva .no-fim .lx-continua { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: .35s, .35s, 0s; }
+html.sala-viva .lx-palco::after {
+  content: ""; position: absolute; z-index: 3; inset: auto 0 0; height: 36%; opacity: var(--fim, 0); pointer-events: none;
+  background: linear-gradient(to top, rgb(14, 12, 10), rgba(14, 12, 10, .78) 40%, rgba(14, 12, 10, 0));
+}
+html.sala-viva .lx-etapa[data-etapa="4"] p { text-wrap: balance; }
+.lx-continua span { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lx-ouro-claro); }
+.lx-continua i { position: relative; width: 2px; height: 3.4rem; margin-top: .2rem; background: rgba(221, 195, 155, .3); overflow: hidden; }
+.lx-continua i::after { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 45%; background: var(--lx-ouro-claro); }
+.lx-continua:hover { color: var(--lx-ouro-claro); }
+
+/* Pintura no computador: a parede que muda de acabamento é a da esquerda.
+   Ela fica livre, a lupa vai ao lado dela e o texto passa para a direita. */
+@media (min-width: 761px) {
+  html.sala-viva .lx-fotos::after {
+    opacity: calc(1 - var(--pint, 0));
+    background:
+      linear-gradient(to right, rgba(14,12,10,.8), rgba(14,12,10,.5) 24%, rgba(14,12,10,.12) 45%, rgba(14,12,10,0) 65%),
+      linear-gradient(to left, rgba(14,12,10,.62), rgba(14,12,10,.42) 12%, rgba(14,12,10,0) 30%), /* atrás do menu */
+      linear-gradient(to top, rgba(14,12,10,.6), rgba(14,12,10,0) 35%);
+  }
+  /* gesso e elétrica: título em duas linhas e frase estreita, para não cair na janela */
+  html.sala-viva .lx-etapa:is([data-etapa="2"], [data-etapa="3"]) h3 em { display: block; white-space: nowrap; }
+  html.sala-viva .lx-etapa:is([data-etapa="2"], [data-etapa="3"]) p:not(.lx-olho) { max-width: 21rem; }
+  html.sala-viva .lx-textos::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--pint, 0);
+    background: linear-gradient(to left, rgba(14,12,10,.9), rgba(14,12,10,.84) 38%, rgba(14,12,10,0) 66%);
+  }
+  html.sala-viva .lx-etapa[data-etapa="1"] { left: auto; right: calc(var(--lx-margem) + 8.5rem); width: min(27rem, 36vw); }
+  html.sala-viva .lx-lupa { right: auto; left: 32%; width: clamp(10rem, 18vw, 19rem); }
+  html.sala-viva :is(.lx-lupa, .lx-trilho) { z-index: 5; }   /* por cima do escuro */
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  html.sala-viva .lx-etapa[data-etapa="1"] { right: var(--lx-margem); width: 44vw; }
+  html.sala-viva .lx-trilho { opacity: calc(1 - var(--pint, 0)); }
+  html.sala-viva .lx-lupa { left: 26%; }
+}
+/* Tablet em pé: a foto é cortada dos lados, então ela anda até a parede da esquerda */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  html.sala-viva .lx-foto { object-position: calc(50% - var(--pint, 0) * 42%) 50%; }
+}
 
 @media (max-width: 760px) {
   /* No celular a foto inteira não cabe em pé. A faixa de fotos fica do
      tamanho da foto (16:9 na altura da tela) e anda de lado como uma
-     câmera: parede da esquerda na pintura, segue o teto no gesso, para
-     nas luzes da direita na elétrica e volta ao centro no fim.
+     câmera: parede da esquerda na pintura, segue o teto no gesso até a
+     direita e volta ao meio na elétrica, onde a sala fica pronta.
      --cx (0 = esquerda, 1 = direita) e --zoom vêm do main.js. */
   html.sala-viva .lx-fotos {
     inset: 0 auto 0 0; height: 100%;
     width: max(100%, 100vh * 16 / 9); width: max(100%, 100lvh * 16 / 9);
-    transform: translateX(calc((100vw - 100%) * var(--cx, .5))) scale(var(--zoom, 1));
+    transform: translate(calc((100vw - 100%) * var(--cx, .5)), calc(var(--sobe, 0) * -18%)) scale(var(--zoom, 1));
     transform-origin: calc(var(--cx, .5) * 100%) 0;
   }
   html.sala-viva .lx-foto[data-etapa="3"] { opacity: var(--a3c, 0); }
-  html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4, 0); }
+  html.sala-viva .lx-foto[data-etapa="4"] { opacity: var(--a4c, 0); }
+  html.sala-viva .lx-textos::before { display: none; }   /* o texto fica embaixo: sem escuro em cima dos móveis */
   html.sala-viva .lx-fotos::after {
-    background: linear-gradient(to top, rgba(14,12,10,.92), rgba(14,12,10,.55) 38%, rgba(14,12,10,0) 62%);
+    background:
+      linear-gradient(to top, rgb(14,12,10), rgba(14,12,10,.55) 36%, rgba(14,12,10,0) 60%);
   }
   html.sala-viva .lx-etapa,
   html.sala-viva .lx-etapa[data-etapa="4"] {
@@ -316,11 +414,32 @@ html.sala-viva .lx-dica.some { opacity: 0; }
     gap: 1rem; padding: 0; font-size: .6rem; letter-spacing: .16em;
   }
   html.sala-viva .lx-trilho::before, html.sala-viva .lx-trilho::after { display: none; }
+  /* etiqueta escura: o menu fica legível mesmo com a sanca acesa atrás */
+  html.sala-viva .lx-trilho { margin: -.55rem 0 0 -.4rem; padding: .55rem .9rem; border-radius: 999px; background: rgba(14, 12, 10, .62); }
+  html.sala-viva .lx-trilho li { color: rgba(243, 238, 230, .74); }
+  html.sala-viva .lx-trilho li.ativa { color: var(--lx-ouro-claro); }
   html.sala-viva .lx-dica { display: none; }
+  html.sala-viva .lx-etapa[data-etapa="4"] { bottom: 7.4rem; }
+  html.sala-viva .lx-continua { font-size: 1rem; gap: .3rem; }
+  .lx-continua span { font-size: .72rem; }
+  .lx-continua i { height: 2.2rem; }
   /* Os textos ficam na parte da tela que aparece de verdade (dvh), para a
      barra do navegador não cobrir o botão quando ela está à mostra. */
   html.sala-viva .lx-textos { bottom: auto; height: 100svh; height: 100dvh; }
   .lx-acab { gap: .7rem; }
+  .lx-tipos { gap: .45rem; max-width: none; }
+  .lx-tipos button { padding-bottom: .6rem; font-size: .74rem; }
+  .lx-tipos img { aspect-ratio: 3 / 2; margin-bottom: .55rem; }
+  /* sem fundo extra: só uma sombra fina nas letras, para ler em cima da parede */
+  html.sala-viva .lx-etapa[data-etapa="1"] :is(h3, p, small) { text-shadow: 0 1px 2px rgba(14,12,10,.7), 0 0 14px rgba(14,12,10,.65); }
+  html.sala-viva :is(.lx-troca, .lx-geral) h3 { font-size: clamp(1.45rem, 7vw, 1.75rem); }
+  html.sala-viva :is(.lx-troca, .lx-geral) p { margin-top: .7rem; font-size: .88rem; line-height: 1.55; }
+  .eh-marmorato .lx-tipos { margin-top: 1rem; }
+  /* depois de escolher o estilo, o cartão encolhe para a parede aparecer */
+  html.sala-viva .com-estilo :is(.lx-num, .lx-convite) { display: none; }
+  html.sala-viva .com-estilo .lx-convite + .lx-tipos { margin-top: 1rem; }
+  html.sala-viva .eh-marmorato .lx-convite { margin-top: .9rem; padding-top: .8rem; font-size: .88rem; }
+  .eh-marmorato .lx-convite + .lx-tipos { margin-top: .6rem; }
   .lx-acab img { width: 2.9rem; height: 2.9rem; }
 }
 /* No celular, o botão flutuante do WhatsApp sai enquanto a obra está
@@ -328,9 +447,20 @@ html.sala-viva .lx-dica.some { opacity: 0; }
 @media (max-width: 760px) {
   html.na-sala .zap-flutuante { opacity: 0; visibility: hidden; pointer-events: none; }
 }
+@media (max-width: 760px) and (max-height: 620px) {
+  html.sala-viva .eh-marmorato .lx-num { display: none; }
+}
+/* Notebook de tela baixa: o título do marmorato fica em duas linhas */
+@media (min-width: 761px) and (max-height: 720px) {
+  html.sala-viva :is(.lx-troca, .lx-geral) h3 { font-size: clamp(1.7rem, 2.7vw, 2.3rem); }
+  html.sala-viva .eh-marmorato .lx-convite { margin-top: .9rem; padding-top: .8rem; }
+  .lx-tipos img { aspect-ratio: 3 / 2; }
+  .eh-marmorato .lx-convite + .lx-tipos { margin-top: .6rem; }
+}
 /* Celular deitado ou tela baixa: cartão menor */
 @media (max-height: 560px) {
   html.sala-viva .lx-etapa p { display: none; }
+  html.sala-viva .eh-marmorato .lx-convite { display: block; }
   html.sala-viva .lx-lupa { width: 8rem; }
 }
 
@@ -341,8 +471,9 @@ html.sala-viva .lx-dica.some { opacity: 0; }
   html:not(.sem-js) .lx-hero__centro > :nth-child(2) { animation-delay: .15s; }
   html:not(.sem-js) .lx-hero__centro > :nth-child(3) { animation-delay: .3s; }
   html:not(.sem-js) .lx-hero__rodape { animation: lx-sobe 1.3s .45s var(--lx-suave) both; }
-  .lx-rolar i::after { animation: lx-desce 2.4s var(--lx-suave) infinite; }
+  :is(.lx-rolar, .lx-continua) i::after { animation: lx-desce 2.4s var(--lx-suave) infinite; }
 }
+@keyframes lx-chama { 50% { border-color: var(--lx-ouro-claro); color: var(--lx-marfim); box-shadow: 0 0 0 4px rgba(221, 195, 155, .16); } }
 @keyframes lx-chega { from { transform: scale(1.08); } to { transform: none; } }
 @keyframes lx-sobe { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes lx-desce { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
@@ -369,8 +500,7 @@ html.sala-viva .lx-dica.some { opacity: 0; }
 .lx-parte .opcao { border-color: var(--lx-linha); background: transparent; color: var(--lx-marfim); }
 .lx-parte .opcao:hover { border-color: var(--lx-ouro); }
 .lx-parte .obra figcaption, .lx-parte .opiniao figcaption { color: var(--lx-apoio); }
-.lx-parte .quem img, .lx-parte .foto-vazia { border-radius: 4px; }
-.lx-parte .foto-vazia { border-color: rgba(201,168,118,.45); }
+.lx-parte .quem img { border-radius: 4px; }
 .lx-parte .quem h3 { font: 300 2rem/1.15 var(--lx-serifa); color: var(--lx-marfim); }
 .lx-parte .opiniao { border-radius: 4px; border-color: var(--lx-linha); background: transparent; }
 .lx-parte .opiniao blockquote { font: 300 1.2rem/1.5 var(--lx-serifa); color: var(--lx-marfim); }
@@ -403,6 +533,7 @@ html.sala-viva .lx-dica.some { opacity: 0; }
 .lx-rodape .logo { font: 300 1.6rem/1 var(--lx-serifa); color: var(--lx-marfim); letter-spacing: .02em; }
 .lx-rodape a { color: var(--lx-texto); text-decoration: none; }
 .lx-rodape a:hover { color: var(--lx-ouro-claro); }
+.lx-rodape .credito a { text-decoration: underline; text-underline-offset: 3px; }
 .lx-rodape .credito { color: var(--lx-apoio); font-size: .8rem; }
 
 /* Botão flutuante do WhatsApp no tom da casa */
